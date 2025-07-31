@@ -59,6 +59,8 @@ const submitPaymentProof = asyncHandler(async (req, res, next) => {
   // Send notification to admin (you can implement this later)
   // await sendAdminNotification(paymentRequest);
   
+  console.log(`📝 New payment request submitted: ${paymentRequest._id} by ${name} (${email})`);
+  
   res.status(201).json({
     success: true,
     message: "Payment proof submitted successfully. We'll review it within 24 hours.",
@@ -188,6 +190,8 @@ const approvePaymentRequest = asyncHandler(async (req, res, next) => {
   // Send notification to user (you can implement this later)
   // await sendUserNotification(paymentRequest, "approved");
   
+  console.log(`✅ Payment request ${paymentRequest._id} approved by admin ${req.user.id}`);
+  
   res.status(200).json({
     success: true,
     message: "Payment request approved successfully",
@@ -225,6 +229,8 @@ const rejectPaymentRequest = asyncHandler(async (req, res, next) => {
   
   // Send notification to user (you can implement this later)
   // await sendUserNotification(paymentRequest, "rejected");
+  
+  console.log(`❌ Payment request ${paymentRequest._id} rejected by admin ${req.user.id}. Reason: ${adminNotes}`);
   
   res.status(200).json({
     success: true,

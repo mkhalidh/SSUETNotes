@@ -9,22 +9,48 @@ const PaymentStatus = () => {
   const { user } = useSelector((state) => state.auth);
 
   useEffect(() => {
-    if (user?.email) {
-      fetchPaymentRequests();
-    }
-  }, [user?.email]);
+    // Always try to fetch payment requests when component mounts
+    fetchPaymentRequests();
+  }, []);
 
   const fetchPaymentRequests = async () => {
     try {
       setLoading(true);
-      // Note: This endpoint would need to be created to allow users to view their own payment requests
+      setError(null);
+      
+      const token = localStorage.getItem('token');
+      console.log('🔍 Debug - Token exists:', !!token);
+      console.log('🔍 Debug - User from Redux:', user);
+      
+      if (!token) {
+        setError('Please log in to view your payment requests');
+        setLoading(false);
+        return;
+      }
+      
+      console.log('🔍 Debug - Making API request to /api/payment-requests/my-requests');
+      
       const response = await axios.get(`/api/payment-requests/my-requests`, {
-        headers: { Authorization: `Bearer ${localStorage.getItem('token')}` }
+        headers: { 
+          Authorization: `Bearer ${token}`,
+          'Content-Type': 'application/json'
+        }
       });
+      
+      console.log('🔍 Debug - API Response:', response.data);
       setPaymentRequests(response.data.data || []);
     } catch (error) {
-      setError('Failed to load payment requests');
-      console.error('Error fetching payment requests:', error);
+      console.error('❌ Error fetching payment requests:', error);
+      console.error('❌ Error response:', error.response?.data);
+      console.error('❌ Error status:', error.response?.status);
+      
+      if (error.response?.status === 401) {
+        setError('Please log in to view your payment requests');
+      } else if (error.response?.status === 403) {
+        setError('Access denied. Please contact support.');
+      } else {
+        setError('Failed to load payment requests. Please try again.');
+      }
     } finally {
       setLoading(false);
     }
@@ -63,8 +89,16 @@ const PaymentStatus = () => {
 
   if (error) {
     return (
-      <div className="text-center text-red-600 p-4">
-        {error}
+      <div className="text-center p-4">
+        <div className="text-red-600 mb-4">
+          {error}
+        </div>
+        <button
+          onClick={fetchPaymentRequests}
+          className="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 transition-colors"
+        >
+          Try Again
+        </button>
       </div>
     );
   }
@@ -96,16 +130,35 @@ const PaymentStatus = () => {
                   </span>
                 </div>
                 
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-3">
-                  <div>
-                    <p className="text-sm text-gray-600">Amount</p>
-                    <p className="font-semibold">{formatAmount(request.amount)}</p>
-                  </div>
-                  <div>
-                    <p className="text-sm text-gray-600">Payment Date</p>
-                    <p className="font-semibold">{formatDate(request.paymentDate)}</p>
-                  </div>
-                </div>
+                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-3">
+                   <div>
+                     <p className="text-sm text-gray-600">Amount</p>
+                     <p className="font-semibold">{formatAmount(request.amount)}</p>
+                   </div>
+                   <div>
+                     <p className="text-sm text-gray-600">Payment Date</p>
+                     <p className="font-semibold">{formatDate(request.paymentDate)}</p>
+                   </div>
+                 </div>
+                 
+                 {request.receiptImage && (
+                   <div className="mb-3">
+                     <p className="text-sm text-gray-600 mb-2">Receipt</p>
+                     <div className="relative">
+                       <img 
+                         src={`http://localhost:5000/uploads/receipts/${request.receiptImage}`}
+                         alt="Payment Receipt"
+                         className="w-32 h-24 object-cover rounded border cursor-pointer hover:opacity-80 transition-opacity"
+                         onClick={() => window.open(`http://localhost:5000/uploads/receipts/${request.receiptImage}`, '_blank')}
+                       />
+                       <div className="absolute inset-0 flex items-center justify-center opacity-0 hover:opacity-100 transition-opacity">
+                         <span className="bg-black bg-opacity-50 text-white text-xs px-2 py-1 rounded">
+                           Click to view
+                         </span>
+                       </div>
+                     </div>
+                   </div>
+                 )}
                 
                 {request.processedAt && (
                   <div className="border-t pt-3">

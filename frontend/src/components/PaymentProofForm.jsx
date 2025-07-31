@@ -63,7 +63,10 @@ const PaymentProofForm = () => {
         }
       });
 
-      setMessage({ type: 'success', text: response.data.message });
+      setMessage({ 
+        type: 'success', 
+        text: '✅ Payment proof submitted successfully! We will review your request within 24 hours. You will receive an email notification once processed.' 
+      });
       
       // Reset form
       setFormData({

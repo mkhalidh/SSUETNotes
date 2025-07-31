@@ -19,6 +19,8 @@ const paymentRoutes = require("./routes/paymentRoutes");
 const paymentRequestRoutes = require("./routes/paymentRequestRoutes");
 const dashboardRoutes = require("./routes/dashboardRoutes");
 const promoRoutes = require("./routes/promoRoutes");
+const { checkSubscriptionExpiration } = require("./middleware/subscriptionCheck");
+const { scheduleSubscriptionChecks } = require("./utils/subscriptionScheduler");
 const contentManagementRoutes = require("./routes/contentManagementRoutes");
 const teacherContentRoutes = require("./routes/teacherContentRoutes");
 const featuredNoteRoutes = require("./routes/featuredNoteRoutes");
@@ -119,6 +121,9 @@ app.use("/api/teacher-content", teacherContentRoutes);
 app.use("/api/featured-notes", featuredNoteRoutes);
 app.use("/api/feedback", feedbackRoutes);
 
+// Add subscription expiration check middleware to all authenticated routes
+app.use("/api", checkSubscriptionExpiration);
+
 // Error handling middleware
 app.use(errorHandler);
 
@@ -129,6 +134,9 @@ const connectDB = async () => {
       process.env.MONGO_URI || "mongodb://localhost:27017/syednotes"
     );
     console.log("MongoDB connected successfully");
+
+    // Start subscription scheduler
+    scheduleSubscriptionChecks();
 
     // Check if there are any subscription plans, if not create default ones
     const SubscriptionPlan = require('./models/SubscriptionPlan');
