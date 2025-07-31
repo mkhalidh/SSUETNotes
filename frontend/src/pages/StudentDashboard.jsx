@@ -27,6 +27,7 @@ import FeedbackHistory from '../components/student/FeedbackHistory';
 import NotePreview from '../components/student/NotePreview';
 import PaymentProofForm from '../components/PaymentProofForm';
 import PaymentStatus from '../components/student/PaymentStatus';
+import AuthDebug from '../components/student/AuthDebug';
 
 
 const sections = [
@@ -476,23 +477,27 @@ const StudentDashboard = () => {
             <Route path="videos" element={<Videos token={token} />} />
             <Route path="saved" element={<SavedContent token={token} />} />
             <Route path="profile" element={<ProfileSection token={token} />} />
-            <Route path="payment" element={
-              <section>
-                <h2 className="text-2xl font-bold mb-6 text-[#3b82f6]">Payment Verification</h2>
-                <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-                  <div className="bg-white rounded-2xl shadow-lg p-8">
-                    <div className="text-center mb-8">
-                      <h3 className="text-xl font-semibold text-gray-800 mb-2">Submit Payment Proof</h3>
-                      <p className="text-gray-600">Upload your Easypaisa payment receipt to verify your subscription</p>
-                    </div>
-                    <PaymentProofForm />
-                  </div>
-                  <div>
-                    <PaymentStatus />
-                  </div>
+                    <Route path="payment" element={
+          <section>
+            <h2 className="text-2xl font-bold mb-6 text-[#3b82f6]">Payment Verification</h2>
+            
+            {/* Debug component - remove in production */}
+            <AuthDebug />
+            
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+              <div className="bg-white rounded-2xl shadow-lg p-8">
+                <div className="text-center mb-8">
+                  <h3 className="text-xl font-semibold text-gray-800 mb-2">Submit Payment Proof</h3>
+                  <p className="text-gray-600">Upload your Easypaisa payment receipt to verify your subscription</p>
                 </div>
-              </section>
-            } />
+                <PaymentProofForm />
+              </div>
+              <div>
+                <PaymentStatus />
+              </div>
+            </div>
+          </section>
+        } />
             <Route path="feedback" element={
               <section>
                 <h2 className="text-2xl font-bold mb-6 text-[#3b82f6]">Feedback</h2>

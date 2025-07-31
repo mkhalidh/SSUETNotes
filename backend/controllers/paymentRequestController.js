@@ -291,14 +291,25 @@ const getPaymentRequestStats = asyncHandler(async (req, res, next) => {
 // @route   GET /api/payment-requests/my-requests
 // @access  Private (authenticated users)
 const getMyPaymentRequests = asyncHandler(async (req, res, next) => {
-  const paymentRequests = await PaymentRequest.find({ 
+  console.log('🔍 Debug - getMyPaymentRequests called');
+  console.log('🔍 Debug - req.user:', req.user);
+  console.log('🔍 Debug - req.user.id:', req.user?.id);
+  console.log('🔍 Debug - req.user.email:', req.user?.email);
+  
+  const query = {
     $or: [
       { userId: req.user.id },
       { email: req.user.email }
     ]
-  })
-  .sort({ createdAt: -1 })
-  .populate("processedBy", "name");
+  };
+  
+  console.log('🔍 Debug - Query:', JSON.stringify(query, null, 2));
+  
+  const paymentRequests = await PaymentRequest.find(query)
+    .sort({ createdAt: -1 })
+    .populate("processedBy", "name");
+  
+  console.log('🔍 Debug - Found payment requests:', paymentRequests.length);
   
   res.status(200).json({
     success: true,
