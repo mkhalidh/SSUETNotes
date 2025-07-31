@@ -1,0 +1,6 @@
+EMAIL_HOST=smtp.gmail.com
+EMAIL_PORT=587
+EMAIL_USER=ssuetnote@gmail.com
+EMAIL_PASS=bascyrrdxysvxpws
+# EMAIL_PASS=95013dfba27533d0b9d4ba515b673f54  # Replace with your real password
+EMAIL_FROM=ssuetnote@gmail.com

@@ -1,0 +1,10 @@
+User-agent: *
+Disallow: /admin
+Disallow: /teacher
+Disallow: /student
+Disallow: /register-admin
+Allow: /
+Allow: /login
+Allow: /register
+n
+Sitemap: https://ssuetnotes.com/sitemap.xml

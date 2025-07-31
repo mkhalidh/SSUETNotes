@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Teacher Content Filter Test</title>
+    <style>
+      body {
+        font-family: Arial, sans-serif;
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 20px;
+      }
+      .filter-controls {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 15px;
+        margin-bottom: 20px;
+        padding: 15px;
+        background-color: #f5f5f5;
+        border-radius: 8px;
+      }
+      .filter-group {
+        display: flex;
+        flex-direction: column;
+        min-width: 200px;
+      }
+      .filter-group label {
+        margin-bottom: 5px;
+        font-weight: bold;
+      }
+      .filter-group select,
+      .filter-group input {
+        padding: 8px;
+        border: 1px solid #ddd;
+        border-radius: 4px;
+      }
+      button {
+        background-color: #4caf50;
+        color: white;
+        border: none;
+        padding: 10px 15px;
+        border-radius: 4px;
+        cursor: pointer;
+        transition: background-color 0.3s;
+        margin-top: 23px;
+      }
+      button:hover {
+        background-color: #45a049;
+      }
+      .content-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+        gap: 20px;
+      }
+      .content-card {
+        border: 1px solid #ddd;
+        border-radius: 8px;
+        padding: 15px;
+        transition: transform 0.3s, box-shadow 0.3s;
+      }
+      .content-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+      }
+      .content-card h4 {
+        margin-top: 0;
+        color: #333;
+      }
+      .content-meta {
+        display: flex;
+        flex-direction: column;
+        margin: 10px 0;
+        font-size: 14px;
+      }
+      .content-meta span {
+        margin-bottom: 3px;
+      }
+      .content-stats {
+        display: flex;
+        justify-content: space-between;
+        margin: 10px 0;
+        font-size: 14px;
+        color: #666;
+      }
+      .description {
+        color: #555;
+        line-height: 1.4;
+      }
+      .btn {
+        display: inline-block;
+        background-color: #2196f3;
+        color: white;
+        text-decoration: none;
+        padding: 8px 12px;
+        border-radius: 4px;
+        text-align: center;
+        transition: background-color 0.3s;
+      }
+      .btn:hover {
+        background-color: #0b7dda;
+      }
+      .loading {
+        text-align: center;
+        padding: 30px;
+        font-style: italic;
+        color: #666;
+      }
+      .no-results {
+        text-align: center;
+        padding: 30px;
+        color: #666;
+        background-color: #f9f9f9;
+        border-radius: 8px;
+      }
+      .auth-panel {
+        margin-bottom: 20px;
+        padding: 15px;
+        background-color: #e9f7ef;
+        border-radius: 8px;
+      }
+      .results-info {
+        margin-bottom: 15px;
+        padding: 10px;
+        background-color: #f0f0f0;
+        border-radius: 4px;
+      }
+      #responseJson {
+        background-color: #f8f8f8;
+        padding: 10px;
+        border-radius: 4px;
+        overflow-x: auto;
+        max-height: 300px;
+        margin-top: 20px;
+      }
+      .tab-content {
+        display: none;
+      }
+      .tab-content.active {
+        display: block;
+      }
+      .tabs {
+        display: flex;
+        margin-bottom: 15px;
+      }
+      .tab {
+        padding: 10px 15px;
+        background-color: #f0f0f0;
+        cursor: pointer;
+        border-radius: 4px 4px 0 0;
+        margin-right: 5px;
+      }
+      .tab.active {
+        background-color: #2196f3;
+        color: white;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Teacher Content API Test</h1>
+
+    <div class="tabs">
+      <div class="tab active" data-tab="filter">Filter Content</div>
+      <div class="tab" data-tab="download">Download Content</div>
+      <div class="tab" data-tab="drive">Google Drive Examples</div>
+    </div>
+
+    <div class="auth-panel">
+      <h3>Authentication</h3>
+      <div class="filter-group">
+        <label for="apiBaseUrl">API Base URL:</label>
+        <input
+          type="text"
+          id="apiBaseUrl"
+          value="http://localhost:5000"
+          placeholder="e.g. http://localhost:5000"
+        />
+      </div>
+      <div class="filter-group">
+        <label for="authToken">JWT Token (optional):</label>
+        <input
+          type="text"
+          id="authToken"
+          placeholder="Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+        />
+      </div>
+    </div>
+
+    <!-- Filter Content Tab -->
+    <div class="tab-content active" id="filter-tab">
+      <h2>Filter Educational Content</h2>
+
+      <div class="filter-controls">
+        <div class="filter-group">
+          <label for="university">University:</label>
+          <select id="university">
+            <option value="">All Universities</option>
+            <!-- Universities will be loaded from API -->
+          </select>
+          <button
+            id="refreshUniversitiesBtn"
+            type="button"
+            style="margin-top: 5px; font-size: 12px; padding: 5px 10px"
+          >
+            Refresh Universities
+          </button>
+        </div>
+
+        <div class="filter-group">
+          <label for="semester">Semester:</label>
+          <select id="semester">
+            <option value="">All Semesters</option>
+            <option value="1">Semester 1</option>
+            <option value="2">Semester 2</option>
+            <option value="3">Semester 3</option>
+            <option value="4">Semester 4</option>
+            <option value="5">Semester 5</option>
+            <option value="6">Semester 6</option>
+            <option value="7">Semester 7</option>
+            <option value="8">Semester 8</option>
+          </select>
+        </div>
+
+        <div class="filter-group">
+          <label for="technology">Technology:</label>
+          <input type="text" id="technology" placeholder="e.g. Python, React" />
+        </div>
+
+        <div class="filter-group">
+          <label for="subject">Subject:</label>
+          <input type="text" id="subject" placeholder="e.g. Computer Science" />
+        </div>
+
+        <div
+          class="filter-group"
+          style="flex-direction: row; align-items: center"
+        >
+          <label for="debugMode" style="margin-right: 10px">Debug Mode:</label>
+          <input
+            type="checkbox"
+            id="debugMode"
+            style="width: auto; margin-top: 0"
+          />
+          <span style="font-size: 12px; color: #666; margin-left: 5px"
+            >Show all content regardless of status</span
+          >
+        </div>
+
+        <button id="applyFiltersBtn">Apply Filters</button>
+      </div>
+
+      <div id="loadingIndicator" class="loading" style="display: none">
+        Loading content...
+      </div>
+
+      <div class="results-info">
+        <h3>Results: <span id="resultCount">0</span> items found</h3>
+      </div>
+
+      <div id="contentGrid" class="content-grid"></div>
+
+      <div id="noResults" class="no-results" style="display: none">
+        No content matching your filters. Try adjusting your criteria.
+      </div>
+
+      <h3>API Response</h3>
+      <pre id="responseJson"></pre>
+    </div>
+
+    <!-- Download Content Tab -->
+    <div class="tab-content" id="download-tab">
+      <h2>Download Content Test</h2>
+
+      <div class="filter-controls">
+        <div class="filter-group">
+          <label for="contentId">Content ID:</label>
+          <input
+            type="text"
+            id="contentId"
+            placeholder="e.g. 6123456789abcdef12345678"
+          />
+        </div>
+
+        <button id="getContentBtn">Get Content</button>
+      </div>
+
+      <div id="contentDetails" style="display: none">
+        <h3>Content Details</h3>
+        <div id="contentInfo"></div>
+
+        <div id="contentPreview" style="margin-top: 20px"></div>
+      </div>
+
+      <h3>API Response</h3>
+      <pre id="downloadResponseJson"></pre>
+    </div>
+
+    <!-- Google Drive Tab -->
+    <div class="tab-content" id="drive-tab">
+      <h2>Google Drive Integration</h2>
+
+      <h3>Test Google Drive URL Transformation</h3>
+      <div class="filter-controls">
+        <div class="filter-group">
+          <label for="driveUrl">Google Drive URL:</label>
+          <input
+            type="text"
+            id="driveUrl"
+            placeholder="https://drive.google.com/file/d/1abc123def456/view?usp=sharing"
+          />
+        </div>
+
+        <button id="transformUrlBtn">Transform to Embed URL</button>
+      </div>
+
+      <div id="transformResults" style="margin-top: 20px; display: none">
+        <h4>Embed URL:</h4>
+        <div
+          id="embedUrl"
+          style="padding: 10px; background-color: #f5f5f5; border-radius: 4px"
+        ></div>
+
+        <h4>Preview:</h4>
+        <div id="embedPreview"></div>
+      </div>
+    </div>
+
+    <script>
+      // Switch tabs
+      document.querySelectorAll(".tab").forEach((tab) => {
+        tab.addEventListener("click", function () {
+          document
+            .querySelectorAll(".tab")
+            .forEach((t) => t.classList.remove("active"));
+          document
+            .querySelectorAll(".tab-content")
+            .forEach((c) => c.classList.remove("active"));
+
+          this.classList.add("active");
+          document
+            .getElementById(`${this.dataset.tab}-tab`)
+            .classList.add("active");
+        });
+      });
+
+      // Filter Content Tab
+      document
+        .getElementById("applyFiltersBtn")
+        .addEventListener("click", async function () {
+          const baseUrl = document.getElementById("apiBaseUrl").value.trim();
+          const token = document.getElementById("authToken").value.trim();
+
+          const university = document.getElementById("university").value.trim();
+          const semester = document.getElementById("semester").value.trim();
+          const technology = document.getElementById("technology").value.trim();
+          const subject = document.getElementById("subject").value.trim();
+          const debug = document.getElementById("debugMode").checked;
+
+          // Build query params
+          const queryParams = new URLSearchParams();
+          if (university) queryParams.append("university", university);
+          if (semester) queryParams.append("semester", semester);
+          if (technology) queryParams.append("technology", technology);
+          if (subject) queryParams.append("subject", subject);
+          if (debug) queryParams.append("debug", "true");
+
+          // Show loading indicator
+          document.getElementById("loadingIndicator").style.display = "block";
+          document.getElementById("contentGrid").innerHTML = "";
+          document.getElementById("noResults").style.display = "none";
+
+          try {
+            const response = await fetch(
+              `${baseUrl}/api/teacher-content/filter?${queryParams.toString()}`,
+              {
+                method: "GET",
+                headers: {
+                  "Content-Type": "application/json",
+                  ...(token && { Authorization: token }),
+                },
+              }
+            );
+
+            const data = await response.json();
+
+            // Update display
+            document.getElementById("responseJson").textContent =
+              JSON.stringify(data, null, 2);
+            document.getElementById("resultCount").textContent =
+              data.count || 0;
+
+            // Hide loading indicator
+            document.getElementById("loadingIndicator").style.display = "none";
+
+            if (data.success && data.data && data.data.length > 0) {
+              renderContentGrid(data.data);
+            } else {
+              document.getElementById("noResults").style.display = "block";
+            }
+          } catch (error) {
+            console.error("Error fetching data:", error);
+            document.getElementById("loadingIndicator").style.display = "none";
+            document.getElementById("noResults").style.display = "block";
+            document.getElementById(
+              "noResults"
+            ).textContent = `Error: ${error.message}`;
+            document.getElementById("responseJson").textContent =
+              error.toString();
+          }
+        });
+
+      function renderContentGrid(contentItems) {
+        const grid = document.getElementById("contentGrid");
+        grid.innerHTML = "";
+
+        contentItems.forEach((item) => {
+          const card = document.createElement("div");
+          card.className = "content-card";
+
+          const title = document.createElement("h4");
+          title.textContent = item.title;
+
+          const description = document.createElement("p");
+          description.className = "description";
+          description.textContent = item.description;
+
+          const meta = document.createElement("div");
+          meta.className = "content-meta";
+          meta.innerHTML = `
+                    <span>Subject: ${item.subject}</span>
+                    <span>Semester: ${item.semester}</span>
+                    ${
+                      item.technology
+                        ? `<span>Technology: ${item.technology}</span>`
+                        : ""
+                    }
+                    <span>University: ${
+                      item.university ? item.university.name : "Unknown"
+                    }</span>
+                    <span>Teacher: ${
+                      item.teacher ? item.teacher.name : "Unknown"
+                    }</span>
+                    <span>File Type: ${item.fileType}</span>
+                `;
+
+          const stats = document.createElement("div");
+          stats.className = "content-stats";
+          stats.innerHTML = `
+                    <span>Views: ${item.viewCount || 0}</span>
+                    <span>Downloads: ${item.downloadCount || 0}</span>
+                `;
+
+          const viewBtn = document.createElement("a");
+          viewBtn.href = "#";
+          viewBtn.className = "btn";
+          viewBtn.textContent = "View Details";
+          viewBtn.onclick = function (e) {
+            e.preventDefault();
+            document.getElementById("contentId").value = item._id;
+            document.querySelector('.tab[data-tab="download"]').click();
+            document.getElementById("getContentBtn").click();
+          };
+
+          card.appendChild(title);
+          card.appendChild(description);
+          card.appendChild(meta);
+          card.appendChild(stats);
+          card.appendChild(viewBtn);
+
+          grid.appendChild(card);
+        });
+      }
+
+      // Download Content Tab
+      document
+        .getElementById("getContentBtn")
+        .addEventListener("click", async function () {
+          const baseUrl = document.getElementById("apiBaseUrl").value.trim();
+          const token = document.getElementById("authToken").value.trim();
+          const contentId = document.getElementById("contentId").value.trim();
+
+          if (!contentId) {
+            alert("Please enter a content ID");
+            return;
+          }
+
+          try {
+            const response = await fetch(
+              `${baseUrl}/api/teacher-content/download/${contentId}`,
+              {
+                method: "GET",
+                headers: {
+                  "Content-Type": "application/json",
+                  ...(token && { Authorization: token }),
+                },
+              }
+            );
+
+            const data = await response.json();
+            document.getElementById("downloadResponseJson").textContent =
+              JSON.stringify(data, null, 2);
+
+            if (data.success && data.data) {
+              // Show content details
+              const contentDetails = document.getElementById("contentDetails");
+              contentDetails.style.display = "block";
+
+              const contentInfo = document.getElementById("contentInfo");
+              contentInfo.innerHTML = `
+                        <p><strong>File URL:</strong> ${data.data.fileUrl}</p>
+                        <p><strong>File Type:</strong> ${data.data.fileType}</p>
+                        <p><strong>File Name:</strong> ${
+                          data.data.fileName || "N/A"
+                        }</p>
+                        <p><strong>External Link:</strong> ${
+                          data.data.isExternal ? "Yes" : "No"
+                        }</p>
+                    `;
+
+              // If it's an external URL (like Google Drive), show preview
+              if (data.data.isExternal) {
+                const preview = document.getElementById("contentPreview");
+
+                if (data.data.fileUrl.includes("drive.google.com")) {
+                  // Transform Google Drive URL to embed URL
+                  const embedUrl = getGoogleDriveEmbedUrl(data.data.fileUrl);
+
+                  preview.innerHTML = `
+                                <h4>Content Preview:</h4>
+                                <iframe src="${embedUrl}" width="100%" height="500" frameborder="0" allowfullscreen></iframe>
+                            `;
+                } else {
+                  preview.innerHTML = `
+                                <h4>External Link:</h4>
+                                <p><a href="${data.data.fileUrl}" target="_blank" class="btn">Open External Link</a></p>
+                            `;
+                }
+              } else {
+                const preview = document.getElementById("contentPreview");
+                preview.innerHTML = `
+                            <h4>Local File:</h4>
+                            <p><a href="${baseUrl}${data.data.fileUrl}" target="_blank" class="btn">Download File</a></p>
+                        `;
+              }
+            } else {
+              alert("Error: " + (data.message || "Failed to get content"));
+            }
+          } catch (error) {
+            console.error("Error fetching content:", error);
+            document.getElementById("downloadResponseJson").textContent =
+              error.toString();
+            alert("Error: " + error.message);
+          }
+        });
+
+      // Google Drive Tab
+      document
+        .getElementById("transformUrlBtn")
+        .addEventListener("click", function () {
+          const driveUrl = document.getElementById("driveUrl").value.trim();
+
+          if (!driveUrl) {
+            alert("Please enter a Google Drive URL");
+            return;
+          }
+
+          const embedUrl = getGoogleDriveEmbedUrl(driveUrl);
+
+          // Show results
+          document.getElementById("transformResults").style.display = "block";
+          document.getElementById("embedUrl").textContent = embedUrl;
+
+          // Create iframe preview
+          const preview = document.getElementById("embedPreview");
+          preview.innerHTML = `
+                <iframe src="${embedUrl}" width="100%" height="500" frameborder="0" allowfullscreen></iframe>
+            `;
+        });
+
+      // Helper function to convert Google Drive URL to embed URL
+      function getGoogleDriveEmbedUrl(url) {
+        if (url.includes("drive.google.com")) {
+          const match = url.match(/[-\w]{25,}/);
+          if (match) {
+            const fileId = match[0];
+            return `https://drive.google.com/file/d/${fileId}/preview`;
+          }
+        }
+        return url;
+      }
+
+      // Load universities from API - automatically on page load
+      async function loadUniversities() {
+        const baseUrl = document.getElementById("apiBaseUrl").value.trim();
+        const token = document.getElementById("authToken").value.trim();
+
+        try {
+          const response = await fetch(`${baseUrl}/api/universities`, {
+            method: "GET",
+            headers: {
+              "Content-Type": "application/json",
+              ...(token && { Authorization: token }),
+            },
+          });
+
+          const data = await response.json();
+
+          if (data.success && data.data && data.data.length > 0) {
+            const universitySelect = document.getElementById("university");
+            // Clear existing options except the first one
+            while (universitySelect.options.length > 1) {
+              universitySelect.remove(1);
+            }
+
+            // Add universities to select
+            data.data.forEach((uni) => {
+              const option = document.createElement("option");
+              option.value = uni._id;
+              option.textContent = uni.name;
+              universitySelect.appendChild(option);
+            });
+
+            console.log(`Loaded ${data.data.length} universities`);
+          } else {
+            console.log("No universities found or error loading universities");
+          }
+        } catch (error) {
+          console.error("Error loading universities:", error);
+        }
+      }
+
+      // Load universities on page load
+      document.addEventListener("DOMContentLoaded", function () {
+        loadUniversities();
+      });
+
+      // And also when the refresh button is clicked
+      document
+        .getElementById("refreshUniversitiesBtn")
+        .addEventListener("click", loadUniversities);
+    </script>
+  </body>
+</html>

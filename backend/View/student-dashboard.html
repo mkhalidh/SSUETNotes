@@ -1,0 +1,2602 @@
+<!DOCTYPE html>
+<!-- 
+  Important: This application requires a backend server running at the URL specified in API_BASE_URL
+  Make sure your Node.js backend is running at http://localhost:5000 before using this page.
+  If your server is running on a different URL, please update the API_BASE_URL constant below.
+-->
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SyedNotes - Student Dashboard</title>
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.8.1/font/bootstrap-icons.css"
+    />
+    <!-- Suppress Chrome extension errors -->
+    <script>
+      // Prevent "Unchecked runtime.lastError" messages from Chrome extensions
+      window.addEventListener(
+        "error",
+        function (e) {
+          // Check if the error is related to Chrome extensions
+          if (
+            e.message &&
+            (e.message.includes("extension") ||
+              e.message.includes("listener") ||
+              e.message.includes("message channel closed"))
+          ) {
+            // Prevent the error from propagating
+            e.stopImmediatePropagation();
+            // Prevent default browser error handling
+            e.preventDefault();
+            return true;
+          }
+        },
+        true
+      );
+    </script>
+    <style>
+      body {
+        background-color: #f8f9fa;
+      }
+      .sidebar {
+        min-height: 100vh;
+        background-color: #0d6efd;
+        color: white;
+        padding-top: 20px;
+      }
+      .nav-link {
+        color: rgba(255, 255, 255, 0.85);
+        padding: 10px 20px;
+      }
+      .nav-link:hover,
+      .nav-link.active {
+        color: white;
+        background-color: rgba(255, 255, 255, 0.2);
+      }
+      .main-content {
+        padding: 20px;
+      }
+      .card-highlight {
+        border-left: 4px solid #0d6efd;
+        transition: transform 0.2s;
+      }
+      .card-highlight:hover {
+        transform: translateY(-5px);
+      }
+      .auth-warning {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(0, 0, 0, 0.8);
+        z-index: 9999;
+        color: white;
+        align-items: center;
+        justify-content: center;
+        flex-direction: column;
+      }
+      .dashboard-section {
+        display: none;
+      }
+      .dashboard-section.active {
+        display: block;
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Auth Warning Modal -->
+    <div id="authWarning" class="auth-warning">
+      <div class="text-center p-4">
+        <h3>Student Access Required</h3>
+        <p>You must be logged in as a student to view this page.</p>
+        <a href="login.html" class="btn btn-primary">Go to Login</a>
+      </div>
+    </div>
+
+    <div class="container-fluid">
+      <div class="row">
+        <!-- Sidebar -->
+        <div class="col-md-3 col-lg-2 sidebar d-md-block d-none">
+          <h4 class="text-center mb-4">Student Portal</h4>
+          <div class="nav flex-column">
+            <a
+              href="#dashboard"
+              class="nav-link active"
+              data-section="dashboard-overview"
+            >
+              <i class="bi bi-speedometer2 me-2"></i> Dashboard
+            </a>
+            <a href="#notes" class="nav-link" data-section="notes-section">
+              <i class="bi bi-journal-text me-2"></i> Notes
+            </a>
+            <a href="#videos" class="nav-link" data-section="videos-section">
+              <i class="bi bi-play-circle me-2"></i> Videos
+            </a>
+            <a
+              href="#subscription"
+              class="nav-link"
+              data-section="subscription-section"
+            >
+              <i class="bi bi-credit-card me-2"></i> Subscription
+            </a>
+            <a href="#saved" class="nav-link" data-section="saved-content">
+              <i class="bi bi-bookmark me-2"></i> Saved Content
+            </a>
+            <a href="#profile" class="nav-link" data-section="profile-section">
+              <i class="bi bi-person me-2"></i> My Profile
+            </a>
+            <a href="#logout" class="nav-link" id="logoutBtn">
+              <i class="bi bi-box-arrow-left me-2"></i> Logout
+            </a>
+          </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="col-md-9 col-lg-10 main-content">
+          <!-- Top Navbar for Mobile -->
+          <nav
+            class="navbar navbar-expand-lg navbar-light bg-light mb-4 d-md-none"
+          >
+            <div class="container-fluid">
+              <a class="navbar-brand" href="#">Student Portal</a>
+              <button
+                class="navbar-toggler"
+                type="button"
+                data-bs-toggle="collapse"
+                data-bs-target="#navbarNav"
+              >
+                <span class="navbar-toggler-icon"></span>
+              </button>
+              <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav">
+                  <li class="nav-item">
+                    <a
+                      class="nav-link"
+                      href="#dashboard"
+                      data-section="dashboard-overview"
+                      >Dashboard</a
+                    >
+                  </li>
+                  <li class="nav-item">
+                    <a
+                      class="nav-link"
+                      href="#notes"
+                      data-section="notes-section"
+                      >Notes</a
+                    >
+                  </li>
+                  <li class="nav-item">
+                    <a
+                      class="nav-link"
+                      href="#videos"
+                      data-section="videos-section"
+                      >Videos</a
+                    >
+                  </li>
+                  <li class="nav-item">
+                    <a
+                      class="nav-link"
+                      href="#subscription"
+                      data-section="subscription-section"
+                      >Subscription</a
+                    >
+                  </li>
+                  <li class="nav-item">
+                    <a class="nav-link" href="#logout" id="mobileLogoutBtn"
+                      >Logout</a
+                    >
+                  </li>
+                </ul>
+              </div>
+            </div>
+          </nav>
+
+          <!-- User welcome section -->
+          <div class="d-flex justify-content-between align-items-center mb-4">
+            <div class="d-flex align-items-center">
+              <img 
+                id="headerProfileImage" 
+                src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='50' height='50' viewBox='0 0 150 150'%3E%3Crect width='150' height='150' fill='%23e9ecef'/%3E%3Ctext x='50%25' y='50%25' dominant-baseline='middle' text-anchor='middle' font-family='Arial' font-size='20' fill='%236c757d'%3EProfile%3C/text%3E%3C/svg%3E" 
+                class="rounded-circle me-3" 
+                alt="Profile" 
+                style="width: 50px; height: 50px; object-fit: cover;"
+              />
+            <div>
+              <h2 id="welcomeMessage">Welcome!</h2>
+              <p id="universityInfo" class="text-muted">
+                Loading user information...
+              </p>
+              </div>
+            </div>
+            <div id="subscriptionStatus" class="badge bg-secondary px-3 py-2">
+              <div class="spinner-border spinner-border-sm me-1" role="status">
+                <span class="visually-hidden">Loading...</span>
+              </div>
+              Loading subscription...
+            </div>
+          </div>
+
+          <!-- Dashboard Overview Section -->
+          <div id="dashboard-overview" class="dashboard-section active">
+            <div class="row">
+              <!-- Recent Content Card -->
+              <div class="col-md-8 mb-4">
+                <div class="card">
+                  <div class="card-header">
+                    <h5 class="mb-0">Recent Content</h5>
+                  </div>
+                  <div class="card-body">
+                    <div id="recentContent">
+                      <p class="text-center">Loading recent content...</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Quick Stats -->
+              <div class="col-md-4 mb-4">
+                <div class="card mb-3">
+                  <div class="card-body">
+                    <h5 class="card-title">Notes Available</h5>
+                    <p class="card-text fs-4" id="notesCount">-</p>
+                  </div>
+                </div>
+                <div class="card mb-3">
+                  <div class="card-body">
+                    <h5 class="card-title">Videos Available</h5>
+                    <p class="card-text fs-4" id="videosCount">-</p>
+                  </div>
+                </div>
+                <div class="card">
+                  <div class="card-body">
+                    <h5 class="card-title">Saved Items</h5>
+                    <p class="card-text fs-4" id="savedCount">-</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Featured Content -->
+            <h4 class="mb-3 mt-2">Featured Content</h4>
+            <div class="row" id="featuredContent">
+              <div class="col-12 text-center">
+                <p>Loading featured content...</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Notes Section -->
+          <div id="notes-section" class="dashboard-section">
+            <h2 class="mb-4">Notes</h2>
+
+            <!-- Search and Filter -->
+            <div class="card mb-4">
+              <div class="card-body">
+                <div class="row mb-3">
+                  <div class="col-md-12">
+                    <input
+                      type="text"
+                      class="form-control"
+                      id="notesSearch"
+                      placeholder="Search notes..."
+                    />
+                  </div>
+                </div>
+
+                <!-- Advanced Filters -->
+                <div class="row">
+                  <div class="col-md-4 mb-2">
+                    <label for="notesSemester" class="form-label"
+                      >Semester:</label
+                    >
+                    <select class="form-select" id="notesSemester">
+                      <option value="">All Semesters</option>
+                      <option value="1">Semester 1</option>
+                      <option value="2">Semester 2</option>
+                      <option value="3">Semester 3</option>
+                      <option value="4">Semester 4</option>
+                      <option value="5">Semester 5</option>
+                      <option value="6">Semester 6</option>
+                      <option value="7">Semester 7</option>
+                      <option value="8">Semester 8</option>
+                    </select>
+                  </div>
+                  <div class="col-md-4 mb-2">
+                    <label for="notesTechnology" class="form-label"
+                      >Subject:</label
+                    >
+                    <input
+                      type="text"
+                      class="form-control"
+                      id="notesTechnology"
+                      placeholder="e.g. Python, React"
+                    />
+                  </div>
+                  <div class="col-md-4 mb-2">
+                    <label for="notesSubject" class="form-label"
+                      >Subject:</label
+                    >
+                    <input
+                      type="text"
+                      class="form-control"
+                      id="notesSubject"
+                      placeholder="e.g. Computer Science"
+                    />
+                  </div>
+                </div>
+                <div class="d-grid gap-2 d-md-flex justify-content-md-end mt-3">
+                  <button class="btn btn-primary" id="applyNotesFiltersBtn">
+                    <i class="bi bi-funnel-fill me-1"></i> Apply Filters
+                  </button>
+                  <button
+                    class="btn btn-outline-secondary"
+                    id="clearNotesFiltersBtn"
+                  >
+                    <i class="bi bi-x-circle me-1"></i> Clear Filters
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Notes Grid -->
+            <div class="row" id="notesGrid">
+              <div class="col-12 text-center">
+                <p>Loading notes...</p>
+              </div>
+            </div>
+
+            <div
+              id="notesPagination"
+              class="d-flex justify-content-center mt-4"
+            >
+              <!-- Pagination will be added here -->
+            </div>
+          </div>
+
+          <!-- Videos Section -->
+          <div id="videos-section" class="dashboard-section">
+            <h2 class="mb-4">Video Lectures</h2>
+
+            <!-- Search and Filter -->
+            <div class="card mb-4">
+              <div class="card-body">
+                <div class="row mb-3">
+                  <div class="col-md-12">
+                    <input
+                      type="text"
+                      class="form-control"
+                      id="videosSearch"
+                      placeholder="Search videos..."
+                    />
+                  </div>
+                </div>
+
+                <!-- Advanced Filters -->
+                <div class="row">
+                  <div class="col-md-4 mb-2">
+                    <label for="videosSemester" class="form-label"
+                      >Semester:</label
+                    >
+                    <select class="form-select" id="videosSemester">
+                      <option value="">All Semesters</option>
+                      <option value="1">Semester 1</option>
+                      <option value="2">Semester 2</option>
+                      <option value="3">Semester 3</option>
+                      <option value="4">Semester 4</option>
+                      <option value="5">Semester 5</option>
+                      <option value="6">Semester 6</option>
+                      <option value="7">Semester 7</option>
+                      <option value="8">Semester 8</option>
+                    </select>
+                  </div>
+                  <div class="col-md-4 mb-2">
+                    <label for="videosTechnology" class="form-label"
+                      >Technology:</label
+                    >
+                    <input
+                      type="text"
+                      class="form-control"
+                      id="videosTechnology"
+                      placeholder="e.g. Python, React"
+                    />
+                  </div>
+                  <div class="col-md-4 mb-2">
+                    <label for="videosSubject" class="form-label"
+                      >Technology:</label
+                    >
+                    <input
+                      type="text"
+                      class="form-control"
+                      id="videosSubject"
+                      placeholder="e.g. Computer Science"
+                    />
+                  </div>
+                </div>
+                <div class="d-grid gap-2 d-md-flex justify-content-md-end mt-3">
+                  <button class="btn btn-primary" id="applyVideosFiltersBtn">
+                    <i class="bi bi-funnel-fill me-1"></i> Apply Filters
+                  </button>
+                  <button
+                    class="btn btn-outline-secondary"
+                    id="clearVideosFiltersBtn"
+                  >
+                    <i class="bi bi-x-circle me-1"></i> Clear Filters
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Videos Grid -->
+            <div class="row" id="videosGrid">
+              <div class="col-12 text-center">
+                <p>Loading videos...</p>
+              </div>
+            </div>
+
+            <div
+              id="videosPagination"
+              class="d-flex justify-content-center mt-4"
+            >
+              <!-- Pagination will be added here -->
+            </div>
+          </div>
+
+          <!-- Subscription Section -->
+          <div id="subscription-section" class="dashboard-section">
+            <div class="row mb-4">
+              <div class="col-lg-12">
+                <h3>Your Subscription</h3>
+                <div class="card shadow-sm mb-4">
+                  <div class="card-body">
+                    <div id="subscriptionStatus" class="mb-4">
+                      <div class="d-flex justify-content-center">
+                        <div class="spinner-border text-primary" role="status">
+                          <span class="visually-hidden">Loading...</span>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                  </div>
+                </div>
+              </div>
+
+            <!-- Available Plans Section -->
+            <div class="row mb-4">
+              <div class="col-lg-12">
+                <h3>Available Plans</h3>
+                <div id="availablePlans" class="row">
+                  <div class="col-12 text-center py-3">
+                        <div class="spinner-border text-primary" role="status">
+                          <span class="visually-hidden">Loading...</span>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+            <!-- Payment History -->
+            <div class="row">
+              <div class="col-lg-12">
+                <h3>Payment History</h3>
+                <div class="card shadow-sm">
+                  <div class="card-body">
+                    <div class="table-responsive">
+                      <table class="table table-striped">
+                        <thead>
+                          <tr>
+                            <th>Date</th>
+                            <th>Plan</th>
+                            <th>Amount</th>
+                            <th>Status</th>
+                            <th>Payment Method</th>
+                          </tr>
+                        </thead>
+                        <tbody id="paymentHistoryTable">
+                          <tr>
+                            <td colspan="5" class="text-center">
+                              <div class="spinner-border spinner-border-sm text-primary" role="status">
+                        <span class="visually-hidden">Loading...</span>
+                      </div>
+                            </td>
+                          </tr>
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Modal for subscription payments -->
+          <div
+            class="modal fade"
+            id="paymentModal"
+            tabindex="-1"
+            aria-labelledby="paymentModalLabel"
+            aria-hidden="true"
+          >
+            <div class="modal-dialog">
+              <div class="modal-content">
+                <div class="modal-header">
+                  <h5 class="modal-title" id="paymentModalLabel">
+                    Complete Your Payment
+                  </h5>
+                  <button
+                    type="button"
+                    class="btn-close"
+                    data-bs-dismiss="modal"
+                    aria-label="Close"
+                  ></button>
+                </div>
+                <div class="modal-body" id="paymentModalBody">
+                  <!-- Content will be dynamically inserted -->
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Video Player Modal -->
+          <div
+            class="modal fade"
+            id="videoPlayerModal"
+            tabindex="-1"
+            aria-labelledby="videoPlayerModalLabel"
+            aria-hidden="true"
+          >
+            <div class="modal-dialog modal-lg modal-dialog-centered">
+              <div class="modal-content">
+                <div class="modal-header">
+                  <h5 class="modal-title" id="videoPlayerModalLabel">
+                    Watch Video
+                  </h5>
+                  <button
+                    type="button"
+                    class="btn-close"
+                    data-bs-dismiss="modal"
+                    aria-label="Close"
+                  ></button>
+                </div>
+                <div class="modal-body p-0">
+                  <div class="ratio ratio-16x9">
+                    <iframe
+                      id="videoPlayer"
+                      src=""
+                      title="Video Player"
+                      allowfullscreen
+                    ></iframe>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Saved Content Section -->
+          <div id="saved-content" class="dashboard-section">
+            <h2 class="mb-4">Saved Content</h2>
+
+            <ul class="nav nav-tabs mb-4" id="savedContentTabs">
+              <li class="nav-item">
+                <a
+                  class="nav-link active"
+                  id="saved-notes-tab"
+                  data-bs-toggle="tab"
+                  href="#saved-notes"
+                  >Saved Notes</a
+                >
+              </li>
+              <li class="nav-item">
+                <a
+                  class="nav-link"
+                  id="saved-videos-tab"
+                  data-bs-toggle="tab"
+                  href="#saved-videos"
+                  >Saved Videos</a
+                >
+              </li>
+            </ul>
+
+            <div class="tab-content">
+              <div class="tab-pane fade show active" id="saved-notes">
+                <div class="row" id="savedNotesGrid">
+                  <div class="col-12 text-center">
+                    <p>Loading saved notes...</p>
+                  </div>
+                </div>
+              </div>
+              <div class="tab-pane fade" id="saved-videos">
+                <div class="row" id="savedVideosGrid">
+                  <div class="col-12 text-center">
+                    <p>Loading saved videos...</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Profile Section -->
+          <div id="profile-section" class="dashboard-section">
+            <h2 class="mb-4">My Profile</h2>
+
+            <div class="row">
+              <div class="col-md-4 mb-4">
+                <div class="card">
+                  <div class="card-body text-center">
+                    <img
+                      id="profileImageDisplay"
+                      src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='150' height='150' viewBox='0 0 150 150'%3E%3Crect width='150' height='150' fill='%23e9ecef'/%3E%3Ctext x='50%25' y='50%25' dominant-baseline='middle' text-anchor='middle' font-family='Arial' font-size='20' fill='%236c757d'%3EProfile%3C/text%3E%3C/svg%3E"
+                      class="rounded-circle mb-3"
+                      alt="Profile"
+                      style="width: 150px; height: 150px; object-fit: cover;"
+                    />
+                    <h5 id="profileName">Loading...</h5>
+                    <p id="profileRole" class="text-muted">Student</p>
+                    <div class="mt-3">
+                      <input type="file" id="profileImageInput" class="form-control mb-2" accept="image/*" style="display: none;">
+                      <button type="button" id="uploadProfileImageBtn" class="btn btn-outline-primary">
+                        <i class="bi bi-camera"></i> Change Profile Image
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="col-md-8">
+                <div class="card">
+                  <div class="card-header">
+                    <h5 class="mb-0">Profile Information</h5>
+                  </div>
+                  <div class="card-body">
+                    <form id="profileForm">
+                      <div class="mb-3">
+                        <label for="profileEmail" class="form-label"
+                          >Email address</label
+                        >
+                        <input
+                          type="email"
+                          class="form-control"
+                          id="profileEmail"
+                          disabled
+                        />
+                      </div>
+                      <div class="mb-3">
+                        <label for="profilePhone" class="form-label"
+                          >Phone Number</label
+                        >
+                        <input
+                          type="tel"
+                          class="form-control"
+                          id="profilePhone"
+                        />
+                      </div>
+                      <div class="mb-3">
+                        <label for="profileUniversity" class="form-label"
+                          >University</label
+                        >
+                        <input
+                          type="text"
+                          class="form-control"
+                          id="profileUniversity"
+                          disabled
+                        />
+                      </div>
+                      <div class="row mb-3">
+                        <div class="col">
+                          <label for="profileField" class="form-label"
+                            >Field</label
+                          >
+                          <input
+                            type="text"
+                            class="form-control"
+                            id="profileField"
+                          />
+                        </div>
+                        <div class="col">
+                          <label for="profileSemester" class="form-label"
+                            >Semester</label
+                          >
+                          <input
+                            type="text"
+                            class="form-control"
+                            id="profileSemester"
+                          />
+                        </div>
+                      </div>
+                      <button type="submit" class="btn btn-primary">
+                        Update Profile
+                      </button>
+                    </form>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+      // Define API base URL and get token immediately
+      const API_BASE_URL = "http://localhost:5000";
+      const token = localStorage.getItem("token");
+
+      // Define save and unsave functions in the global scope
+      // Save note function
+      async function saveNote(noteId) {
+        try {
+          const currentToken = localStorage.getItem("token"); // Get fresh token
+
+          const response = await fetch(
+            `${API_BASE_URL}/api/users/save/note/${noteId}`,
+            {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+                Authorization: `Bearer ${currentToken}`,
+              },
+            }
+          );
+
+          if (!response.ok) {
+            throw new Error("Failed to save note");
+          }
+
+          const data = await response.json();
+
+          if (data.success) {
+            // Show success message
+            alert("Note saved successfully!");
+
+            // Update saved count in dashboard
+            updateSavedCount();
+
+            // If we're in the saved content section, reload the saved notes
+            if (
+              document
+                .getElementById("saved-content")
+                .classList.contains("active")
+            ) {
+              loadSavedNotes();
+            }
+          } else {
+            alert(data.message || "Failed to save note");
+          }
+        } catch (error) {
+          console.error("Error saving note:", error);
+          alert("Failed to save note. Please try again.");
+        }
+      }
+
+      // Save video function
+      async function saveVideo(videoId) {
+        try {
+          const currentToken = localStorage.getItem("token"); // Get fresh token
+
+          const response = await fetch(
+            `${API_BASE_URL}/api/users/save/video/${videoId}`,
+            {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+                Authorization: `Bearer ${currentToken}`,
+              },
+            }
+          );
+
+          if (!response.ok) {
+            throw new Error("Failed to save video");
+          }
+
+          const data = await response.json();
+
+          if (data.success) {
+            // Show success message
+            alert("Video saved successfully!");
+
+            // Update saved count in dashboard
+            updateSavedCount();
+
+            // If we're in the saved content section, reload the saved videos
+            if (
+              document
+                .getElementById("saved-content")
+                .classList.contains("active")
+            ) {
+              loadSavedVideos();
+            }
+          } else {
+            alert(data.message || "Failed to save video");
+          }
+        } catch (error) {
+          console.error("Error saving video:", error);
+          alert("Failed to save video. Please try again.");
+        }
+      }
+
+      // Unsave note function
+      async function unsaveNote(noteId) {
+        try {
+          const currentToken = localStorage.getItem("token"); // Get fresh token
+
+          const response = await fetch(
+            `${API_BASE_URL}/api/users/unsave/note/${noteId}`,
+            {
+              method: "DELETE",
+              headers: {
+                Authorization: `Bearer ${currentToken}`,
+              },
+            }
+          );
+
+          if (!response.ok) {
+            throw new Error("Failed to unsave note");
+          }
+
+          const data = await response.json();
+
+          if (data.success) {
+            // Reload saved notes to update the UI
+            loadSavedNotes();
+            // Update saved count in dashboard
+            updateSavedCount();
+          } else {
+            alert(data.message || "Failed to unsave note");
+          }
+        } catch (error) {
+          console.error("Error unsaving note:", error);
+          alert("Failed to unsave note. Please try again.");
+        }
+      }
+
+      // Unsave video function
+      async function unsaveVideo(videoId) {
+        try {
+          const currentToken = localStorage.getItem("token"); // Get fresh token
+
+          const response = await fetch(
+            `${API_BASE_URL}/api/users/unsave/video/${videoId}`,
+            {
+              method: "DELETE",
+              headers: {
+                Authorization: `Bearer ${currentToken}`,
+              },
+            }
+          );
+
+          if (!response.ok) {
+            throw new Error("Failed to unsave video");
+          }
+
+          const data = await response.json();
+
+          if (data.success) {
+            // Reload saved videos to update the UI
+            loadSavedVideos();
+            // Update saved count in dashboard
+            updateSavedCount();
+          } else {
+            alert(data.message || "Failed to unsave video");
+          }
+        } catch (error) {
+          console.error("Error unsaving video:", error);
+          alert("Failed to unsave video. Please try again.");
+        }
+      }
+
+      // Download note function
+      async function downloadNote(noteId) {
+        try {
+          const currentToken = localStorage.getItem("token"); // Get fresh token
+
+          const response = await fetch(
+            `${API_BASE_URL}/api/teacher-content/download/${noteId}`,
+            {
+              headers: {
+                Authorization: `Bearer ${currentToken}`,
+              },
+            }
+          );
+
+          if (!response.ok) {
+            throw new Error("Failed to download note");
+          }
+
+          const blob = await response.blob();
+          const url = window.URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = url;
+          a.download = "note.pdf"; // Default name if content-disposition is not available
+          document.body.appendChild(a);
+          a.click();
+          window.URL.revokeObjectURL(url);
+          document.body.removeChild(a);
+        } catch (error) {
+          console.error("Error downloading note:", error);
+          alert("Failed to download note. Please try again.");
+        }
+      }
+
+      // Helper function to update saved count
+      async function updateSavedCount() {
+        try {
+          const currentToken = localStorage.getItem("token"); // Get fresh token
+
+          const savedCountResponse = await fetch(
+            `${API_BASE_URL}/api/users/saved/count`,
+            {
+              headers: {
+                Authorization: `Bearer ${currentToken}`,
+              },
+            }
+          );
+          if (savedCountResponse.ok) {
+            const savedCountData = await savedCountResponse.json();
+            const savedCount = document.getElementById("savedCount");
+            if (savedCount) {
+              savedCount.textContent =
+                (savedCountData.savedNotes || 0) +
+                (savedCountData.savedVideos || 0);
+            }
+          }
+        } catch (error) {
+          console.error("Error updating saved count:", error);
+        }
+      }
+
+      document.addEventListener("DOMContentLoaded", function () {
+        // Check for token and verify authentication
+        const token = localStorage.getItem("token");
+        const authWarning = document.getElementById("authWarning");
+
+        // Always load dashboard data regardless of authentication
+        // since we updated these to use public endpoints
+        loadDashboardData();
+        
+        // Check for Stripe redirect parameters
+        checkForStripeRedirect();
+
+        if (!token) {
+          // No token found, show auth warning
+          authWarning.style.display = "flex";
+          return; // Exit early
+        } else {
+          // Token exists, verify it
+          fetch(`${API_BASE_URL}/api/users/me`, {
+            headers: {
+              Authorization: `Bearer ${token}`,
+            },
+          })
+            .then((response) => {
+              if (!response.ok) {
+                throw new Error("Authentication failed");
+              }
+              return response.json();
+            })
+            .then((data) => {
+              if (data.success && data.data.role === "student") {
+                // Valid student, hide warning and continue
+                authWarning.style.display = "none";
+
+                // Set user info with proper null checks
+                const welcomeMessage =
+                  document.getElementById("welcomeMessage");
+                const universityInfo =
+                  document.getElementById("universityInfo");
+
+                // Set welcome message
+                welcomeMessage.textContent = `Welcome, ${
+                  data.data.name || "Student"
+                }!`;
+
+                // Build university info string with proper null checks
+                let universityInfoText = "";
+                if (data.data.university && data.data.university.name) {
+                  universityInfoText += data.data.university.name;
+                }
+                if (data.data.field) {
+                  universityInfoText += universityInfoText
+                    ? " · " + data.data.field
+                    : data.data.field;
+                }
+                if (data.data.semester) {
+                  universityInfoText += universityInfoText
+                    ? " · Semester " + data.data.semester
+                    : "Semester " + data.data.semester;
+                }
+
+                // If no university info is available, show a default message
+                if (!universityInfoText) {
+                  universityInfoText =
+                    "Complete your profile to show your university information";
+                }
+
+                universityInfo.textContent = universityInfoText;
+
+                // Load protected data that requires authentication
+                loadProtectedData();
+              } else {
+                // Not a student
+                authWarning.style.display = "flex";
+              }
+            })
+            .catch((error) => {
+              console.error("Authentication error:", error);
+              authWarning.style.display = "flex";
+              localStorage.removeItem("token"); // Clear invalid token
+            });
+        }
+
+        // Setup navigation links
+        document.querySelectorAll("[data-section]").forEach((link) => {
+          link.addEventListener("click", function (e) {
+            e.preventDefault();
+            const targetSection = this.getAttribute("data-section");
+
+            // Check if user is authenticated when trying to access protected sections
+            if (["profile-section", "subscription-section", "saved-content"].includes(targetSection) && !localStorage.getItem("token")) {
+              authWarning.style.display = "flex";
+              return;
+            }
+
+            // Hide all sections
+            document
+              .querySelectorAll(".dashboard-section")
+              .forEach((section) => {
+                section.classList.remove("active");
+              });
+
+            // Show target section
+            document.getElementById(targetSection).classList.add("active");
+
+            // Update active link in sidebar
+            document.querySelectorAll(".nav-link").forEach((navLink) => {
+              navLink.classList.remove("active");
+            });
+            this.classList.add("active");
+
+            // Special handling for saved content section
+            if (targetSection === "saved-content") {
+              loadSavedNotes();
+              loadSavedVideos();
+            } else if (targetSection === "notes-section") {
+              loadNotes();
+            } else if (targetSection === "videos-section") {
+              loadVideos();
+            }
+          });
+        });
+
+        // Setup saved content tab switching
+        document.getElementById('saved-notes-tab').addEventListener('click', function() {
+          loadSavedNotes();
+        });
+        
+        document.getElementById('saved-videos-tab').addEventListener('click', function() {
+          loadSavedVideos();
+        });
+
+        // Logout functionality
+        document
+          .getElementById("logoutBtn")
+          .addEventListener("click", function (e) {
+            e.preventDefault();
+            localStorage.removeItem("token");
+            window.location.href = "login.html";
+          });
+
+        document
+          .getElementById("mobileLogoutBtn")
+          ?.addEventListener("click", function (e) {
+            e.preventDefault();
+            localStorage.removeItem("token");
+            window.location.href = "login.html";
+          });
+
+        // Apply filters functionality
+        setupNoteFilters();
+        setupVideoFilters();
+      });
+
+      // Function to load data that requires authentication
+      function loadProtectedData() {
+        // Load profile data
+        loadProfileData();
+        
+        // Load subscription data
+        loadSubscriptionData();
+        
+        // Update saved content count
+        updateSavedCount();
+      }
+
+      // Load dashboard data with stats and content
+      async function loadDashboardData() {
+        try {
+          console.log("Loading dashboard data...");
+          
+          // Get recent content - public endpoint, no auth needed
+          try {
+            const recentContentResponse = await fetch(
+              `${API_BASE_URL}/api/teacher-content/public/filter?limit=5`
+            );
+
+            if (recentContentResponse.ok) {
+              const recentData = await recentContentResponse.json();
+            displayRecentContent(recentData.data);
+          } else {
+            console.error("Failed to fetch recent content");
+          }
+          } catch (error) {
+            console.log("Failed to fetch recent content");
+          }
+
+          // Get content counts - public endpoint, no auth needed
+          try {
+            const contentCountsResponse = await fetch(
+              `${API_BASE_URL}/api/teacher-content/public/count`
+            );
+
+            if (contentCountsResponse.ok) {
+              const countData = await contentCountsResponse.json();
+            document.getElementById("notesCount").textContent =
+              countData.notes || 0;
+            document.getElementById("videosCount").textContent =
+              countData.videos || 0;
+          } else {
+            console.error("Failed to fetch content counts");
+          }
+          } catch (error) {
+            console.log("Failed to fetch content counts");
+          }
+
+          // Get featured content - public endpoint, no auth needed
+          try {
+            const featuredContentResponse = await fetch(
+              `${API_BASE_URL}/api/teacher-content/public/featured?limit=3`
+            );
+
+            if (featuredContentResponse.ok) {
+              const featuredData = await featuredContentResponse.json();
+            displayFeaturedContent(featuredData.data);
+          } else {
+            console.error("Failed to fetch featured content");
+            }
+          } catch (error) {
+            console.log("Failed to fetch featured content");
+          }
+        } catch (error) {
+          console.error("Error loading dashboard data:", error);
+        }
+      }
+
+      // Display recent content
+      function displayRecentContent(contentItems) {
+        const recentContentContainer = document.getElementById("recentContent");
+
+        if (!contentItems || contentItems.length === 0) {
+          recentContentContainer.innerHTML =
+            "<p class='text-center'>No recent content available.</p>";
+          return;
+        }
+
+        let html = "";
+        contentItems.forEach((item) => {
+          const isVideo = item.fileType && item.fileType.includes("video");
+          const icon = isVideo ? "bi-play-circle" : "bi-journal-text";
+          const contentType = isVideo ? "Video" : "Note";
+
+          html += `
+            <div class="card mb-2 card-highlight">
+              <div class="card-body">
+                <div class="d-flex justify-content-between">
+                  <div>
+                    <h6 class="card-title mb-1">
+                      <i class="bi ${icon} me-2"></i>${item.title}
+                    </h6>
+                    <p class="card-subtitle text-muted small mb-2">
+                      ${item.subject} · ${
+            item.technology || "N/A"
+          } · Semester ${item.semester || "N/A"}
+                    </p>
+                        </div>
+                  <span class="badge bg-primary">${contentType}</span>
+                </div>
+                <div class="mt-2 d-flex justify-content-between align-items-end">
+                  <small class="text-muted">
+                    ${new Date(item.createdAt).toLocaleDateString()}
+                  </small>
+                  <div>
+                    ${
+                      isVideo
+                        ? `<button class="btn btn-sm btn-outline-primary me-1" onclick="saveVideo('${item._id}')">
+                        <i class="bi bi-bookmark"></i> Save
+                      </button>`
+                        : `<button class="btn btn-sm btn-outline-primary me-1" onclick="saveNote('${item._id}')">
+                        <i class="bi bi-bookmark"></i> Save
+                      </button>`
+                    }
+                    ${
+                      !isVideo
+                        ? `<button class="btn btn-sm btn-outline-secondary" onclick="downloadNote('${item._id}')">
+                        <i class="bi bi-download"></i> Download
+                      </button>`
+                        : ""
+                    }
+                  </div>
+                </div>
+              </div>
+            </div>
+          `;
+        });
+
+        recentContentContainer.innerHTML = html;
+      }
+
+      // Display featured content
+      function displayFeaturedContent(contentItems) {
+        const featuredContentContainer =
+          document.getElementById("featuredContent");
+
+        if (!contentItems || contentItems.length === 0) {
+          featuredContentContainer.innerHTML =
+            "<p class='text-center'>No featured content available.</p>";
+          return;
+        }
+
+        let html = "";
+        contentItems.forEach((item) => {
+          const isVideo = item.fileType && item.fileType.includes("video");
+          const icon = isVideo ? "bi-play-circle" : "bi-journal-text";
+          const contentType = isVideo ? "Video" : "Note";
+
+          html += `
+            <div class="col-md-4 mb-3">
+              <div class="card h-100">
+                <div class="card-header d-flex justify-content-between">
+                  <span><i class="bi ${icon} me-1"></i> ${contentType}</span>
+                  <span class="badge bg-warning">Featured</span>
+                </div>
+                <div class="card-body">
+                  <h5 class="card-title">${item.title}</h5>
+                  <p class="card-text small">${
+                    item.description || "No description available."
+                  }
+                  </p>
+                  <p class="text-muted small mb-2">
+                    ${item.subject} · ${item.technology || "N/A"} · Semester ${
+            item.semester || "N/A"
+          }
+                  </p>
+                </div>
+                <div class="card-footer d-flex justify-content-between align-items-center">
+                  <small class="text-muted">
+                    ${new Date(item.createdAt).toLocaleDateString()}
+                            </small>
+                  <div>
+                    ${
+                      isVideo
+                        ? `<button class="btn btn-sm btn-outline-primary" onclick="saveVideo('${item._id}')">
+                        <i class="bi bi-bookmark"></i> Save
+                      </button>`
+                        : `<button class="btn btn-sm btn-outline-primary" onclick="saveNote('${item._id}')">
+                        <i class="bi bi-bookmark"></i> Save
+                      </button>`
+                    }
+                        </div>
+                </div>
+              </div>
+            </div>
+                  `;
+        });
+
+        featuredContentContainer.innerHTML = html;
+      }
+
+      // Load saved notes
+      async function loadSavedNotes() {
+        try {
+          const currentToken = localStorage.getItem("token");
+          const notesContainer = document.getElementById("savedNotesGrid");
+          notesContainer.innerHTML =
+            "<div class='col-12 text-center'><p>Loading saved notes...</p></div>";
+
+          const response = await fetch(
+            `${API_BASE_URL}/api/users/saved/notes`,
+            {
+              headers: {
+                Authorization: `Bearer ${currentToken}`,
+              },
+            }
+          );
+
+          if (!response.ok) {
+            throw new Error("Failed to load saved notes");
+          }
+
+          const data = await response.json();
+
+          if (!data.data || data.data.length === 0) {
+            notesContainer.innerHTML =
+              "<div class='col-12 text-center'><p>You haven't saved any notes yet.</p></div>";
+            return;
+          }
+
+          let html = "";
+          data.data.forEach((note) => {
+            html += `
+              <div class="col-md-4 mb-3">
+                <div class="card h-100">
+                  <div class="card-body">
+                    <h5 class="card-title">${note.title}</h5>
+                    <p class="card-text small">${
+                      note.description || "No description available."
+                    }</p>
+                    <p class="text-muted small mb-2">
+                      ${note.subject} · ${
+              note.technology || "N/A"
+            } · Semester ${note.semester || "N/A"}
+                    </p>
+                  </div>
+                  <div class="card-footer d-flex justify-content-between">
+                    <button class="btn btn-sm btn-outline-danger" onclick="unsaveNote('${
+                      note._id
+                    }')">
+                      <i class="bi bi-bookmark-x"></i> Remove
+                    </button>
+                    <button class="btn btn-sm btn-outline-primary" onclick="downloadNote('${
+                      note._id
+                    }')">
+                      <i class="bi bi-download"></i> Download
+                    </button>
+                  </div>
+                </div>
+              </div>
+            `;
+          });
+
+          notesContainer.innerHTML = html;
+        } catch (error) {
+          console.error("Error loading saved notes:", error);
+          document.getElementById("savedNotesGrid").innerHTML =
+            "<div class='col-12 text-center'><p>Error loading saved notes. Please try again.</p></div>";
+        }
+      }
+
+      // Load saved videos
+      async function loadSavedVideos() {
+        try {
+          const currentToken = localStorage.getItem("token");
+          const videosContainer = document.getElementById("savedVideosGrid");
+          videosContainer.innerHTML =
+            "<div class='col-12 text-center'><p>Loading saved videos...</p></div>";
+
+          const response = await fetch(
+            `${API_BASE_URL}/api/users/saved/videos`,
+            {
+              headers: {
+                Authorization: `Bearer ${currentToken}`,
+              },
+            }
+          );
+
+          if (!response.ok) {
+            throw new Error("Failed to load saved videos");
+          }
+
+          const data = await response.json();
+
+          if (!data.data || data.data.length === 0) {
+            videosContainer.innerHTML =
+              "<div class='col-12 text-center'><p>You haven't saved any videos yet.</p></div>";
+            return;
+          }
+
+          let html = "";
+          data.data.forEach((video) => {
+            html += `
+              <div class="col-md-4 mb-3">
+                <div class="card h-100">
+                            <div class="card-body">
+                    <h5 class="card-title">${video.title}</h5>
+                    <p class="card-text small">${
+                      video.description || "No description available."
+                    }</p>
+                    <p class="text-muted small mb-2">
+                      ${video.subject} · ${
+              video.technology || "N/A"
+            } · Semester ${video.semester || "N/A"}
+                                </p>
+                            </div>
+                  <div class="card-footer">
+                    <button class="btn btn-sm btn-outline-danger w-100 mb-2" onclick="unsaveVideo('${
+                      video._id
+                    }')">
+                      <i class="bi bi-bookmark-x"></i> Remove
+                    </button>
+                    <button class="btn btn-sm btn-outline-primary w-100" onclick="watchVideo('${
+                      video._id
+                    }')">
+                      <i class="bi bi-play-circle"></i> Watch Video
+                    </button>
+                            </div>
+                        </div>
+                    </div>
+                  `;
+          });
+
+          videosContainer.innerHTML = html;
+        } catch (error) {
+          console.error("Error loading saved videos:", error);
+          document.getElementById("savedVideosGrid").innerHTML =
+            "<div class='col-12 text-center'><p>Error loading saved videos. Please try again.</p></div>";
+        }
+      }
+
+      // Load notes
+      async function loadNotes() {
+        try {
+          console.log("Loading notes...");
+          const notesContainer = document.getElementById("notesGrid");
+          notesContainer.innerHTML =
+            "<div class='col-12 text-center'><p>Loading notes...</p></div>";
+
+          // Get filter values
+          const searchQuery = document.getElementById("notesSearch").value;
+          const semester = document.getElementById("notesSemester").value;
+          const technology = document.getElementById("notesTechnology").value;
+          const subject = document.getElementById("notesSubject").value;
+
+          // Build query parameters
+          const queryParams = new URLSearchParams();
+          queryParams.append("fileType", "note"); // Only get notes, not videos
+          queryParams.append("sort", "-createdAt");
+
+          // Add filters if they have values
+          if (searchQuery) queryParams.append("search", searchQuery);
+          if (semester) queryParams.append("semester", semester);
+          if (technology) queryParams.append("technology", technology);
+          if (subject) queryParams.append("subject", subject);
+
+          // Use the public endpoint instead of the protected one
+          const response = await fetch(
+            `${API_BASE_URL}/api/teacher-content/public/filter?${queryParams.toString()}`
+          );
+
+          if (!response.ok) {
+            throw new Error("Failed to load notes");
+          }
+
+          const data = await response.json();
+          console.log("Received data:", data); // Debug log
+
+          if (!data.data || data.data.length === 0) {
+            notesContainer.innerHTML =
+              "<div class='col-12 text-center'><p>No notes available.</p></div>";
+            return;
+          }
+
+          // Display notes
+          displayNotes(data.data);
+        } catch (error) {
+          console.error("Error loading notes:", error);
+          document.getElementById("notesGrid").innerHTML =
+            "<div class='col-12 text-center'><p>Error loading notes. Please try again.</p></div>";
+        }
+      }
+
+      // Display notes
+      function displayNotes(notes) {
+        const notesContainer = document.getElementById("notesGrid");
+
+        if (!notes || notes.length === 0) {
+          notesContainer.innerHTML =
+            "<div class='col-12 text-center'><p>No notes available.</p></div>";
+          return;
+        }
+
+        console.log("Displaying notes:", notes); // Debug log
+
+        let html = "";
+        notes.forEach((note) => {
+          // Only display if it's actually a note
+          if (note.fileType === "note") {
+            html += `
+              <div class="col-md-4 mb-3">
+                <div class="card h-100">
+                  <div class="card-body">
+                    <h5 class="card-title">${note.title}</h5>
+                    <p class="card-text small">${
+                      note.description || "No description available."
+                    }</p>
+                    <p class="text-muted small mb-2">
+                      ${note.subject} · ${
+              note.technology || "N/A"
+            } · Semester ${note.semester || "N/A"}
+                    </p>
+                  </div>
+                  <div class="card-footer d-flex justify-content-between">
+                    <button class="btn btn-sm btn-outline-primary" onclick="saveNote('${
+                      note._id
+                    }')">
+                      <i class="bi bi-bookmark"></i> Save
+                    </button>
+                    <button class="btn btn-sm btn-outline-secondary" onclick="downloadNote('${
+                      note._id
+                    }')">
+                      <i class="bi bi-download"></i> Download
+                    </button>
+                  </div>
+                </div>
+              </div>
+            `;
+          }
+        });
+
+        notesContainer.innerHTML = html;
+      }
+
+      // Setup note filters
+      function setupNoteFilters() {
+        const applyFiltersBtn = document.getElementById("applyNotesFiltersBtn");
+        const clearFiltersBtn = document.getElementById("clearNotesFiltersBtn");
+
+        applyFiltersBtn.addEventListener("click", () => {
+          loadNotes();
+        });
+
+        clearFiltersBtn.addEventListener("click", () => {
+          // Clear all filter inputs
+          document.getElementById("notesSearch").value = "";
+          document.getElementById("notesSemester").value = "";
+          document.getElementById("notesTechnology").value = "";
+          document.getElementById("notesSubject").value = "";
+
+          // Reload notes with cleared filters
+          loadNotes();
+        });
+      }
+
+      // Load videos
+      async function loadVideos() {
+        try {
+          console.log("Loading videos...");
+          const videosContainer = document.getElementById("videosGrid");
+          videosContainer.innerHTML =
+            "<div class='col-12 text-center'><p>Loading videos...</p></div>";
+
+          // Get filter values
+          const searchQuery = document.getElementById("videosSearch").value;
+          const semester = document.getElementById("videosSemester").value;
+          const technology = document.getElementById("videosTechnology").value;
+          const subject = document.getElementById("videosSubject").value;
+
+          // Build query parameters
+          const queryParams = new URLSearchParams();
+          queryParams.append("fileType", "video"); // Only get videos, not notes
+          queryParams.append("sort", "-createdAt");
+
+          // Add filters if they have values
+          if (searchQuery) queryParams.append("search", searchQuery);
+          if (semester) queryParams.append("semester", semester);
+          if (technology) queryParams.append("technology", technology);
+          if (subject) queryParams.append("subject", subject);
+
+          console.log("Fetching videos with filters:", {
+            searchQuery,
+            semester,
+            technology,
+            subject,
+            url: `${API_BASE_URL}/api/teacher-content/public/filter?${queryParams.toString()}`,
+          });
+
+          // Use the public endpoint instead of the protected one
+          const response = await fetch(
+            `${API_BASE_URL}/api/teacher-content/public/filter?${queryParams.toString()}`
+          );
+
+          if (!response.ok) {
+            throw new Error("Failed to load videos");
+          }
+
+          const data = await response.json();
+          console.log("Received video data:", data);
+
+          // Filter videos based on criteria
+          let filteredVideos = data.data || [];
+
+          if (semester) {
+            filteredVideos = filteredVideos.filter(
+              (video) =>
+                video.semester && video.semester.toString() === semester
+            );
+          }
+
+          if (technology) {
+            filteredVideos = filteredVideos.filter(
+              (video) =>
+                video.technology &&
+                video.technology
+                  .toLowerCase()
+                  .includes(technology.toLowerCase())
+            );
+          }
+
+          if (subject) {
+            filteredVideos = filteredVideos.filter(
+              (video) =>
+                video.subject &&
+                video.subject.toLowerCase().includes(subject.toLowerCase())
+            );
+          }
+
+          if (searchQuery) {
+            filteredVideos = filteredVideos.filter(
+              (video) =>
+                video.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
+                (video.description &&
+                  video.description
+                    .toLowerCase()
+                    .includes(searchQuery.toLowerCase()))
+            );
+          }
+
+          // Only show videos (not notes)
+          filteredVideos = filteredVideos.filter(
+            (video) => video.fileType === "video"
+          );
+
+          displayVideos(filteredVideos);
+        } catch (error) {
+          console.error("Error loading videos:", error);
+          document.getElementById("videosGrid").innerHTML =
+            "<div class='col-12 text-center'><p>Error loading videos. Please try again.</p></div>";
+        }
+      }
+
+      // Display videos
+      function displayVideos(videos) {
+        const videosContainer = document.getElementById("videosGrid");
+
+        if (!videos || videos.length === 0) {
+          videosContainer.innerHTML =
+            "<div class='col-12 text-center'><p>No videos found matching your criteria.</p></div>";
+          return;
+        }
+
+        let html = "";
+        videos.forEach((video) => {
+          // Only display if it's actually a video
+          if (video.fileType === "video") {
+            html += `
+              <div class="col-md-4 mb-3">
+                <div class="card h-100">
+                  <div class="card-body">
+                    <h5 class="card-title">${video.title}</h5>
+                    <p class="card-text small">${
+                      video.description || "No description available."
+                    }</p>
+                    <p class="text-muted small mb-2">
+                      ${video.subject} · ${
+              video.technology || "N/A"
+            } · Semester ${video.semester || "N/A"}
+                    </p>
+                  </div>
+                  <div class="card-footer d-flex justify-content-between">
+                    <button class="btn btn-sm btn-outline-primary" onclick="saveVideo('${
+                      video._id
+                    }')">
+                      <i class="bi bi-bookmark"></i> Save
+                    </button>
+                    <button class="btn btn-sm btn-outline-secondary" onclick="watchVideo('${
+                      video._id
+                    }')">
+                      <i class="bi bi-play-circle"></i> Watch
+                    </button>
+                  </div>
+                </div>
+              </div>
+            `;
+          }
+        });
+
+        videosContainer.innerHTML = html;
+      }
+
+      // Watch video function
+      async function watchVideo(videoId) {
+        try {
+          // Get video by ID from public endpoint
+          const response = await fetch(
+            `${API_BASE_URL}/api/teacher-content/public/${videoId}`
+          );
+
+          if (!response.ok) {
+            throw new Error("Failed to get video URL");
+          }
+
+          const data = await response.json();
+          if (data.success && data.data.fileUrl) {
+            // Get video title for the modal
+            const videoTitle = data.data.title || "Video Lecture";
+
+            // Update modal title
+            document.getElementById("videoPlayerModalLabel").textContent =
+              videoTitle;
+
+            // Update video player iframe source
+            const videoPlayer = document.getElementById("videoPlayer");
+            // For direct video links, use the fileUrl directly
+            videoPlayer.src = data.data.fileUrl;
+
+            // Show the modal
+            const videoModal = new bootstrap.Modal(
+              document.getElementById("videoPlayerModal")
+            );
+            videoModal.show();
+          } else {
+            throw new Error("Video URL not available");
+          }
+        } catch (error) {
+          console.error("Error watching video:", error);
+          alert("Failed to load video. Please try again.");
+        }
+      }
+
+      // Setup video filters
+      function setupVideoFilters() {
+        const applyFiltersBtn = document.getElementById(
+          "applyVideosFiltersBtn"
+        );
+        const clearFiltersBtn = document.getElementById(
+          "clearVideosFiltersBtn"
+        );
+
+        applyFiltersBtn.addEventListener("click", () => {
+          loadVideos();
+        });
+
+        clearFiltersBtn.addEventListener("click", () => {
+          // Clear all filter inputs
+          document.getElementById("videosSearch").value = "";
+          document.getElementById("videosSemester").value = "";
+          document.getElementById("videosTechnology").value = "";
+          document.getElementById("videosSubject").value = "";
+
+          // Reload videos with cleared filters
+          loadVideos();
+        });
+      }
+
+      // Load subscription data and plans
+      function loadSubscriptionData() {
+        const token = localStorage.getItem("token");
+        
+        // Set default values for not logged in users
+        if (!token) {
+          // Update header badge
+          const headerBadge = document.querySelector(".main-content > .d-flex > #subscriptionStatus");
+          if (headerBadge) {
+            headerBadge.innerHTML = '<span class="badge bg-secondary px-3 py-2">No Active Subscription</span>';
+          }
+          
+          // Update subscription section with default "not logged in" message
+          const subscriptionSection = document.getElementById("subscription-section");
+          if (subscriptionSection) {
+            const subscriptionStatusElement = subscriptionSection.querySelector("#subscriptionStatus");
+            if (subscriptionStatusElement) {
+              subscriptionStatusElement.innerHTML = `
+                <div class="alert alert-warning">Please log in to view your subscription details.</div>
+                <div class="card">
+                  <div class="card-body">
+                    <h5 class="card-title">Subscription Features</h5>
+                    <ul class="list-group list-group-flush">
+                      <li class="list-group-item d-flex justify-content-between align-items-center">
+                        Access to all course notes
+                        <span class="badge bg-success">Included</span>
+                      </li>
+                      <li class="list-group-item d-flex justify-content-between align-items-center">
+                        Access to all video lectures
+                        <span class="badge bg-success">Included</span>
+                      </li>
+                      <li class="list-group-item d-flex justify-content-between align-items-center">
+                        Download materials offline
+                        <span class="badge bg-secondary">Not Included</span>
+                      </li>
+                      <li class="list-group-item d-flex justify-content-between align-items-center">
+                        Priority support
+                        <span class="badge bg-secondary">Not Included</span>
+                      </li>
+                      <li class="list-group-item d-flex justify-content-between align-items-center">
+                        Ad-free experience
+                        <span class="badge bg-secondary">Not Included</span>
+                      </li>
+                    </ul>
+                  </div>
+                </div>
+              `;
+            }
+          }
+          return;
+        }
+
+        // Fetch user's current subscription status
+        fetch(`${API_BASE_URL}/api/subscriptions/status`, {
+              headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        })
+          .then((response) => {
+            if (!response.ok) {
+              throw new Error(`HTTP error! status: ${response.status}`);
+            }
+            return response.json();
+          })
+          .then((data) => {
+            if (data.success) {
+              displaySubscriptionStatus(data.data);
+            } else {
+              throw new Error(data.message || "Failed to load subscription status");
+            }
+          })
+          .catch((error) => {
+            console.error("Error fetching subscription status:", error);
+            
+            // Set default values on error
+            // Update header badge
+            const headerBadge = document.querySelector(".main-content > .d-flex > #subscriptionStatus");
+            if (headerBadge) {
+              headerBadge.innerHTML = '<span class="badge bg-secondary px-3 py-2">No Active Subscription</span>';
+            }
+            
+            // Update subscription section
+            const subscriptionSection = document.getElementById("subscription-section");
+            if (subscriptionSection) {
+              const subscriptionStatusElement = subscriptionSection.querySelector("#subscriptionStatus");
+              if (subscriptionStatusElement) {
+                subscriptionStatusElement.innerHTML = `
+                  <div class="alert alert-danger">Error loading subscription details: ${error.message}</div>
+                  <div class="card border-danger mb-4">
+                    <div class="card-body">
+                      <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h4 class="card-title mb-0">No Active Subscription</h4>
+                        <span class="badge bg-secondary">Inactive</span>
+                      </div>
+                      <p class="card-text">You don't have an active subscription. Subscribe to get access to all premium content.</p>
+                    </div>
+                    <div class="card-footer bg-transparent">
+                      <div class="d-flex justify-content-between">
+                        <button class="btn btn-primary" onclick="subscribeToPremium()">
+                          <i class="bi bi-star"></i> Subscribe Now
+                        </button>
+                        <button class="btn btn-outline-info" onclick="startFreeTrial()">
+                          <i class="bi bi-lightning-charge"></i> Start Free Trial
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                  
+                  <div class="card">
+                    <div class="card-body">
+                      <h5 class="card-title">Subscription Features</h5>
+                      <ul class="list-group list-group-flush">
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                          Access to all course notes
+                          <span class="badge bg-success">Included</span>
+                        </li>
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                          Access to all video lectures
+                          <span class="badge bg-success">Included</span>
+                        </li>
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                          Download materials offline
+                          <span class="badge bg-secondary">Not Included</span>
+                        </li>
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                          Priority support
+                          <span class="badge bg-secondary">Not Included</span>
+                        </li>
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                          Ad-free experience
+                          <span class="badge bg-secondary">Not Included</span>
+                        </li>
+                      </ul>
+                    </div>
+            </div>
+          `;
+        }
+      }
+          });
+
+        // Fetch available subscription plans
+        fetch(`${API_BASE_URL}/api/subscription-plans/public`, {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        })
+          .then((response) => {
+            if (!response.ok) {
+              throw new Error(`HTTP error! status: ${response.status}`);
+            }
+            return response.json();
+          })
+          .then((data) => {
+            if (data.success) {
+              displaySubscriptionPlans(data.data);
+            } else {
+              throw new Error(data.message || "Failed to load subscription plans");
+            }
+          })
+          .catch((error) => {
+            console.error("Error fetching subscription plans:", error);
+            document.getElementById("availablePlans").innerHTML = 
+              `<div class="col-12"><div class="alert alert-danger">Error loading subscription plans: ${error.message}</div></div>`;
+          });
+
+        // Fetch payment history
+        fetch(`${API_BASE_URL}/api/payments/history`, {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        })
+          .then((response) => {
+            if (!response.ok) {
+              throw new Error(`HTTP error! status: ${response.status}`);
+            }
+            return response.json();
+          })
+          .then((data) => {
+            if (data.success) {
+              displayPaymentHistory(data.data);
+            } else {
+              throw new Error(data.message || "Failed to load payment history");
+            }
+          })
+          .catch((error) => {
+            console.error("Error fetching payment history:", error);
+            document.getElementById("paymentHistoryTable").innerHTML = 
+              `<tr><td colspan="5" class="text-danger">Error loading payment history: ${error.message}</td></tr>`;
+          });
+      }
+
+      // Display subscription status
+      function displaySubscriptionStatus(subscription) {
+        let statusHtml = '';
+        let headerStatus = '';
+        
+        if (subscription.isActive) {
+          // Active subscription
+          const expiryDate = new Date(subscription.expiry).toLocaleDateString();
+          const planType = subscription.subscriptionType.charAt(0).toUpperCase() + subscription.subscriptionType.slice(1);
+          
+          // Update header status
+          headerStatus = `<span class="badge bg-success px-3 py-2">Active ${planType}</span>`;
+          
+          let statusBadge = '';
+          if (subscription.daysRemaining <= 3) {
+            statusBadge = '<span class="badge bg-danger">Expiring Soon</span>';
+          } else if (subscription.daysRemaining <= 7) {
+            statusBadge = '<span class="badge bg-warning">Expiring Soon</span>';
+          } else {
+            statusBadge = '<span class="badge bg-success">Active</span>';
+          }
+          
+          // Main subscription section content
+          statusHtml = `
+            <div class="card border-success mb-4">
+              <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                  <h4 class="card-title mb-0">Active Subscription</h4>
+                  ${statusBadge}
+            </div>
+                <p class="card-text">You have an active ${planType} subscription.</p>
+                <div class="row text-center">
+                  <div class="col-md-4">
+                    <h5>${planType} Plan</h5>
+                    <p class="text-muted">Current Plan</p>
+                  </div>
+                  <div class="col-md-4">
+                    <h5>${expiryDate}</h5>
+                    <p class="text-muted">Expiry Date</p>
+                  </div>
+                  <div class="col-md-4">
+                    <h5>${subscription.daysRemaining} days</h5>
+                    <p class="text-muted">Remaining</p>
+                  </div>
+                </div>
+              </div>
+              <div class="card-footer bg-transparent">
+                <div class="d-flex justify-content-between">
+                  <button class="btn btn-outline-primary" onclick="renewSubscription()">
+                    <i class="bi bi-arrow-repeat"></i> Renew Subscription
+                  </button>
+                  <button class="btn btn-outline-secondary" data-bs-toggle="modal" data-bs-target="#subscriptionDetailsModal">
+                    <i class="bi bi-info-circle"></i> View Details
+                  </button>
+                </div>
+              </div>
+            </div>
+          `;
+          
+          if (subscription.isInTrial) {
+            // Update header status for trial
+            headerStatus = `<span class="badge bg-info px-3 py-2">Trial Active</span>`;
+            
+            const trialEnd = new Date(subscription.trialEnds).toLocaleDateString();
+            statusHtml = `
+              <div class="card border-info mb-4">
+                <div class="card-body">
+                  <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h4 class="card-title mb-0">Free Trial Active</h4>
+                    <span class="badge bg-info">Trial</span>
+            </div>
+                  <p class="card-text">You are currently on a free trial of our premium features.</p>
+                  <div class="row text-center">
+                    <div class="col-md-6">
+                      <h5>${trialEnd}</h5>
+                      <p class="text-muted">Trial Ends</p>
+            </div>
+                    <div class="col-md-6">
+                      <h5>${subscription.daysRemaining} days</h5>
+                      <p class="text-muted">Remaining</p>
+                    </div>
+                  </div>
+                </div>
+                <div class="card-footer bg-transparent">
+                  <div class="d-grid">
+                    <button class="btn btn-primary" onclick="upgradeToPremium()">
+                      <i class="bi bi-star"></i> Upgrade to Premium
+                    </button>
+                  </div>
+                </div>
+            </div>
+          `;
+        }
+        } else {
+          // No active subscription
+          // Update header status for inactive
+          headerStatus = `<span class="badge bg-secondary px-3 py-2">No Active Subscription</span>`;
+          
+          statusHtml = `
+            <div class="card border-danger mb-4">
+              <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                  <h4 class="card-title mb-0">No Active Subscription</h4>
+                  <span class="badge bg-secondary">Inactive</span>
+          </div>
+                <p class="card-text">You don't have an active subscription. Subscribe to get access to all premium content.</p>
+          </div>
+              <div class="card-footer bg-transparent">
+                <div class="d-flex justify-content-between">
+                  <button class="btn btn-primary" onclick="subscribeToPremium()">
+                    <i class="bi bi-star"></i> Subscribe Now
+                  </button>
+                  <button class="btn btn-outline-info" onclick="startFreeTrial()">
+                    <i class="bi bi-lightning-charge"></i> Start Free Trial
+                  </button>
+          </div>
+              </div>
+          </div>
+        `;
+        }
+        
+        // Add subscription features
+        const features = [
+          { name: "Access to all course notes", included: true },
+          { name: "Access to all video lectures", included: true },
+          { name: "Download materials offline", included: subscription.isActive },
+          { name: "Priority support", included: subscription.isActive },
+          { name: "Ad-free experience", included: subscription.isActive }
+        ];
+        
+        statusHtml += `
+          <div class="card">
+            <div class="card-body">
+              <h5 class="card-title">Subscription Features</h5>
+              <ul class="list-group list-group-flush">
+                ${features.map(feature => `
+          <li class="list-group-item d-flex justify-content-between align-items-center">
+            ${feature.name}
+                    <span class="badge ${feature.included ? 'bg-success' : 'bg-secondary'}">
+                      ${feature.included ? 'Included' : 'Not Included'}
+            </span>
+          </li>
+                `).join('')}
+              </ul>
+            </div>
+          </div>
+        `;
+        
+        // Update the subscription section content
+        const subscriptionSection = document.getElementById("subscription-section");
+        if (subscriptionSection) {
+          const subscriptionStatusElement = subscriptionSection.querySelector("#subscriptionStatus");
+          if (subscriptionStatusElement) {
+            subscriptionStatusElement.innerHTML = statusHtml;
+          }
+        }
+        
+        // Update the header badge - it's in the top welcome section
+        const headerBadge = document.querySelector(".main-content > .d-flex > #subscriptionStatus");
+        if (headerBadge) {
+          headerBadge.innerHTML = headerStatus;
+        }
+      }
+
+      // Load user profile data
+      async function loadProfileData() {
+        try {
+          const currentToken = localStorage.getItem("token");
+          
+          if (!currentToken) {
+            console.error("No authentication token found");
+            document.getElementById("authWarning").style.display = "flex";
+            return;
+          }
+          
+          const response = await fetch(`${API_BASE_URL}/api/users/me`, {
+              headers: {
+                Authorization: `Bearer ${currentToken}`,
+              },
+          });
+
+          if (!response.ok) {
+            if (response.status === 401) {
+              console.error("Authentication token expired or invalid");
+              localStorage.removeItem("token");
+              document.getElementById("authWarning").style.display = "flex";
+            }
+            throw new Error("Failed to load profile data");
+          }
+
+          const data = await response.json();
+          if (data.success) {
+            // Update profile image if available
+            if (data.data.profileImageUrl) {
+              const profileImageUrl = `${API_BASE_URL}${data.data.profileImageUrl}`;
+              document.getElementById("profileImageDisplay").src = profileImageUrl;
+              document.getElementById("headerProfileImage").src = profileImageUrl;
+            }
+            
+            // Update profile form fields
+            document.getElementById("profileName").textContent = data.data.name;
+            document.getElementById("profileEmail").value = data.data.email;
+            document.getElementById("profilePhone").value =
+              data.data.phone || "";
+            document.getElementById("profileUniversity").value = data.data
+              .university
+              ? data.data.university.name
+              : "";
+            document.getElementById("profileField").value =
+              data.data.field || "";
+            document.getElementById("profileSemester").value =
+              data.data.semester || "";
+            
+            return true;
+          }
+          return false;
+        } catch (error) {
+          console.error("Error loading profile data:", error);
+          return false;
+        }
+      }
+
+      // Handle profile image upload
+      function setupProfileImageUpload() {
+        const uploadBtn = document.getElementById("uploadProfileImageBtn");
+        const fileInput = document.getElementById("profileImageInput");
+        
+        uploadBtn.addEventListener("click", () => {
+          fileInput.click();
+        });
+        
+        fileInput.addEventListener("change", async (e) => {
+          if (e.target.files.length === 0) return;
+          
+          const file = e.target.files[0];
+          const formData = new FormData();
+          formData.append("file", file);
+
+        try {
+          const currentToken = localStorage.getItem("token");
+            console.log("Uploading to:", `${API_BASE_URL}/api/uploads/profile`);
+            
+            // First upload the image
+            const uploadResponse = await fetch(`${API_BASE_URL}/api/uploads/profile`, {
+              method: "POST",
+              headers: {
+                Authorization: `Bearer ${currentToken}`,
+              },
+              body: formData,
+            });
+            
+            console.log("Upload response status:", uploadResponse.status);
+            
+            if (!uploadResponse.ok) {
+              const errorText = await uploadResponse.text();
+              console.error("Upload error response:", errorText);
+              throw new Error(`Failed to upload profile image (${uploadResponse.status})`);
+            }
+            
+            const uploadData = await uploadResponse.json();
+            console.log("Upload successful, got data:", uploadData);
+            
+            // Then update the user profile with the image URL
+            const updateResponse = await fetch(`${API_BASE_URL}/api/users/profile-image`, {
+              method: "PUT",
+            headers: {
+                "Content-Type": "application/json",
+              Authorization: `Bearer ${currentToken}`,
+            },
+              body: JSON.stringify({
+                profileImageUrl: uploadData.profileUrl,
+              }),
+            });
+            
+            if (!updateResponse.ok) {
+              const errorText = await updateResponse.text();
+              console.error("Update error response:", errorText);
+              throw new Error("Failed to update profile image");
+            }
+            
+            // Update the image display
+            const profileImageUrl = `${API_BASE_URL}${uploadData.profileUrl}`;
+            document.getElementById("profileImageDisplay").src = profileImageUrl;
+            document.getElementById("headerProfileImage").src = profileImageUrl;
+            
+            alert("Profile image updated successfully!");
+        } catch (error) {
+            console.error("Error updating profile image:", error);
+            alert(`Failed to update profile image: ${error.message}`);
+        }
+        });
+      }
+
+      // Handle profile form submission
+      document
+        .getElementById("profileForm")
+        .addEventListener("submit", async function (e) {
+          e.preventDefault();
+
+          try {
+            const currentToken = localStorage.getItem("token");
+            const profileData = {
+              phone: document.getElementById("profilePhone").value,
+              field: document.getElementById("profileField").value,
+              semester: document.getElementById("profileSemester").value,
+            };
+
+            const response = await fetch(`${API_BASE_URL}/api/users/me`, {
+              method: "PUT",
+              headers: {
+                "Content-Type": "application/json",
+                Authorization: `Bearer ${currentToken}`,
+              },
+              body: JSON.stringify(profileData),
+            });
+
+            if (!response.ok) {
+              throw new Error("Failed to update profile");
+            }
+
+            const data = await response.json();
+            if (data.success) {
+              alert("Profile updated successfully!");
+              loadProfileData(); // Reload profile data to show updated information
+            } else {
+              alert(data.message || "Failed to update profile");
+            }
+          } catch (error) {
+            console.error("Error updating profile:", error);
+            alert("Failed to update profile. Please try again later.");
+          }
+        });
+
+      // Load profile data when the page loads
+      document.addEventListener("DOMContentLoaded", function () {
+        loadProfileData();
+        setupProfileImageUpload();
+      });
+
+      // Display available subscription plans
+      function displaySubscriptionPlans(plans) {
+        if (!plans || plans.length === 0) {
+          document.getElementById("availablePlans").innerHTML = 
+            '<div class="col-12"><div class="alert alert-info">No subscription plans available at the moment.</div></div>';
+          return;
+        }
+        
+        let plansHtml = '';
+        
+        plans.filter(plan => plan.active).forEach(plan => {
+          const priceDisplay = `PKR ${plan.price}`;
+          const durationDisplay = plan.formattedDuration || `${plan.duration} days`;
+          
+          plansHtml += `
+            <div class="col-lg-4 col-md-6 mb-4">
+              <div class="card h-100 ${plan.featured ? 'border-primary' : ''}">
+                ${plan.featured ? '<div class="card-header bg-primary text-white">Featured Plan</div>' : ''}
+                <div class="card-body">
+                  <h5 class="card-title">${plan.name}</h5>
+                  <h6 class="card-subtitle mb-2 text-muted">${plan.type.charAt(0).toUpperCase() + plan.type.slice(1)}</h6>
+                  <div class="d-flex justify-content-center my-4">
+                    <h2 class="display-6">${priceDisplay}</h2>
+                  </div>
+                  <p class="card-text">${plan.description}</p>
+                  <p><small class="text-muted">Duration: ${durationDisplay}</small></p>
+                </div>
+                <div class="card-footer bg-transparent">
+                  <div class="d-grid">
+                    <button id="plan-${plan._id}-btn" class="btn ${plan.featured ? 'btn-primary' : 'btn-outline-primary'}" onclick="subscribeToPlan('${plan._id}')">
+                      <i class="bi bi-credit-card me-1"></i> Subscribe Now
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          `;
+        });
+        
+        document.getElementById("availablePlans").innerHTML = plansHtml;
+      }
+
+      // Display payment history
+      function displayPaymentHistory(payments) {
+        if (!payments || payments.length === 0) {
+          document.getElementById("paymentHistoryTable").innerHTML = 
+            '<tr><td colspan="5" class="text-center">No payment history available.</td></tr>';
+          return;
+        }
+        
+        let historyHtml = '';
+        
+        payments.forEach(payment => {
+          const paymentDate = new Date(payment.paymentDate).toLocaleDateString();
+          const planType = payment.subscriptionPlan.charAt(0).toUpperCase() + payment.subscriptionPlan.slice(1);
+          
+          let statusBadge = '';
+          if (payment.status === 'completed') {
+            statusBadge = '<span class="badge bg-success">Completed</span>';
+          } else if (payment.status === 'pending') {
+            statusBadge = '<span class="badge bg-warning">Pending</span>';
+          } else if (payment.status === 'failed') {
+            statusBadge = '<span class="badge bg-danger">Failed</span>';
+          } else {
+            statusBadge = `<span class="badge bg-secondary">${payment.status}</span>`;
+          }
+          
+          historyHtml += `
+            <tr>
+              <td>${paymentDate}</td>
+              <td>${planType}</td>
+              <td>PKR ${payment.amount}</td>
+              <td>${statusBadge}</td>
+              <td>${payment.paymentMethod}</td>
+            </tr>
+          `;
+        });
+        
+        document.getElementById("paymentHistoryTable").innerHTML = historyHtml;
+      }
+
+      // Subscribe to a plan
+      function subscribeToPlan(planId) {
+        const token = localStorage.getItem("token");
+        if (!token) {
+          alert("Please log in to subscribe.");
+          return;
+        }
+        
+        // Show loading state
+        const btnElement = document.querySelector(`button[onclick="subscribeToPlan('${planId}')"]`);
+        if (btnElement) {
+          btnElement.innerHTML = '<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> Processing...';
+          btnElement.disabled = true;
+        }
+        
+        // Call the backend to create a checkout session
+        fetch(`${API_BASE_URL}/api/subscriptions/create-checkout-session`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${token}`
+          },
+          body: JSON.stringify({ planId })
+        })
+        .then(response => response.json())
+        .then(data => {
+          if (data.success && data.data.url) {
+            // Redirect to Stripe checkout
+            window.location.href = data.data.url;
+          } else {
+            throw new Error(data.message || 'Failed to create checkout session');
+          }
+        })
+        .catch(error => {
+          console.error('Payment error:', error);
+          alert(`Payment error: ${error.message}`);
+          
+          // Reset button state
+          if (btnElement) {
+            btnElement.innerHTML = 'Subscribe Now';
+            btnElement.disabled = false;
+          }
+        });
+      }
+
+      // General function to subscribe to premium
+      function subscribeToPremium() {
+        const token = localStorage.getItem("token");
+        if (!token) {
+          alert("Please log in to subscribe.");
+          return;
+        }
+        
+        // Show loading indicator
+        const btnElement = document.querySelector('button[onclick="subscribeToPremium()"]');
+        if (btnElement) {
+          btnElement.innerHTML = '<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> Loading...';
+          btnElement.disabled = true;
+        }
+        
+        // Fetch available plans and redirect to the featured one
+        fetch(`${API_BASE_URL}/api/subscriptions/plans`, {
+          headers: {
+            'Authorization': `Bearer ${token}`
+          }
+        })
+        .then(response => response.json())
+        .then(data => {
+          if (data.success && data.data && data.data.length > 0) {
+            // Get the featured plan or the first plan
+            const plan = data.data.find(p => p.featured) || data.data[0];
+            subscribeToPlan(plan._id);
+          } else {
+            alert("No subscription plans available at the moment. Please try again later.");
+            
+            // Reset button
+            if (btnElement) {
+              btnElement.innerHTML = '<i class="bi bi-star"></i> Subscribe Now';
+              btnElement.disabled = false;
+            }
+          }
+        })
+        .catch(error => {
+          console.error("Error fetching subscription plans:", error);
+          alert(`Error loading subscription plans: ${error.message}`);
+          
+          // Reset button
+          if (btnElement) {
+            btnElement.innerHTML = '<i class="bi bi-star"></i> Subscribe Now';
+            btnElement.disabled = false;
+          }
+        });
+      }
+
+      // Renew subscription
+      function renewSubscription() {
+        const token = localStorage.getItem("token");
+        if (!token) {
+          alert("Please log in to renew your subscription.");
+          return;
+        }
+        
+        // Fetch current subscription details and renew with the same plan
+        fetch(`${API_BASE_URL}/api/subscriptions/status`, {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        })
+          .then((response) => {
+            if (!response.ok) {
+              throw new Error(`HTTP error! status: ${response.status}`);
+            }
+            return response.json();
+          })
+          .then((data) => {
+            if (data.success && data.data) {
+              alert("Redirecting to renewal page...");
+              // Example redirect:
+              // window.location.href = `renewal.html?planType=${data.data.subscriptionType}`;
+            } else {
+              throw new Error(data.message || "Failed to load subscription status");
+            }
+          })
+          .catch((error) => {
+            console.error("Error renewing subscription:", error);
+            alert(`Error renewing subscription: ${error.message}`);
+          });
+      }
+
+      // Upgrade to premium from trial
+      function upgradeToPremium() {
+        subscribeToPremium(); // Reuse the subscribeToPremium function
+      }
+
+      // Start free trial
+      function startFreeTrial() {
+        const token = localStorage.getItem("token");
+        if (!token) {
+          alert("Please log in to start a free trial.");
+          return;
+        }
+        
+        if (confirm("Would you like to start your 7-day free trial now?")) {
+          fetch(`${API_BASE_URL}/api/subscriptions/start-trial`, {
+            method: 'POST',
+            headers: {
+              Authorization: `Bearer ${token}`,
+            },
+          })
+            .then((response) => {
+              if (!response.ok) {
+                throw new Error(`HTTP error! status: ${response.status}`);
+              }
+              return response.json();
+            })
+            .then((data) => {
+              if (data.success) {
+                alert("Your free trial has been activated successfully!");
+                loadSubscriptionData(); // Reload subscription data
+              } else {
+                throw new Error(data.message || "Failed to start free trial");
+              }
+            })
+            .catch((error) => {
+              console.error("Error starting free trial:", error);
+              alert(`Error starting free trial: ${error.message}`);
+            });
+        }
+      }
+
+      // When subscription section is clicked
+      document.querySelector('[data-section="subscription-section"]').addEventListener('click', function() {
+        loadSubscriptionData();
+      });
+
+      // Check for Stripe redirect on page load
+      function checkForStripeRedirect() {
+        const urlParams = new URLSearchParams(window.location.search);
+        const sessionId = urlParams.get('session_id');
+        const success = urlParams.get('success');
+        const canceled = urlParams.get('canceled');
+        
+        if (sessionId && success === 'true') {
+          // Verify the session
+          const token = localStorage.getItem("token");
+          fetch(`${API_BASE_URL}/api/subscriptions/verify-session/${sessionId}`, {
+            headers: {
+              'Authorization': `Bearer ${token}`
+            }
+          })
+          .then(response => response.json())
+          .then(data => {
+            if (data.success) {
+              // Show success message
+              alert('Payment successful! Your subscription is now active.');
+              // Refresh subscription data
+              loadSubscriptionData();
+              // Clear URL parameters
+              window.history.replaceState({}, document.title, window.location.pathname);
+            }
+          })
+          .catch(err => {
+            console.error('Error verifying session:', err);
+          });
+        } else if (canceled === 'true') {
+          // Show canceled message
+          alert('Payment was canceled. You can try again when you\'re ready.');
+          // Clear URL parameters
+          window.history.replaceState({}, document.title, window.location.pathname);
+        }
+      }
+    </script>
+  </body>
+</html>

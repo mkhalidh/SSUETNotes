@@ -1,0 +1,344 @@
+import React, { useState, useEffect, useCallback } from "react";
+import axios from "axios";
+import { Helmet } from "react-helmet";
+import {
+  BookOpenIcon,
+  ArrowDownTrayIcon,
+  StarIcon,
+  EyeIcon,
+  
+} from "@heroicons/react/24/outline";
+import { useNavigate } from 'react-router-dom';
+
+
+import Loader from "./Loader";
+
+const semesters = ["", "1", "2", "3", "4", "5", "6", "7", "8"];
+const PAGE_SIZE = 9;
+
+const Notes = ({ token }) => {
+  const [notes, setNotes] = useState([]);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState(null);
+  const [search, setSearch] = useState("");
+  const [semester, setSemester] = useState("");
+  const [technology, setTechnology] = useState("");
+  const [subject, setSubject] = useState("");
+  const [savingId, setSavingId] = useState(null);
+  const [downloadingId, setDownloadingId] = useState(null);
+  const [previewId, setPreviewId] = useState(null);
+  const [page, setPage] = useState(1);
+  const [hasMore, setHasMore] = useState(true);
+  const [total, setTotal] = useState(0);
+  const [loadingPage, setLoadingPage] = useState(false);
+
+  const navigate = useNavigate();
+
+  // Fetch Notes
+  const fetchNotes = useCallback(
+    async (pageToFetch = 1) => {
+      setError(null);
+
+      // Show main loader on first fetch OR filter change
+      if (pageToFetch === 1) setLoading(true);
+      else setLoadingPage(true);
+
+      try {
+        const params = new URLSearchParams();
+        params.append("fileType", "note");
+        params.append("sort", "-createdAt");
+        params.append("page", pageToFetch);
+        params.append("limit", PAGE_SIZE);
+
+        if (search) params.append("search", search);
+        if (semester) params.append("semester", semester);
+        if (technology) params.append("technology", technology);
+        if (subject) params.append("subject", subject);
+
+        const res = await axios.get(
+          `/api/teacher-content/public/filter?${params.toString()}`
+        );
+
+        const newNotes = res.data?.data || [];
+        const totalCount = res.data?.total || 0;
+
+        setTotal(totalCount);
+        setHasMore(newNotes.length === PAGE_SIZE);
+
+        if (pageToFetch === 1) {
+          setNotes(newNotes); // reset list
+        } else {
+          setNotes((prev) => [...prev, ...newNotes]); // append
+        }
+      } catch (err) {
+        setError(err.response?.data?.message || "Failed to load notes");
+      } finally {
+        setLoading(false);
+        setLoadingPage(false);
+      }
+    },
+    [search, semester, technology, subject]
+  );
+
+  // Trigger fetch on page/filter changes
+  useEffect(() => {
+    fetchNotes(page);
+  }, [page, fetchNotes]);
+
+  // Handle Filter Apply
+  const handleApplyFilters = (e) => {
+    e.preventDefault();
+    setPage(1);
+    fetchNotes(1);
+  };
+
+  const handleClearFilters = () => {
+    setSearch("");
+    setSemester("");
+    setTechnology("");
+    setSubject("");
+    setPage(1);
+    fetchNotes(1);
+  };
+
+  // Save Note
+  const handleSaveNote = async (noteId) => {
+    if (!token) return alert("Please log in to save notes.");
+    setSavingId(noteId);
+    try {
+      await axios.post(
+        `/api/users/save/note/${noteId}`,
+        {},
+        {
+          headers: { Authorization: `Bearer ${token}` },
+        }
+      );
+      alert("Note saved successfully!");
+    } catch (err) {
+      alert(err.response?.data?.message || "Failed to save note.");
+    } finally {
+      setSavingId(null);
+    }
+  };
+
+  // Preview Note
+  const handlePreviewNavigate = (noteId) => {
+    navigate(`/student/notes/${noteId}`);
+
+  };
+
+  // Download Note
+  const handleDownloadNote = async (noteId) => {
+    if (!token) return alert("Please log in to download notes.");
+    setDownloadingId(noteId);
+    try {
+      const res = await axios.get(`/api/teacher-content/download/${noteId}`, {
+        headers: { Authorization: `Bearer ${token}` },
+        responseType: "blob",
+      });
+
+      const url = window.URL.createObjectURL(new Blob([res.data]));
+      const link = document.createElement("a");
+      link.href = url;
+      link.setAttribute("download", "note.pdf");
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      window.URL.revokeObjectURL(url);
+    } catch (err) {
+      alert("Failed to download note.");
+    } finally {
+      setDownloadingId(null);
+    }
+  };
+
+  const totalPages = Math.ceil(total / PAGE_SIZE) || 1;
+
+  return (
+    <div className="w-full relative">
+      <Helmet>
+        <title>Notes | Student Dashboard | SSUET Notes Platform</title>
+      </Helmet>
+
+      {/* Loader Overlay */}
+      {loading && <Loader fullScreen text="Loading..." />}
+
+      <h2 className="text-3xl font-bold text-gray-800 mb-6 flex items-center gap-2">
+        <BookOpenIcon className="w-8 h-8 text-blue-500" />
+        Notes
+      </h2>
+
+      {/* Filters */}
+      <form
+        className="bg-white rounded-2xl shadow-lg p-6 mb-8"
+        onSubmit={handleApplyFilters}
+      >
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+          <input
+            type="text"
+            placeholder="Search notes..."
+            className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+          />
+          <select
+            className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white appearance-none shadow-sm"
+            value={semester}
+            onChange={(e) => setSemester(e.target.value)}
+          >
+            <option value="">All Semesters</option>
+            {semesters.slice(1).map((s) => (
+              <option key={s} value={s}>
+                Semester {s}
+              </option>
+            ))}
+          </select>
+          <input
+            type="text"
+            placeholder="Technology"
+            className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            value={technology}
+            onChange={(e) => setTechnology(e.target.value)}
+          />
+          <input
+            type="text"
+            placeholder="Subject"
+            className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            value={subject}
+            onChange={(e) => setSubject(e.target.value)}
+          />
+        </div>
+        <div className="flex justify-end gap-3 mt-4">
+          <button
+            type="submit"
+            className="px-6 py-2 bg-blue-500 text-white rounded-lg font-semibold hover:bg-blue-600"
+          >
+            Apply Filters
+          </button>
+          <button
+            type="button"
+            className="px-6 py-2 bg-gray-100 text-gray-700 rounded-lg font-semibold hover:bg-gray-200"
+            onClick={handleClearFilters}
+          >
+            Clear Filters
+          </button>
+        </div>
+      </form>
+
+      {/* Notes Grid */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 min-h-[200px]">
+        {loadingPage ? (
+          <Loader text="Loading..." />
+        ) : error ? (
+          <div className="col-span-full text-center text-red-500 py-10">
+            {error}
+          </div>
+        ) : notes.length === 0 ? (
+          <div className="col-span-full text-center text-gray-500 py-10">
+            No notes available.
+          </div>
+        ) : (
+          notes.map((note) => (
+            <div
+              key={note._id}
+              className="bg-white rounded-2xl shadow-lg p-6 flex flex-col h-full border border-blue-100 hover:shadow-xl transition-shadow"
+            >
+              <div className="flex items-center gap-2 mb-2">
+                <StarIcon className="w-5 h-5 text-yellow-400" />
+                <span className="font-semibold text-lg text-gray-800">
+                  {note.title}
+                </span>
+              </div>
+              <div className="text-gray-600 mb-2">
+                {note.description || "No description available."}
+              </div>
+              <div className="text-sm text-gray-500 mb-1">
+                Technology:{" "}
+                <span className="font-medium text-gray-700">
+                  {note.technology || "N/A"}
+                </span>
+              </div>
+              <div className="text-sm text-gray-500 mb-1">
+                Subject:{" "}
+                <span className="font-medium text-gray-700">
+                  {note.subject || "N/A"}
+                </span>
+              </div>
+              <div className="text-sm text-gray-500 mb-1">
+                Semester:{" "}
+                <span className="font-medium text-gray-700">
+                  {note.semester || "N/A"}
+                </span>
+              </div>
+              <div className="text-xs text-gray-400 mb-2">
+                Uploaded:{" "}
+                {note.createdAt
+                  ? new Date(note.createdAt).toLocaleDateString()
+                  : ""}
+              </div>
+              <div className="flex flex-wrap gap-2 mt-auto">
+                <button
+                  className={`flex-1 min-w-[45%] px-4 py-2 bg-blue-500 text-white rounded-lg font-semibold shadow hover:bg-blue-600 flex items-center justify-center gap-2 ${
+                    savingId === note._id ? "opacity-60 cursor-not-allowed" : ""
+                  }`}
+                  onClick={() => handleSaveNote(note._id)}
+                  disabled={savingId === note._id}
+                >
+                  <BookOpenIcon className="w-5 h-5" />
+                  {savingId === note._id ? "Saving..." : "Save"}
+                </button>
+                <button
+                  className={`flex-1 min-w-[45%] px-4 py-2 bg-yellow-400 text-white rounded-lg font-semibold shadow hover:bg-yellow-500 flex items-center justify-center gap-2 ${
+                    downloadingId === note._id
+                      ? "opacity-60 cursor-not-allowed"
+                      : ""
+                  }`}
+                  onClick={() => handleDownloadNote(note._id)}
+                  disabled={downloadingId === note._id}
+                >
+                  <ArrowDownTrayIcon className="w-5 h-5" />
+                  {downloadingId === note._id ? "Downloading..." : "Download"}
+                </button>
+                <button
+  className="flex-1 min-w-[45%] px-4 py-2 bg-green-500 text-white rounded-lg font-semibold shadow hover:bg-green-600 transition-colors flex items-center justify-center gap-2"
+  onClick={() => handlePreviewNavigate(note._id)}
+  disabled={!token}
+  title="Preview Note"
+>
+  <EyeIcon className="w-5 h-5" />
+  Preview
+</button>
+
+              </div>
+            </div>
+          ))
+        )}
+      </div>
+
+      {/* Pagination */}
+      {totalPages > 1 && !loading && (
+        <div className="flex justify-center items-center gap-2 mt-10 flex-wrap">
+          <button
+            className="px-2 py-1 rounded-lg font-semibold border bg-white hover:bg-blue-50 disabled:opacity-50"
+            onClick={() => setPage((p) => Math.max(1, p - 1))}
+            disabled={page === 1 || loadingPage}
+          >
+            Prev
+          </button>
+          <span>
+            Page {page} of {totalPages}
+          </span>
+          <button
+            className="px-2 py-1 rounded-lg font-semibold border bg-white hover:bg-blue-50 disabled:opacity-50"
+            onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+            disabled={page === totalPages || loadingPage}
+          >
+            Next
+          </button>
+        </div>
+      )}
+    </div>
+  );
+};
+
+export default Notes;

@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Upload Teacher Content</title>
+    <style>
+      body {
+        font-family: Arial, sans-serif;
+        max-width: 1000px;
+        margin: 0 auto;
+        padding: 20px;
+      }
+      .form-container {
+        background-color: #f5f5f5;
+        padding: 20px;
+        border-radius: 8px;
+        margin-bottom: 20px;
+      }
+      .form-group {
+        margin-bottom: 15px;
+      }
+      label {
+        display: block;
+        margin-bottom: 5px;
+        font-weight: bold;
+      }
+      input,
+      textarea,
+      select {
+        width: 100%;
+        padding: 8px;
+        border: 1px solid #ddd;
+        border-radius: 4px;
+        box-sizing: border-box;
+      }
+      button {
+        background-color: #4caf50;
+        color: white;
+        border: none;
+        padding: 10px 15px;
+        border-radius: 4px;
+        cursor: pointer;
+      }
+      button:hover {
+        background-color: #45a049;
+      }
+      .tabs {
+        display: flex;
+        margin-bottom: 20px;
+      }
+      .tab {
+        padding: 10px 15px;
+        background-color: #f0f0f0;
+        cursor: pointer;
+        border-radius: 4px 4px 0 0;
+        margin-right: 5px;
+      }
+      .tab.active {
+        background-color: #2196f3;
+        color: white;
+      }
+      .tab-content {
+        display: none;
+      }
+      .tab-content.active {
+        display: block;
+      }
+      .auth-panel {
+        margin-bottom: 20px;
+        padding: 15px;
+        background-color: #e9f7ef;
+        border-radius: 8px;
+      }
+      .response {
+        margin-top: 20px;
+        padding: 15px;
+        background-color: #f9f9f9;
+        border-radius: 4px;
+        white-space: pre-wrap;
+        max-height: 300px;
+        overflow: auto;
+      }
+      .preview-container {
+        margin-top: 20px;
+        border: 1px dashed #ccc;
+        padding: 15px;
+        border-radius: 4px;
+      }
+      .url-note {
+        font-size: 13px;
+        color: #666;
+        margin-top: 5px;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Teacher Content Management</h1>
+
+    <div class="auth-panel">
+      <h3>API Configuration</h3>
+      <div class="form-group">
+        <label for="apiBaseUrl">API Base URL:</label>
+        <input
+          type="text"
+          id="apiBaseUrl"
+          value="http://localhost:5000"
+          placeholder="e.g. http://localhost:5000"
+        />
+      </div>
+      <div class="form-group">
+        <label for="authToken">Teacher/Admin JWT Token:</label>
+        <input
+          type="text"
+          id="authToken"
+          placeholder="Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+        />
+      </div>
+    </div>
+
+    <div class="tabs">
+      <div class="tab active" data-tab="file-upload">Upload Local File</div>
+      <div class="tab" data-tab="drive-url">Google Drive URL</div>
+    </div>
+
+    <!-- Local File Upload Form -->
+    <div class="tab-content active" id="file-upload-tab">
+      <div class="form-container">
+        <div class="form-group">
+          <label for="title">Title:</label>
+          <input
+            type="text"
+            id="title"
+            placeholder="e.g. Introduction to Programming"
+          />
+        </div>
+
+        <div class="form-group">
+          <label for="description">Description:</label>
+          <textarea
+            id="description"
+            rows="3"
+            placeholder="Brief description of the content"
+          ></textarea>
+        </div>
+
+        <div class="form-group">
+          <label for="subject">Subject:</label>
+          <input type="text" id="subject" placeholder="e.g. Computer Science" />
+        </div>
+
+        <div class="form-group">
+          <label for="semester">Semester:</label>
+          <select id="semester">
+            <option value="">Select Semester</option>
+            <option value="1">Semester 1</option>
+            <option value="2">Semester 2</option>
+            <option value="3">Semester 3</option>
+            <option value="4">Semester 4</option>
+            <option value="5">Semester 5</option>
+            <option value="6">Semester 6</option>
+            <option value="7">Semester 7</option>
+            <option value="8">Semester 8</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="technology">Technology (optional):</label>
+          <input
+            type="text"
+            id="technology"
+            placeholder="e.g. Python, Java, React"
+          />
+        </div>
+
+        <div class="form-group">
+          <label for="university">University:</label>
+          <select id="university">
+            <option value="">Select University</option>
+            <!-- Universities will be loaded from API -->
+          </select>
+          <button
+            id="refreshUniversitiesBtn"
+            type="button"
+            style="margin-top: 5px; width: auto"
+          >
+            Refresh Universities
+          </button>
+        </div>
+
+        <div class="form-group">
+          <label for="file">File:</label>
+          <input
+            type="file"
+            id="file"
+            accept=".pdf,.doc,.docx,.mp4,.avi,.mov,.webm"
+          />
+          <div class="url-note">
+            Supported files: PDF, Word documents, and videos (MP4, AVI, MOV,
+            WEBM)
+          </div>
+        </div>
+
+        <button id="uploadFileBtn">Upload Content</button>
+      </div>
+    </div>
+
+    <!-- Google Drive URL Form -->
+    <div class="tab-content" id="drive-url-tab">
+      <div class="form-container">
+        <div class="form-group">
+          <label for="driveTitle">Title:</label>
+          <input
+            type="text"
+            id="driveTitle"
+            placeholder="e.g. Introduction to Programming"
+          />
+        </div>
+
+        <div class="form-group">
+          <label for="driveDescription">Description:</label>
+          <textarea
+            id="driveDescription"
+            rows="3"
+            placeholder="Brief description of the content"
+          ></textarea>
+        </div>
+
+        <div class="form-group">
+          <label for="driveSubject">Subject:</label>
+          <input
+            type="text"
+            id="driveSubject"
+            placeholder="e.g. Computer Science"
+          />
+        </div>
+
+        <div class="form-group">
+          <label for="driveSemester">Semester:</label>
+          <select id="driveSemester">
+            <option value="">Select Semester</option>
+            <option value="1">Semester 1</option>
+            <option value="2">Semester 2</option>
+            <option value="3">Semester 3</option>
+            <option value="4">Semester 4</option>
+            <option value="5">Semester 5</option>
+            <option value="6">Semester 6</option>
+            <option value="7">Semester 7</option>
+            <option value="8">Semester 8</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="driveTechnology">Technology (optional):</label>
+          <input
+            type="text"
+            id="driveTechnology"
+            placeholder="e.g. Python, Java, React"
+          />
+        </div>
+
+        <div class="form-group">
+          <label for="driveUniversity">University:</label>
+          <select id="driveUniversity">
+            <option value="">Select University</option>
+            <!-- Universities will be loaded from API -->
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="fileUrl">Google Drive URL:</label>
+          <input
+            type="text"
+            id="fileUrl"
+            placeholder="https://drive.google.com/file/d/1abc123def456/view?usp=sharing"
+          />
+          <div class="url-note">
+            Make sure your Google Drive file is shared with "Anyone with the
+            link"
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="fileType">File Type:</label>
+          <select id="fileType">
+            <option value="pdf">PDF</option>
+            <option value="doc">Word Document (.doc)</option>
+            <option value="docx">Word Document (.docx)</option>
+            <option value="video">Video</option>
+            <option value="drive">Google Drive (auto-detect)</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="originalFileName">Original File Name:</label>
+          <input
+            type="text"
+            id="originalFileName"
+            placeholder="e.g. introduction-to-programming.pdf"
+          />
+        </div>
+
+        <button id="uploadDriveBtn">Add Google Drive Content</button>
+      </div>
+
+      <div
+        class="preview-container"
+        id="drivePreviewContainer"
+        style="display: none"
+      >
+        <h3>URL Preview</h3>
+        <div id="drivePreview"></div>
+      </div>
+    </div>
+
+    <h3>Response:</h3>
+    <div id="apiResponse" class="response">No response yet</div>
+
+    <script>
+      // Switch tabs
+      document.querySelectorAll(".tab").forEach((tab) => {
+        tab.addEventListener("click", function () {
+          document
+            .querySelectorAll(".tab")
+            .forEach((t) => t.classList.remove("active"));
+          document
+            .querySelectorAll(".tab-content")
+            .forEach((c) => c.classList.remove("active"));
+
+          this.classList.add("active");
+          document
+            .getElementById(`${this.dataset.tab}-tab`)
+            .classList.add("active");
+        });
+      });
+
+      // Load universities from API
+      async function loadUniversities() {
+        const baseUrl = document.getElementById("apiBaseUrl").value.trim();
+        const token = document.getElementById("authToken").value.trim();
+
+        try {
+          const response = await fetch(`${baseUrl}/api/universities`, {
+            method: "GET",
+            headers: {
+              "Content-Type": "application/json",
+              ...(token && { Authorization: token }),
+            },
+          });
+
+          const data = await response.json();
+
+          if (data.success && data.data && data.data.length > 0) {
+            // Update both university selectors
+            const universitySelects = [
+              document.getElementById("university"),
+              document.getElementById("driveUniversity"),
+            ];
+
+            universitySelects.forEach((select) => {
+              // Clear existing options except the first one
+              while (select.options.length > 1) {
+                select.remove(1);
+              }
+
+              // Add universities to select
+              data.data.forEach((uni) => {
+                const option = document.createElement("option");
+                option.value = uni._id;
+                option.textContent = uni.name;
+                select.appendChild(option);
+              });
+            });
+
+            console.log(`Loaded ${data.data.length} universities`);
+          } else {
+            alert("No universities found or error loading universities");
+          }
+        } catch (error) {
+          console.error("Error loading universities:", error);
+          alert(`Error loading universities: ${error.message}`);
+        }
+      }
+
+      // File Upload Handler
+      document
+        .getElementById("uploadFileBtn")
+        .addEventListener("click", async function () {
+          const baseUrl = document.getElementById("apiBaseUrl").value.trim();
+          const token = document.getElementById("authToken").value.trim();
+
+          if (!token) {
+            alert("Please enter a valid JWT token");
+            return;
+          }
+
+          const title = document.getElementById("title").value.trim();
+          const description = document
+            .getElementById("description")
+            .value.trim();
+          const subject = document.getElementById("subject").value.trim();
+          const semester = document.getElementById("semester").value.trim();
+          const technology = document.getElementById("technology").value.trim();
+          const university = document.getElementById("university").value.trim();
+          const fileInput = document.getElementById("file");
+
+          if (!title || !description || !subject || !semester || !university) {
+            alert("Please fill all required fields");
+            return;
+          }
+
+          if (!fileInput.files || fileInput.files.length === 0) {
+            alert("Please select a file to upload");
+            return;
+          }
+
+          const formData = new FormData();
+          formData.append("title", title);
+          formData.append("description", description);
+          formData.append("subject", subject);
+          formData.append("semester", semester);
+          formData.append("university", university);
+          formData.append("file", fileInput.files[0]);
+
+          if (technology) {
+            formData.append("technology", technology);
+          }
+
+          try {
+            const response = await fetch(
+              `${baseUrl}/api/teacher-content/teacher/upload`,
+              {
+                method: "POST",
+                headers: {
+                  Authorization: token,
+                },
+                body: formData,
+              }
+            );
+
+            const data = await response.json();
+            document.getElementById("apiResponse").textContent = JSON.stringify(
+              data,
+              null,
+              2
+            );
+
+            if (data.success) {
+              alert("Content uploaded successfully!");
+            } else {
+              alert(`Upload failed: ${data.message || "Unknown error"}`);
+            }
+          } catch (error) {
+            console.error("Error uploading content:", error);
+            document.getElementById("apiResponse").textContent =
+              error.toString();
+            alert(`Error: ${error.message}`);
+          }
+        });
+
+      // Google Drive URL Handler
+      document
+        .getElementById("uploadDriveBtn")
+        .addEventListener("click", async function () {
+          const baseUrl = document.getElementById("apiBaseUrl").value.trim();
+          const token = document.getElementById("authToken").value.trim();
+
+          if (!token) {
+            alert("Please enter a valid JWT token");
+            return;
+          }
+
+          const title = document.getElementById("driveTitle").value.trim();
+          const description = document
+            .getElementById("driveDescription")
+            .value.trim();
+          const subject = document.getElementById("driveSubject").value.trim();
+          const semester = document
+            .getElementById("driveSemester")
+            .value.trim();
+          const technology = document
+            .getElementById("driveTechnology")
+            .value.trim();
+          const university = document
+            .getElementById("driveUniversity")
+            .value.trim();
+          const fileUrl = document.getElementById("fileUrl").value.trim();
+          const fileType = document.getElementById("fileType").value;
+          const originalFileName = document
+            .getElementById("originalFileName")
+            .value.trim();
+
+          if (
+            !title ||
+            !description ||
+            !subject ||
+            !semester ||
+            !university ||
+            !fileUrl
+          ) {
+            alert("Please fill all required fields");
+            return;
+          }
+
+          const contentData = {
+            title,
+            description,
+            subject,
+            semester,
+            university,
+            fileUrl,
+            fileType,
+            originalFileName: originalFileName || "external-file",
+          };
+
+          if (technology) {
+            contentData.technology = technology;
+          }
+
+          try {
+            const response = await fetch(
+              `${baseUrl}/api/teacher-content/teacher/upload`,
+              {
+                method: "POST",
+                headers: {
+                  "Content-Type": "application/json",
+                  Authorization: token,
+                },
+                body: JSON.stringify(contentData),
+              }
+            );
+
+            const data = await response.json();
+            document.getElementById("apiResponse").textContent = JSON.stringify(
+              data,
+              null,
+              2
+            );
+
+            if (data.success) {
+              alert("Google Drive content added successfully!");
+            } else {
+              alert(`Upload failed: ${data.message || "Unknown error"}`);
+            }
+          } catch (error) {
+            console.error("Error adding content:", error);
+            document.getElementById("apiResponse").textContent =
+              error.toString();
+            alert(`Error: ${error.message}`);
+          }
+        });
+
+      // Preview Google Drive URL
+      document.getElementById("fileUrl").addEventListener("input", function () {
+        const url = this.value.trim();
+        const previewContainer = document.getElementById(
+          "drivePreviewContainer"
+        );
+        const preview = document.getElementById("drivePreview");
+
+        if (url && url.includes("drive.google.com")) {
+          const embedUrl = getGoogleDriveEmbedUrl(url);
+          previewContainer.style.display = "block";
+          preview.innerHTML = `
+                    <p><strong>Embed URL:</strong> ${embedUrl}</p>
+                    <iframe src="${embedUrl}" width="100%" height="400" frameborder="0" allowfullscreen></iframe>
+                `;
+
+          // Auto-fill file name from URL if possible
+          if (!document.getElementById("originalFileName").value) {
+            const urlParts = url.split("/");
+            if (urlParts.length > 0) {
+              const fileName = `google-drive-file-${
+                urlParts[urlParts.length - 2]
+              }.pdf`;
+              document.getElementById("originalFileName").value = fileName;
+            }
+          }
+        } else {
+          previewContainer.style.display = "none";
+          preview.innerHTML = "";
+        }
+      });
+
+      // Helper function to convert Google Drive URL to embed URL
+      function getGoogleDriveEmbedUrl(url) {
+        if (url.includes("drive.google.com")) {
+          const match = url.match(/[-\w]{25,}/);
+          if (match) {
+            const fileId = match[0];
+            return `https://drive.google.com/file/d/${fileId}/preview`;
+          }
+        }
+        return url;
+      }
+
+      // Load universities on page load
+      document.addEventListener("DOMContentLoaded", function () {
+        loadUniversities();
+      });
+
+      // Refresh universities when button is clicked
+      document
+        .getElementById("refreshUniversitiesBtn")
+        .addEventListener("click", loadUniversities);
+    </script>
+  </body>
+</html>

@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SyedNotes - Subscription Plans</title>
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.8.1/font/bootstrap-icons.css"
+    />
+    <style>
+      .pricing-header {
+        max-width: 700px;
+      }
+      .plan-card {
+        transition: transform 0.3s;
+      }
+      .plan-card:hover {
+        transform: translateY(-5px);
+      }
+      .feature-list {
+        min-height: 200px;
+      }
+      .most-popular {
+        position: absolute;
+        top: 0;
+        right: 0;
+        background: #28a745;
+        color: white;
+        padding: 5px 15px;
+        border-radius: 0 0.25rem 0 0.25rem;
+      }
+      .payment-methods {
+        display: flex;
+        gap: 10px;
+        margin-top: 10px;
+      }
+      .payment-method-btn {
+        flex: 1;
+      }
+      #currentSubscription {
+        margin-top: 30px;
+      }
+      .trial-badge {
+        position: absolute;
+        top: 10px;
+        right: 10px;
+        background: #17a2b8;
+        color: white;
+        padding: 5px 10px;
+        border-radius: 15px;
+        font-size: 0.8em;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container py-5">
+      <div class="pricing-header p-3 pb-md-4 mx-auto text-center">
+        <h1 class="display-4 fw-normal">Choose Your Plan</h1>
+        <p class="fs-5 text-muted">
+          Get access to premium educational content with our flexible
+          subscription plans.
+        </p>
+      </div>
+
+      <!-- Trial Banner -->
+      <div
+        id="trialBanner"
+        class="alert alert-info text-center mb-4"
+        style="display: none"
+      >
+        <i class="bi bi-info-circle"></i> Try our premium features free for 7
+        days!
+        <button class="btn btn-info btn-sm ms-3" onclick="startTrial()">
+          Start Free Trial
+        </button>
+      </div>
+
+      <!-- Subscription Plans -->
+      <div
+        class="row row-cols-1 row-cols-md-2 mb-3 text-center justify-content-center"
+      >
+        <!-- Monthly Plan -->
+        <div class="col">
+          <div class="card mb-4 rounded-3 shadow-sm plan-card">
+            <div class="card-header py-3">
+              <h4 class="my-0 fw-normal">Monthly Plan</h4>
+            </div>
+            <div class="card-body">
+              <h1 class="card-title pricing-card-title">
+                Rs. 500<small class="text-muted fw-light">/mo</small>
+              </h1>
+              <ul class="list-unstyled mt-3 mb-4 feature-list">
+                <li>
+                  <i class="bi bi-check-lg text-success"></i> Full access to all
+                  course materials
+                </li>
+                <li>
+                  <i class="bi bi-check-lg text-success"></i> Download study
+                  materials
+                </li>
+                <li>
+                  <i class="bi bi-check-lg text-success"></i> Watch video
+                  lectures
+                </li>
+                <li>
+                  <i class="bi bi-check-lg text-success"></i> Access to premium
+                  content
+                </li>
+              </ul>
+              <div class="payment-methods">
+                <button
+                  class="btn btn-outline-primary payment-method-btn"
+                  onclick="initializePayment('monthly', 'jazzcash')"
+                >
+                  <i class="bi bi-credit-card"></i> JazzCash
+                </button>
+                <button
+                  class="btn btn-outline-success payment-method-btn"
+                  onclick="initializePayment('monthly', 'easypaisa')"
+                >
+                  <i class="bi bi-wallet2"></i> EasyPaisa
+                </button>
+                <button
+                  class="btn btn-outline-info payment-method-btn"
+                  onclick="initializePayment('monthly', 'sadapay')"
+                >
+                  <i class="bi bi-credit-card-2-front"></i> SadaPay
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Yearly Plan -->
+        <div class="col">
+          <div class="card mb-4 rounded-3 shadow-sm plan-card">
+            <div class="card-header py-3">
+              <h4 class="my-0 fw-normal">Yearly Plan</h4>
+              <span class="most-popular">Save 17%</span>
+            </div>
+            <div class="card-body">
+              <h1 class="card-title pricing-card-title">
+                Rs. 5000<small class="text-muted fw-light">/year</small>
+              </h1>
+              <ul class="list-unstyled mt-3 mb-4 feature-list">
+                <li>
+                  <i class="bi bi-check-lg text-success"></i> Full access to all
+                  course materials
+                </li>
+                <li>
+                  <i class="bi bi-check-lg text-success"></i> Download study
+                  materials
+                </li>
+                <li>
+                  <i class="bi bi-check-lg text-success"></i> Watch video
+                  lectures
+                </li>
+                <li>
+                  <i class="bi bi-check-lg text-success"></i> Access to premium
+                  content
+                </li>
+                <li>
+                  <i class="bi bi-check-lg text-success"></i> Priority support
+                </li>
+              </ul>
+              <div class="payment-methods">
+                <button
+                  class="btn btn-outline-primary payment-method-btn"
+                  onclick="initializePayment('yearly', 'jazzcash')"
+                >
+                  <i class="bi bi-credit-card"></i> JazzCash
+                </button>
+                <button
+                  class="btn btn-outline-success payment-method-btn"
+                  onclick="initializePayment('yearly', 'easypaisa')"
+                >
+                  <i class="bi bi-wallet2"></i> EasyPaisa
+                </button>
+                <button
+                  class="btn btn-outline-info payment-method-btn"
+                  onclick="initializePayment('yearly', 'sadapay')"
+                >
+                  <i class="bi bi-credit-card-2-front"></i> SadaPay
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Current Subscription Info -->
+      <div id="currentSubscription" class="row mt-5" style="display: none">
+        <div class="col-md-8 mx-auto">
+          <div class="card">
+            <div class="card-header">
+              <h5 class="mb-0">Current Subscription</h5>
+            </div>
+            <div class="card-body">
+              <div id="subscriptionDetails"></div>
+              <button id="cancelSubscription" class="btn btn-danger mt-3">
+                Cancel Subscription
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Payment History -->
+      <div id="paymentHistory" class="row mt-5">
+        <div class="col-md-8 mx-auto">
+          <div class="card">
+            <div class="card-header">
+              <h5 class="mb-0">Payment History</h5>
+            </div>
+            <div class="card-body">
+              <div id="paymentHistoryList"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      const API_BASE_URL = "http://localhost:5000/api";
+
+      // Check authentication on page load
+      document.addEventListener("DOMContentLoaded", async function () {
+        const token = localStorage.getItem("token");
+        if (!token) {
+          window.location.href = "login.html";
+          return;
+        }
+
+        // Load subscription status
+        await loadSubscriptionStatus();
+        // Load payment history
+        await loadPaymentHistory();
+      });
+
+      // Load subscription status
+      async function loadSubscriptionStatus() {
+        try {
+          const token = localStorage.getItem("token");
+          const response = await fetch(`${API_BASE_URL}/subscription/status`, {
+            headers: {
+              Authorization: `Bearer ${token}`,
+            },
+          });
+
+          if (!response.ok) {
+            throw new Error("Failed to load subscription status");
+          }
+
+          const { data } = await response.json();
+          const subscriptionDiv = document.getElementById(
+            "currentSubscription"
+          );
+          const detailsDiv = document.getElementById("subscriptionDetails");
+          const trialBanner = document.getElementById("trialBanner");
+
+          if (data.isActive || data.isInTrial) {
+            subscriptionDiv.style.display = "block";
+            detailsDiv.innerHTML = `
+                        <p><strong>Plan:</strong> ${
+                          data.subscriptionType.charAt(0).toUpperCase() +
+                          data.subscriptionType.slice(1)
+                        }</p>
+                        <p><strong>Status:</strong> <span class="badge ${
+                          data.isInTrial ? "bg-info" : "bg-success"
+                        }">${data.isInTrial ? "Trial" : "Active"}</span></p>
+                        <p><strong>Days Remaining:</strong> ${
+                          data.daysRemaining
+                        }</p>
+                        <p><strong>Expiry:</strong> ${new Date(
+                          data.expiry
+                        ).toLocaleDateString()}</p>
+                    `;
+            trialBanner.style.display = "none";
+          } else {
+            subscriptionDiv.style.display = "none";
+            trialBanner.style.display = "block";
+          }
+        } catch (error) {
+          console.error("Error:", error);
+        }
+      }
+
+      // Load payment history
+      async function loadPaymentHistory() {
+        try {
+          const token = localStorage.getItem("token");
+          const response = await fetch(
+            `${API_BASE_URL}/subscription/payment-history`,
+            {
+              headers: {
+                Authorization: `Bearer ${token}`,
+              },
+            }
+          );
+
+          if (!response.ok) {
+            throw new Error("Failed to load payment history");
+          }
+
+          const { data } = await response.json();
+          const historyDiv = document.getElementById("paymentHistoryList");
+
+          if (data && data.length > 0) {
+            const historyHtml = data
+              .map(
+                (payment) => `
+                        <div class="border-bottom pb-2 mb-2">
+                            <p class="mb-1">
+                                <strong>Amount:</strong> Rs. ${payment.amount}
+                                <span class="badge ${
+                                  payment.status === "completed"
+                                    ? "bg-success"
+                                    : "bg-warning"
+                                } ms-2">${payment.status}</span>
+                            </p>
+                            <p class="mb-1"><strong>Plan:</strong> ${
+                              payment.subscriptionPlan
+                            }</p>
+                            <p class="mb-1"><strong>Method:</strong> ${
+                              payment.paymentMethod
+                            }</p>
+                            <p class="mb-0"><small class="text-muted">Date: ${new Date(
+                              payment.paymentDate
+                            ).toLocaleDateString()}</small></p>
+                        </div>
+                    `
+              )
+              .join("");
+            historyDiv.innerHTML = historyHtml;
+          } else {
+            historyDiv.innerHTML =
+              '<p class="text-center text-muted">No payment history found</p>';
+          }
+        } catch (error) {
+          console.error("Error:", error);
+        }
+      }
+
+      // Initialize payment
+      async function initializePayment(planType, paymentMethod) {
+        try {
+          const token = localStorage.getItem("token");
+          const response = await fetch(
+            `${API_BASE_URL}/subscription/initialize-${paymentMethod}`,
+            {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+                Authorization: `Bearer ${token}`,
+              },
+              body: JSON.stringify({ planType }),
+            }
+          );
+
+          if (!response.ok) {
+            throw new Error("Failed to initialize payment");
+          }
+
+          const { data } = await response.json();
+
+          // Redirect to payment gateway
+          window.location.href = data.redirectUrl;
+        } catch (error) {
+          console.error("Error:", error);
+          alert("Failed to initialize payment. Please try again.");
+        }
+      }
+
+      // Start trial
+      async function startTrial() {
+        try {
+          const token = localStorage.getItem("token");
+          const response = await fetch(
+            `${API_BASE_URL}/subscription/start-trial`,
+            {
+              method: "POST",
+              headers: {
+                Authorization: `Bearer ${token}`,
+              },
+            }
+          );
+
+          if (!response.ok) {
+            throw new Error("Failed to start trial");
+          }
+
+          alert("Trial started successfully!");
+          await loadSubscriptionStatus();
+        } catch (error) {
+          console.error("Error:", error);
+          alert("Failed to start trial. Please try again.");
+        }
+      }
+
+      // Cancel subscription
+      async function cancelSubscription() {
+        if (!confirm("Are you sure you want to cancel your subscription?")) {
+          return;
+        }
+
+        try {
+          const token = localStorage.getItem("token");
+          const response = await fetch(`${API_BASE_URL}/subscription/cancel`, {
+            method: "POST",
+            headers: {
+              Authorization: `Bearer ${token}`,
+            },
+          });
+
+          if (!response.ok) {
+            throw new Error("Failed to cancel subscription");
+          }
+
+          alert("Subscription cancelled successfully");
+          await loadSubscriptionStatus();
+        } catch (error) {
+          console.error("Error:", error);
+          alert("Failed to cancel subscription. Please try again.");
+        }
+      }
+
+      // Add click handler for cancel subscription button
+      document
+        .getElementById("cancelSubscription")
+        .addEventListener("click", cancelSubscription);
+    </script>
+  </body>
+</html>

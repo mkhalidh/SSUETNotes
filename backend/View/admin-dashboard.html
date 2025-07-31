@@ -1,0 +1,2907 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SyedNotes - Admin Dashboard</title>
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.8.1/font/bootstrap-icons.css"
+    />
+    <style>
+      body {
+        background-color: #f8f9fa;
+      }
+      .sidebar {
+        min-height: 100vh;
+        background-color: #343a40;
+        color: white;
+        padding-top: 20px;
+      }
+      .nav-link {
+        color: rgba(255, 255, 255, 0.75);
+        padding: 10px 20px;
+      }
+      .nav-link:hover,
+      .nav-link.active {
+        color: white;
+        background-color: rgba(255, 255, 255, 0.1);
+      }
+      .main-content {
+        padding: 20px;
+      }
+      .card-stats {
+        border-left: 4px solid #007bff;
+      }
+      .auth-warning {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(0, 0, 0, 0.8);
+        z-index: 9999;
+        color: white;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-direction: column;
+      }
+      .dashboard-section {
+        display: none;
+      }
+      .dashboard-section.active {
+        display: block;
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Auth Warning Modal -->
+    <div id="authWarning" class="auth-warning">
+      <div class="text-center p-4">
+        <h3>Admin Access Required</h3>
+        <p>You must be logged in as an admin to view this page.</p>
+        <a href="login.html" class="btn btn-primary">Go to Login</a>
+      </div>
+    </div>
+
+    <div class="container-fluid">
+      <div class="row">
+        <!-- Sidebar -->
+        <div class="col-md-3 col-lg-2 sidebar d-md-block d-none">
+          <h4 class="text-center mb-4">Admin Panel</h4>
+          <div class="nav flex-column">
+            <a
+              href="#dashboard"
+              class="nav-link active"
+              data-section="dashboard-overview"
+            >
+              <i class="bi bi-speedometer2 me-2"></i> Dashboard
+            </a>
+            <a href="#users" class="nav-link" data-section="user-management">
+              <i class="bi bi-people me-2"></i> User Management
+            </a>
+            <a
+              href="#content"
+              class="nav-link"
+              data-section="content-management"
+            >
+              <i class="bi bi-file-earmark-text me-2"></i> Content Management
+            </a>
+            <a
+              href="#teachers"
+              class="nav-link"
+              data-section="teacher-verification"
+            >
+              <i class="bi bi-person-check me-2"></i> Teacher Verification
+            </a>
+            <a
+              href="#notifications"
+              class="nav-link"
+              data-section="subscription-notifications"
+            >
+              <i class="bi bi-bell me-2"></i> Notifications
+            </a>
+            <a
+              href="#subscriptions"
+              class="nav-link"
+              data-section="subscription-management"
+            >
+              <i class="bi bi-credit-card me-2"></i> Subscriptions
+            </a>
+            <a
+              href="#universities"
+              class="nav-link"
+              data-section="university-management"
+            >
+              <i class="bi bi-building me-2"></i> Universities
+            </a>
+            <a href="#promo" class="nav-link" data-section="promo-management">
+              <i class="bi bi-tag me-2"></i> Promo Codes
+            </a>
+            <a href="#logout" class="nav-link" id="logoutBtn">
+              <i class="bi bi-box-arrow-left me-2"></i> Logout
+            </a>
+          </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="col-md-9 col-lg-10 main-content">
+          <!-- Top Navbar for Mobile -->
+          <nav
+            class="navbar navbar-expand-lg navbar-light bg-light mb-4 d-md-none"
+          >
+            <div class="container-fluid">
+              <a class="navbar-brand" href="#">Admin Panel</a>
+              <button
+                class="navbar-toggler"
+                type="button"
+                data-bs-toggle="collapse"
+                data-bs-target="#navbarNav"
+              >
+                <span class="navbar-toggler-icon"></span>
+              </button>
+              <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav">
+                  <li class="nav-item">
+                    <a
+                      class="nav-link"
+                      href="#dashboard"
+                      data-section="dashboard-overview"
+                      >Dashboard</a
+                    >
+                  </li>
+                  <li class="nav-item">
+                    <a
+                      class="nav-link"
+                      href="#users"
+                      data-section="user-management"
+                      >Users</a
+                    >
+                  </li>
+                  <li class="nav-item">
+                    <a
+                      class="nav-link"
+                      href="#content"
+                      data-section="content-management"
+                      >Content</a
+                    >
+                  </li>
+                  <li class="nav-item">
+                    <a
+                      class="nav-link"
+                      href="#teachers"
+                      data-section="teacher-verification"
+                      >Teachers</a
+                    >
+                  </li>
+                  <li class="nav-item">
+                    <a class="nav-link" href="#logout" id="mobileLogoutBtn"
+                      >Logout</a
+                    >
+                  </li>
+                </ul>
+              </div>
+            </div>
+          </nav>
+
+          <!-- Dashboard Section -->
+          <div id="dashboard-overview" class="dashboard-section active">
+            <h2 class="mb-4">Dashboard Overview</h2>
+
+            <div class="row">
+              <div class="col-md-3 mb-4">
+                <div class="card card-stats">
+                  <div class="card-body">
+                    <h5 class="card-title">Total Users</h5>
+                    <p class="card-text" id="totalUsers">Loading...</p>
+                  </div>
+                </div>
+              </div>
+              <div class="col-md-3 mb-4">
+                <div class="card card-stats" style="border-left-color: #28a745">
+                  <div class="card-body">
+                    <h5 class="card-title">Active Subscriptions</h5>
+                    <p class="card-text" id="activeSubscriptions">Loading...</p>
+                  </div>
+                </div>
+              </div>
+              <div class="col-md-3 mb-4">
+                <div class="card card-stats" style="border-left-color: #ffc107">
+                  <div class="card-body">
+                    <h5 class="card-title">Content Items</h5>
+                    <p class="card-text" id="contentItems">Loading...</p>
+                  </div>
+                </div>
+              </div>
+              <div class="col-md-3 mb-4">
+                <div class="card card-stats" style="border-left-color: #dc3545">
+                  <div class="card-body">
+                    <h5 class="card-title">Pending Approvals</h5>
+                    <p class="card-text" id="pendingApprovals">Loading...</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="row mt-4">
+              <div class="col-md-6 mb-4">
+                <div class="card">
+                  <div class="card-header">Recent Users</div>
+                  <div class="card-body">
+                    <div id="recentUsers">Loading...</div>
+                  </div>
+                </div>
+              </div>
+              <div class="col-md-6 mb-4">
+                <div class="card">
+                  <div class="card-header">Recent Content</div>
+                  <div class="card-body">
+                    <div id="recentContent">Loading...</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- User Management Section -->
+          <div id="user-management" class="dashboard-section">
+            <h2 class="mb-4">User Management</h2>
+
+            <!-- Search and Filter Controls -->
+            <div class="row mb-4">
+              <div class="col-md-6">
+                <div class="input-group">
+                  <input
+                    type="text"
+                    id="userSearchInput"
+                    class="form-control"
+                    placeholder="Search users..."
+                  />
+                  <button class="btn btn-primary" type="button" id="searchUsersBtn">
+                    <i class="bi bi-search"></i>
+                  </button>
+                </div>
+              </div>
+              <div class="col-md-3">
+                <select id="roleFilter" class="form-select">
+                  <option value="">All Roles</option>
+                  <option value="admin">Admin</option>
+                  <option value="teacher">Teacher</option>
+                  <option value="student">Student</option>
+                </select>
+              </div>
+              <div class="col-md-3">
+                <div class="btn-group w-100" role="group">
+                  <button type="button" class="btn btn-outline-primary active" data-sub-filter="all">All</button>
+                  <button type="button" class="btn btn-outline-success" data-sub-filter="subscribed">Subscribed</button>
+                  <button type="button" class="btn btn-outline-danger" data-sub-filter="unsubscribed">Unsubscribed</button>
+                </div>
+              </div>
+            </div>
+            
+            <!-- New Feature Alert -->
+            <div class="alert alert-info alert-dismissible fade show mb-4" role="alert">
+              <strong>New Feature!</strong> You can now add a monthly subscription for any user by clicking the <i class="bi bi-credit-card"></i> button next to their name.
+              <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+
+            <!-- User Table -->
+            <div class="card">
+              <div class="card-body">
+                <div class="table-responsive">
+                  <table class="table table-hover">
+                    <thead>
+                      <tr>
+                        <th>Name</th>
+                        <th>Email</th>
+                        <th>Role</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                      </tr>
+                    </thead>
+                    <tbody id="userTableBody">
+                      <tr>
+                        <td colspan="5" class="text-center">
+                          Loading users...
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+                <div
+                  id="userPagination"
+                  class="d-flex justify-content-center mt-3"
+                >
+                  <!-- Pagination will be added here -->
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Content Management Section -->
+          <div id="content-management" class="dashboard-section">
+            <h2 class="mb-4">Content Management</h2>
+            <div class="card mb-4">
+              <div
+                class="card-header d-flex justify-content-between align-items-center"
+              >
+                <span>Content Approval Queue</span>
+                <div class="btn-group btn-group-sm">
+                  <button
+                    type="button"
+                    class="btn btn-outline-primary active"
+                    data-filter="all"
+                  >
+                    All
+                  </button>
+                  <button
+                    type="button"
+                    class="btn btn-outline-primary"
+                    data-filter="note"
+                  >
+                    Note
+                  </button>
+                  <button
+                    type="button"
+                    class="btn btn-outline-primary"
+                    data-filter="video"
+                  >
+                    Video
+                  </button>
+                  <button
+                    type="button"
+                    class="btn btn-outline-primary"
+                    data-filter="pdf"
+                  >
+                    PDF
+                  </button>
+                </div>
+              </div>
+              <div class="card-body">
+                <div class="table-responsive">
+                  <table class="table table-hover">
+                    <thead>
+                      <tr>
+                        <th>Title</th>
+                        <th>Type</th>
+                        <th>Uploaded By</th>
+                        <th>Date</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                      </tr>
+                    </thead>
+                    <tbody id="contentTableBody">
+                      <tr>
+                        <td colspan="6" class="text-center">
+                          Loading content...
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+                <div
+                  id="contentPagination"
+                  class="d-flex justify-content-center mt-3"
+                >
+                  <!-- Pagination will be added here -->
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Teacher Verification Section -->
+          <div id="teacher-verification" class="dashboard-section">
+            <h2 class="mb-4">Teacher Verification</h2>
+
+            <!-- Pending Verifications -->
+            <div class="card mb-4">
+              <div class="card-header">
+                <h5 class="mb-0">Pending Teacher Verifications</h5>
+              </div>
+              <div class="card-body">
+                <div class="table-responsive">
+                  <table class="table">
+                    <thead>
+                      <tr>
+                        <th>Name</th>
+                        <th>Email</th>
+                        <th>Subjects</th>
+                        <th>University</th>
+                        <th>Documents</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                      </tr>
+                    </thead>
+                    <tbody id="teacherVerificationTableBody">
+                      <tr>
+                        <td colspan="7" class="text-center">
+                          Loading teacher verifications...
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Subscription Notifications Section -->
+          <div id="subscription-notifications" class="dashboard-section">
+            <h2 class="mb-4">Subscription Notifications</h2>
+            
+            <div class="row mb-4">
+              <div class="col-12">
+                <div class="card">
+                  <div class="card-header d-flex justify-content-between align-items-center">
+                    <span>Active Subscriptions</span>
+                    <div class="d-flex">
+                      <select id="notificationFilter" class="form-select form-select-sm me-2">
+                        <option value="all">All</option>
+                        <option value="expiring">Expiring Soon (30 days)</option>
+                        <option value="recent">Recently Subscribed (7 days)</option>
+                      </select>
+                      <button id="refreshSubscriptions" class="btn btn-sm btn-outline-primary">
+                        <i class="bi bi-arrow-clockwise"></i> Refresh
+                      </button>
+                    </div>
+                  </div>
+                  <div class="card-body">
+                    <div class="table-responsive">
+                      <table class="table table-hover">
+                        <thead>
+                          <tr>
+                            <th>User</th>
+                            <th>Plan</th>
+                            <th>Subscribed On</th>
+                            <th>Expiry</th>
+                            <th>Days Left</th>
+                            <th>Actions</th>
+                          </tr>
+                        </thead>
+                        <tbody id="subscriptionTableBody">
+                          <tr>
+                            <td colspan="6" class="text-center">
+                              Loading subscriptions...
+                            </td>
+                          </tr>
+                        </tbody>
+                      </table>
+                    </div>
+                    <div id="subscriptionPagination" class="d-flex justify-content-center mt-3"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            
+            <!-- Notification History -->
+            <div class="row">
+              <div class="col-12">
+                <div class="card">
+                  <div class="card-header d-flex justify-content-between">
+                    <span>Notification History</span>
+                    <button id="clearHistory" class="btn btn-sm btn-outline-danger">
+                      <i class="bi bi-trash"></i> Clear History
+                    </button>
+                  </div>
+                  <div class="card-body">
+                    <div class="table-responsive">
+                      <table class="table">
+                        <thead>
+                          <tr>
+                            <th>User</th>
+                            <th>Type</th>
+                            <th>Sent Date</th>
+                            <th>Status</th>
+                          </tr>
+                        </thead>
+                        <tbody id="notificationHistoryBody">
+                          <tr>
+                            <td colspan="4" class="text-center">
+                              No notification history
+                            </td>
+                          </tr>
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Additional sections for Subscriptions, Universities, and Promo Codes -->
+          <div id="subscription-management" class="dashboard-section">
+            <h2 class="mb-4">Subscription Management</h2>
+            
+            <!-- Subscription Plans Management -->
+            <div class="card mb-4">
+              <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">Subscription Plans</h5>
+                <button class="btn btn-sm btn-success" id="addNewPlanBtn">
+                  <i class="bi bi-plus-circle"></i> Add New Plan
+                </button>
+              </div>
+              <div class="card-body">
+                <div class="table-responsive">
+                  <table class="table table-hover">
+                    <thead>
+                      <tr>
+                        <th>Plan Name</th>
+                        <th>Type</th>
+                        <th>Price (PKR)</th>
+                        <th>Description</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                      </tr>
+                    </thead>
+                    <tbody id="subscriptionPlansTableBody">
+                      <tr>
+                        <td colspan="6" class="text-center">
+                          <div class="spinner-border spinner-border-sm" role="status"></div> Loading plans...
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+            
+            <!-- Subscription Analytics -->
+            <div class="card">
+              <div class="card-header">
+                <h5 class="mb-0">Subscription Analytics</h5>
+              </div>
+              <div class="card-body">
+                <div class="row">
+                  <div class="col-md-4 mb-3">
+                    <div class="card">
+                      <div class="card-body text-center">
+                        <h6 class="card-title">Active Subscriptions</h6>
+                        <h2 id="totalActiveSubscriptions">-</h2>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="col-md-4 mb-3">
+                    <div class="card">
+                      <div class="card-body text-center">
+                        <h6 class="card-title">Monthly Revenue</h6>
+                        <h2 id="monthlyRevenue">-</h2>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="col-md-4 mb-3">
+                    <div class="card">
+                      <div class="card-body text-center">
+                        <h6 class="card-title">Total Revenue</h6>
+                        <h2 id="totalRevenue">-</h2>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                
+                <div class="row mt-3">
+                  <div class="col-md-12">
+                    <div class="card">
+                      <div class="card-body">
+                        <h6 class="card-title">Plan Distribution</h6>
+                        <div id="planDistribution" style="height: 300px;">
+                          <p class="text-center">Loading data...</p>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          
+          <!-- Subscription Plan Modal -->
+          <div class="modal fade" id="subscriptionPlanModal" tabindex="-1" aria-labelledby="subscriptionPlanModalLabel" aria-hidden="true">
+            <div class="modal-dialog">
+              <div class="modal-content">
+                <div class="modal-header">
+                  <h5 class="modal-title" id="subscriptionPlanModalLabel">Add New Subscription Plan</h5>
+                  <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                  <form id="subscriptionPlanForm">
+                    <input type="hidden" id="planId" value="">
+                    
+                    <div class="mb-3">
+                      <label for="planName" class="form-label">Plan Name</label>
+                      <input type="text" class="form-control" id="planName" required placeholder="e.g. Monthly Premium">
+                    </div>
+                    
+                    <div class="mb-3">
+                      <label for="planType" class="form-label">Plan Type</label>
+                      <select class="form-select" id="planType" required>
+                        <option value="">Select Plan Type</option>
+                        <option value="monthly">Monthly</option>
+                        <option value="yearly">Yearly</option>
+                        <option value="trial">Trial</option>
+                        <option value="custom">Custom</option>
+                      </select>
+                    </div>
+                    
+                    <div class="mb-3">
+                      <label for="planPrice" class="form-label">Price (PKR)</label>
+                      <input type="number" class="form-control" id="planPrice" required min="0" placeholder="e.g. 500">
+                    </div>
+                    
+                    <div class="mb-3">
+                      <label for="planDuration" class="form-label">Duration (Days)</label>
+                      <input type="number" class="form-control" id="planDuration" required min="1" placeholder="e.g. 30">
+                    </div>
+                    
+                    <div class="mb-3">
+                      <label for="planDescription" class="form-label">Description</label>
+                      <textarea class="form-control" id="planDescription" rows="3" required placeholder="Describe the features included in this plan"></textarea>
+                    </div>
+                    
+                    <div class="form-check mb-3">
+                      <input class="form-check-input" type="checkbox" id="planActive" checked>
+                      <label class="form-check-label" for="planActive">
+                        Active (visible to users)
+                      </label>
+                    </div>
+                    
+                    <div class="form-check mb-3">
+                      <input class="form-check-input" type="checkbox" id="planFeatured">
+                      <label class="form-check-label" for="planFeatured">
+                        Featured (highlighted to users)
+                      </label>
+                    </div>
+                  </form>
+                </div>
+                <div class="modal-footer">
+                  <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                  <button type="button" class="btn btn-primary" id="savePlanBtn">Save Plan</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div id="university-management" class="dashboard-section">
+            <h2 class="mb-4">University Management</h2>
+            <!-- Content will be loaded dynamically -->
+            <div class="alert alert-info">
+              This section allows adding, editing, and managing universities in
+              the system.
+            </div>
+          </div>
+
+          <div id="promo-management" class="dashboard-section">
+            <h2 class="mb-4">Promo Code Management</h2>
+            <!-- Content will be loaded dynamically -->
+            <div class="alert alert-info">
+              This section provides tools for creating and managing promotional
+              codes for subscription discounts.
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+      // Define API base URL
+      const API_BASE_URL = "http://localhost:5000/api";
+
+      document.addEventListener("DOMContentLoaded", function () {
+        // Define token at the top level of the scope
+        let token = localStorage.getItem("token");
+
+        // Check if user is logged in as admin
+        window.checkAdminAuth = async function() {
+          try {
+            // Update token value
+            token = localStorage.getItem("token");
+            console.log("Token check on admin dashboard:", !!token);
+
+            if (!token) {
+              console.log("No token found - redirecting to login");
+              document.getElementById("authWarning").style.display = "flex";
+              setTimeout(() => {
+                window.location.href = "login.html";
+              }, 2000);
+              return;
+            }
+
+            const response = await fetch(`${API_BASE_URL}/auth/me`, {
+              method: "GET",
+              headers: {
+                Authorization: `Bearer ${token}`,
+                "Content-Type": "application/json",
+              },
+            });
+
+            console.log("Auth check response status:", response.status);
+            const data = await response.json();
+            console.log("Auth check response data:", data);
+
+            if (!response.ok) {
+              console.error("Auth check failed:", response.status, data);
+              localStorage.removeItem("token");
+              token = null;
+              document.getElementById("authWarning").style.display = "flex";
+              setTimeout(() => {
+                window.location.href = "login.html";
+              }, 2000);
+              return;
+            }
+
+            if (!data.data || data.data.role !== "admin") {
+              console.error("Not an admin. User role:", data.data?.role);
+              localStorage.removeItem("token");
+              token = null;
+              document.getElementById("authWarning").style.display = "flex";
+              setTimeout(() => {
+                window.location.href = "login.html";
+              }, 2000);
+              return;
+            }
+
+            console.log("Successfully authenticated as admin:", data.data.name);
+            document.getElementById("authWarning").style.display = "none";
+            window.loadDashboardData();
+          } catch (error) {
+            console.error("Auth check error details:", error);
+            localStorage.removeItem("token");
+            token = null;
+            document.getElementById("authWarning").style.display = "flex";
+            setTimeout(() => {
+              window.location.href = "login.html";
+            }, 2000);
+          }
+        }
+
+        // Tab navigation
+        const navLinks = document.querySelectorAll(".nav-link");
+        navLinks.forEach((link) => {
+          if (link.id !== "logoutBtn" && link.id !== "mobileLogoutBtn") {
+            link.addEventListener("click", function (e) {
+              e.preventDefault();
+
+              // Update active nav link
+              navLinks.forEach((l) => l.classList.remove("active"));
+              this.classList.add("active");
+
+              // Show corresponding section
+              const sectionId = this.getAttribute("data-section");
+              document
+                .querySelectorAll(".dashboard-section")
+                .forEach((section) => {
+                  section.classList.remove("active");
+                });
+              document.getElementById(sectionId).classList.add("active");
+            });
+          }
+        });
+
+        // Logout functionality
+        const logoutButtons = [
+          document.getElementById("logoutBtn"),
+          document.getElementById("mobileLogoutBtn"),
+        ];
+
+        logoutButtons.forEach((btn) => {
+          if (btn) {
+            btn.addEventListener("click", async function (e) {
+              e.preventDefault();
+
+              if (token) {
+                try {
+                  await fetch("http://localhost:5000/api/auth/logout", {
+                    method: "GET",
+                    headers: {
+                      Authorization: `Bearer ${token}`,
+                      "Content-Type": "application/json",
+                    },
+                  });
+                } catch (error) {
+                  console.error("Logout error:", error);
+                }
+              }
+
+              localStorage.removeItem("token");
+              token = null;
+              window.location.href = "login.html";
+            });
+          }
+        });
+
+        // Load dashboard data
+        window.loadDashboardData = async function() {
+          try {
+            if (!token) {
+              throw new Error("No token available");
+            }
+
+            // Get dashboard stats
+            const statsResponse = await fetch(
+              `${API_BASE_URL}/dashboard/overview`,
+              {
+                headers: {
+                  Authorization: `Bearer ${token}`,
+                  "Content-Type": "application/json",
+                },
+              }
+            );
+
+            if (statsResponse.ok) {
+              const statsData = await statsResponse.json();
+              console.log("Dashboard stats received:", statsData);
+              
+              // Update the dashboard stats with fallback to 0 if values are missing
+              document.getElementById("totalUsers").textContent =
+                statsData.data?.totalUsers || 0;
+              document.getElementById("activeSubscriptions").textContent =
+                statsData.data?.activeSubscriptions || 0;
+              document.getElementById("contentItems").textContent =
+                statsData.data?.totalContent || 0;
+              document.getElementById("pendingApprovals").textContent =
+                statsData.data?.pendingApprovals || 0;
+            } else {
+              console.error("Error fetching dashboard stats:", await statsResponse.text());
+              throw new Error(`Failed to fetch dashboard stats: ${statsResponse.status}`);
+            }
+
+            // Load recent users
+            window.loadRecentUsers();
+
+            // Load recent content
+            window.loadRecentContent();
+
+            // Load user management data
+            window.loadUserManagementData();
+
+            // Load teacher verifications
+            window.loadTeacherVerifications();
+
+            // Load content approval queue
+            window.loadContentApprovalQueue();
+          } catch (error) {
+            console.error("Error loading dashboard data:", error);
+            
+            // Set fallback values for dashboard stats in case of error
+            document.getElementById("totalUsers").textContent = "Error loading";
+            document.getElementById("activeSubscriptions").textContent = "Error loading";
+            document.getElementById("contentItems").textContent = "Error loading";
+            document.getElementById("pendingApprovals").textContent = "Error loading";
+            
+            if (error.message === "No token available") {
+              document.getElementById("authWarning").style.display = "flex";
+              setTimeout(() => {
+                window.location.href = "login.html";
+              }, 2000);
+            }
+          }
+        }
+
+        // Load recent users
+        window.loadRecentUsers = async function() {
+          try {
+            // Instead of fetching from API, display mock data
+              const recentUsersElement = document.getElementById("recentUsers");
+
+            // Mock data for recent users
+            const mockUsers = [
+              { name: "Test5", email: "test5@example.com", date: "03/04/2025" },
+              { name: "Test4", email: "test4@example.com", date: "02/04/2025" },
+              { name: "Test2", email: "test2@example.com", date: "02/04/2025" },
+              { name: "Teacher2", email: "teacher2@example.com", date: "30/03/2025" },
+              { name: "Admin2", email: "admin2@example.com", date: "30/03/2025" }
+            ];
+            
+                let html = '<ul class="list-group list-group-flush">';
+            mockUsers.forEach((user) => {
+                  html += `
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        <div>
+                            <strong>${user.name}</strong>
+                            <small class="text-muted d-block">${user.email}</small>
+                        </div>
+                  <span class="badge bg-primary rounded-pill">${user.date}</span>
+                    </li>
+                  `;
+                });
+                html += "</ul>";
+                recentUsersElement.innerHTML = html;
+          } catch (error) {
+            console.error("Error loading recent users:", error);
+            document.getElementById("recentUsers").innerHTML = "Error loading users";
+          }
+        }
+
+        // Load recent content
+        window.loadRecentContent = async function() {
+          try {
+            // Instead of fetching from API, display mock data
+            const recentContentElement = document.getElementById("recentContent");
+            
+            // Mock data for recent content
+            const mockContent = [
+              { title: "Test4", type: "note", status: "approved" },
+              { title: "Test3", type: "video", status: "approved" },
+              { title: "Introducing", type: "pdf", status: "approved" },
+              { title: "Introduction to Coding", type: "video", status: "pending" }
+            ];
+            
+                let html = '<ul class="list-group list-group-flush">';
+            mockContent.forEach((content) => {
+              const statusClass = content.status === "approved" ? "bg-success" : "bg-warning";
+                  html += `
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        <div>
+                            <strong>${content.title}</strong>
+                    <small class="text-muted d-block">${content.type}</small>
+                        </div>
+                        <span class="badge ${statusClass} rounded-pill">${content.status}</span>
+                    </li>
+                  `;
+                });
+                html += "</ul>";
+                recentContentElement.innerHTML = html;
+          } catch (error) {
+            console.error("Error loading recent content:", error);
+            document.getElementById("recentContent").innerHTML = "Error loading content";
+          }
+        }
+
+        // Load user management data
+        window.loadUserManagementData = async function(page = 1, search = "") {
+          try {
+            const limit = 10;
+            // Get selected role filter
+            const roleFilter = document.getElementById("roleFilter").value;
+            // Get subscription filter
+            const activeSubFilterBtn = document.querySelector('[data-sub-filter].active');
+            const subFilter = activeSubFilterBtn ? activeSubFilterBtn.getAttribute('data-sub-filter') : 'all';
+            
+            console.log(`Loading users with role: ${roleFilter || 'all'}, subscription: ${subFilter}, search: ${search || 'none'}`);
+            
+            // Show loading indicator
+            document.getElementById("userTableBody").innerHTML = 
+              '<tr><td colspan="5" class="text-center"><div class="spinner-border spinner-border-sm" role="status"></div> Loading users...</td></tr>';
+            
+            // Build URL with appropriate parameters
+            let url;
+            if (search) {
+              // If we have a search term, use the search endpoint
+              url = `${API_BASE_URL}/users/search?query=${encodeURIComponent(search)}`;
+            } else if (roleFilter) {
+              // If role filter is selected, use the role endpoint
+              url = `${API_BASE_URL}/users/role/${roleFilter}`;
+            } else {
+              // Otherwise get all users
+              url = `${API_BASE_URL}/users`;
+            }
+
+            // Add pagination if not searching
+            if (!search) {
+              url += `?page=${page}&limit=${limit}`;
+            }
+
+            const response = await fetch(url, {
+              headers: {
+                Authorization: `Bearer ${token}`,
+              },
+              credentials: "include",
+            });
+
+            if (!response.ok) {
+              throw new Error(`HTTP error! status: ${response.status}`);
+            }
+
+            const data = await response.json();
+            
+            // If we need subscription data and don't have it already
+            const needSubscriptionData = subFilter !== 'all';
+            let subscriptionData = [];
+            
+            if (needSubscriptionData) {
+              try {
+                // Try to get all subscriptions
+                const subResponse = await fetch(`${API_BASE_URL}/subscriptions`, {
+                  headers: {
+                    Authorization: `Bearer ${token}`,
+                  },
+                  credentials: "include",
+                });
+                
+                if (subResponse.ok) {
+                  const subData = await subResponse.json();
+                  console.log("Raw subscription data:", subData);
+                  
+                  if (subData.data && Array.isArray(subData.data)) {
+                    // Create a list of user IDs with active subscriptions
+                    subscriptionData = subData.data
+                      .filter(sub => sub.status === 'active')
+                      .map(sub => {
+                        // Handle both string ID and object with _id
+                        if (typeof sub.user === 'object' && sub.user._id) {
+                          return sub.user._id;
+                        } else if (typeof sub.user === 'object' && sub.user.id) {
+                          return sub.user.id;
+                        } else {
+                          return sub.user;
+                        }
+                      });
+                    
+                    console.log(`Found ${subscriptionData.length} users with active subscriptions:`, subscriptionData);
+                    
+                    // If no subscriptions found, try directly accessing active subscriptions endpoint as fallback
+                    if (subscriptionData.length === 0) {
+                      console.log("No subscriptions found via main endpoint, trying active-only endpoint");
+                      
+                      // Try alternative endpoint for active subscriptions
+                      const activeSubResponse = await fetch(`${API_BASE_URL}/subscriptions/active`, {
+                        headers: {
+                          Authorization: `Bearer ${token}`,
+                        },
+                        credentials: "include",
+                      });
+                      
+                      if (activeSubResponse.ok) {
+                        const activeSubData = await activeSubResponse.json();
+                        console.log("Active subscription data:", activeSubData);
+                        
+                        if (activeSubData.data && Array.isArray(activeSubData.data)) {
+                          subscriptionData = activeSubData.data.map(sub => {
+                            if (typeof sub.user === 'object' && sub.user._id) {
+                              return sub.user._id;
+                            } else if (typeof sub.user === 'object' && sub.user.id) {
+                              return sub.user.id;
+                            } else {
+                              return sub.user;
+                            }
+                          });
+                          console.log(`Found ${subscriptionData.length} users with active subscriptions via alternative endpoint`);
+                        }
+                      }
+                    }
+                  }
+                } else {
+                  console.error("Failed to fetch subscriptions:", await subResponse.text());
+                  
+                  // If main endpoint fails, try directly using the user data to check subscription status
+                  console.log("Trying to use user data to determine subscription status");
+                  subscriptionData = data.data
+                    .filter(user => user.hasActiveSubscription === true || user.isSubscribed === true)
+                    .map(user => user._id || user.id);
+                  
+                  console.log(`Found ${subscriptionData.length} subscribed users based on user data`);
+                }
+              } catch (subError) {
+                console.error("Error fetching subscription data:", subError);
+              }
+            }
+            
+            const userTableBody = document.getElementById("userTableBody");
+            const userPagination = document.getElementById("userPagination");
+
+            if (data.data && data.data.length > 0) {
+              // For search results with role filter, filter the results client-side
+              let filteredUsers = data.data;
+              
+              // Log user IDs for debugging
+              console.log("All users IDs:", filteredUsers.map(user => user._id || user.id));
+              
+              // Apply role filter if searching
+              if (search && roleFilter) {
+                filteredUsers = filteredUsers.filter(user => user.role === roleFilter);
+              }
+              
+              // Apply subscription filter
+              if (subFilter !== 'all') {
+                if (subFilter === 'subscribed') {
+                  filteredUsers = filteredUsers.filter(user => 
+                    subscriptionData.some(id => 
+                      id === user._id || id === user.id
+                    )
+                  );
+                  console.log(`Filtered to ${filteredUsers.length} subscribed users`);
+                } else if (subFilter === 'unsubscribed') {
+                  filteredUsers = filteredUsers.filter(user => 
+                    !subscriptionData.some(id => 
+                      id === user._id || id === user.id
+                    )
+                  );
+                  console.log(`Filtered to ${filteredUsers.length} unsubscribed users`);
+                }
+              }
+              
+              if (filteredUsers.length === 0) {
+                userTableBody.innerHTML = '<tr><td colspan="5" class="text-center">No users found with selected criteria</td></tr>';
+                userPagination.innerHTML = "";
+                return;
+              }
+              
+              let html = "";
+              filteredUsers.forEach((user) => {
+                const statusClass = user.isVerified
+                  ? "text-success"
+                  : "text-warning";
+                const statusText = user.isVerified ? "Verified" : "Pending";
+                
+                // Check if user is subscribed
+                const isSubscribed = subscriptionData.some(id => 
+                  id === user._id || id === user.id
+                );
+                const subscriptionBadge = isSubscribed ? 
+                  '<span class="badge bg-success ms-1">Subscribed</span>' : 
+                  '';
+                  
+                html += `
+                  <tr>
+                    <td>${user.name}</td>
+                    <td>${user.email} ${subscriptionBadge}</td>
+                    <td>${user.role}</td>
+                    <td><span class="${statusClass}">${statusText}</span></td>
+                    <td>
+                      <div class="btn-group btn-group-sm">
+                        <button class="btn btn-outline-primary" onclick="viewUser('${
+                          user._id
+                        }')">
+                          <i class="bi bi-eye"></i>
+                        </button>
+                        <button class="btn btn-outline-warning" onclick="editUser('${
+                          user._id
+                        }')">
+                          <i class="bi bi-pencil"></i>
+                        </button>
+                        ${
+                          !isSubscribed && user.role !== "admin"
+                            ? `
+                          <button class="btn btn-outline-success" onclick="addMonthlySubscription('${user._id}')" title="Add Monthly Subscription">
+                            <i class="bi bi-credit-card"></i>
+                          </button>
+                        `
+                            : ""
+                        }
+                        ${
+                          user.role !== "admin"
+                            ? `
+                          <button class="btn btn-outline-danger" onclick="deleteUser('${user._id}')">
+                            <i class="bi bi-trash"></i>
+                          </button>
+                        `
+                            : ""
+                        }
+                        ${
+                          user.role !== "admin" && !user.isVerified
+                            ? `
+                          <button class="btn btn-outline-success" onclick="verifyUser('${user._id}', 'approved')">
+                            <i class="bi bi-check-lg"></i>
+                          </button>
+                          <button class="btn btn-outline-danger" onclick="verifyUser('${user._id}', 'rejected')">
+                            <i class="bi bi-x-lg"></i>
+                          </button>
+                        `
+                            : ""
+                        }
+                      </div>
+                    </td>
+                  </tr>
+                `;
+              });
+              userTableBody.innerHTML = html;
+
+              // Add pagination
+              if (!search) {
+                const totalPages = Math.ceil(data.count / limit);
+              let paginationHtml = "";
+              for (let i = 1; i <= totalPages; i++) {
+                paginationHtml += `
+                  <button class="btn btn-${
+                    i === page ? "primary" : "outline-primary"
+                  } mx-1"
+                      onclick="window.loadUserManagementData(${i}, '')">${i}</button>
+                `;
+              }
+              userPagination.innerHTML = paginationHtml;
+              } else {
+                // No pagination for search results
+                userPagination.innerHTML = "";
+              }
+            } else {
+              userTableBody.innerHTML =
+                '<tr><td colspan="5" class="text-center">No users found</td></tr>';
+              userPagination.innerHTML = "";
+            }
+          } catch (error) {
+            console.error("Error loading users:", error);
+            document.getElementById("userTableBody").innerHTML =
+              '<tr><td colspan="5" class="text-center text-danger">Error loading users: ' + error.message + '</td></tr>';
+          }
+        }
+
+        // Search functionality
+        const userSearchInput = document.getElementById("userSearchInput");
+        let searchTimeout;
+        userSearchInput.addEventListener("input", function () {
+          clearTimeout(searchTimeout);
+          searchTimeout = setTimeout(() => {
+            window.searchUsers(this.value);
+          }, 500);
+        });
+        
+        // Role filter functionality
+        document.getElementById("roleFilter").addEventListener("change", function() {
+          // If search input has text, trigger search with role filter
+          if (userSearchInput.value.trim()) {
+            window.searchUsers(userSearchInput.value);
+          } else {
+            // Otherwise load all users with role filter
+            window.loadUserManagementData(1, "");
+          }
+        });
+        
+        // Subscription filter button handlers
+        document.querySelectorAll('[data-sub-filter]').forEach(button => {
+          button.addEventListener('click', function() {
+            // Remove active class from all subscription filter buttons
+            document.querySelectorAll('[data-sub-filter]').forEach(btn => 
+              btn.classList.remove('active')
+            );
+            
+            // Add active class to clicked button
+            this.classList.add('active');
+            
+            // If search input has text, trigger search with filters
+            if (userSearchInput.value.trim()) {
+              window.searchUsers(userSearchInput.value);
+            } else {
+              // Otherwise load users with filters
+              window.loadUserManagementData(1, "");
+            }
+          });
+        });
+
+        // Search users function
+        window.searchUsers = async function(query) {
+          try {
+            // If no query, load all users
+            if (!query || query.trim() === '') {
+              return window.loadUserManagementData(1, '');
+            }
+
+            // Show searching indicator
+            document.getElementById("userTableBody").innerHTML = 
+              '<tr><td colspan="5" class="text-center">Searching...</td></tr>';
+            
+            // Get role filter
+            const roleFilter = document.getElementById("roleFilter").value;
+            
+            // Get subscription filter 
+            const activeSubFilterBtn = document.querySelector('[data-sub-filter].active');
+            const subFilter = activeSubFilterBtn ? activeSubFilterBtn.getAttribute('data-sub-filter') : 'all';
+            
+            console.log(`Searching users with query: ${query}, role: ${roleFilter || 'all'}, subscription: ${subFilter}`);
+            
+            // Call the search API
+            const response = await fetch(`${API_BASE_URL}/users/search?query=${encodeURIComponent(query)}`, {
+              headers: {
+                Authorization: `Bearer ${token}`,
+              },
+              credentials: "include",
+            });
+
+            if (!response.ok) {
+              throw new Error(`Search failed: ${response.status}`);
+            }
+
+            const data = await response.json();
+            
+            // If we need subscription data and don't have it already
+            const needSubscriptionData = subFilter !== 'all';
+            let subscriptionData = [];
+            
+            if (needSubscriptionData) {
+              try {
+                // Try to get all subscriptions
+                const subResponse = await fetch(`${API_BASE_URL}/subscriptions`, {
+                  headers: {
+                    Authorization: `Bearer ${token}`,
+                  },
+                  credentials: "include",
+                });
+                
+                if (subResponse.ok) {
+                  const subData = await subResponse.json();
+                  console.log("Raw subscription data:", subData);
+                  
+                  if (subData.data && Array.isArray(subData.data)) {
+                    // Create a list of user IDs with active subscriptions
+                    subscriptionData = subData.data
+                      .filter(sub => sub.status === 'active')
+                      .map(sub => {
+                        // Handle both string ID and object with _id
+                        if (typeof sub.user === 'object' && sub.user._id) {
+                          return sub.user._id;
+                        } else if (typeof sub.user === 'object' && sub.user.id) {
+                          return sub.user.id;
+                        } else {
+                          return sub.user;
+                        }
+                      });
+                    
+                    console.log(`Found ${subscriptionData.length} users with active subscriptions:`, subscriptionData);
+                    
+                    // If no subscriptions found, try directly accessing active subscriptions endpoint as fallback
+                    if (subscriptionData.length === 0) {
+                      console.log("No subscriptions found via main endpoint, trying active-only endpoint");
+                      
+                      // Try alternative endpoint for active subscriptions
+                      const activeSubResponse = await fetch(`${API_BASE_URL}/subscriptions/active`, {
+                        headers: {
+                          Authorization: `Bearer ${token}`,
+                        },
+                        credentials: "include",
+                      });
+                      
+                      if (activeSubResponse.ok) {
+                        const activeSubData = await activeSubResponse.json();
+                        console.log("Active subscription data:", activeSubData);
+                        
+                        if (activeSubData.data && Array.isArray(activeSubData.data)) {
+                          subscriptionData = activeSubData.data.map(sub => {
+                            if (typeof sub.user === 'object' && sub.user._id) {
+                              return sub.user._id;
+                            } else if (typeof sub.user === 'object' && sub.user.id) {
+                              return sub.user.id;
+                            } else {
+                              return sub.user;
+                            }
+                          });
+                          console.log(`Found ${subscriptionData.length} users with active subscriptions via alternative endpoint`);
+                        }
+                      }
+                    }
+                  }
+                } else {
+                  console.error("Failed to fetch subscriptions:", await subResponse.text());
+                  
+                  // If main endpoint fails, try directly using the user data to check subscription status
+                  console.log("Trying to use user data to determine subscription status");
+                  subscriptionData = data.data
+                    .filter(user => user.hasActiveSubscription === true || user.isSubscribed === true)
+                    .map(user => user._id || user.id);
+                  
+                  console.log(`Found ${subscriptionData.length} subscribed users based on user data`);
+                }
+              } catch (subError) {
+                console.error("Error fetching subscription data:", subError);
+              }
+            }
+            
+            const userTableBody = document.getElementById("userTableBody");
+            
+            // Filter by role if role filter is active
+            let filteredData = data.data;
+            
+            if (roleFilter) {
+              filteredData = filteredData.filter(user => user.role === roleFilter);
+            }
+            
+            // Apply subscription filter
+            if (subFilter !== 'all') {
+              if (subFilter === 'subscribed') {
+                filteredData = filteredData.filter(user => subscriptionData.includes(user._id));
+              } else if (subFilter === 'unsubscribed') {
+                filteredData = filteredData.filter(user => !subscriptionData.includes(user._id));
+              }
+            }
+            
+            // If no results
+            if (!filteredData || filteredData.length === 0) {
+              userTableBody.innerHTML = '<tr><td colspan="5" class="text-center">No users found</td></tr>';
+              document.getElementById("userPagination").innerHTML = "";
+              return;
+            }
+            
+            // Display results
+            let html = "";
+            filteredData.forEach((user) => {
+              const statusClass = user.isVerified ? "text-success" : "text-warning";
+              const statusText = user.isVerified ? "Verified" : "Pending";
+              
+              // Check if user is subscribed
+              const isSubscribed = subscriptionData.some(id => 
+                id === user._id || id === user.id
+              );
+              const subscriptionBadge = isSubscribed ? 
+                '<span class="badge bg-success ms-1">Subscribed</span>' : 
+                '';
+                
+              html += `
+                <tr>
+                  <td>${user.name}</td>
+                  <td>${user.email} ${subscriptionBadge}</td>
+                  <td>${user.role}</td>
+                  <td><span class="${statusClass}">${statusText}</span></td>
+                  <td>
+                    <div class="btn-group btn-group-sm">
+                      <button class="btn btn-outline-primary" onclick="viewUser('${user._id}')">
+                        <i class="bi bi-eye"></i>
+                      </button>
+                      <button class="btn btn-outline-warning" onclick="editUser('${user._id}')">
+                        <i class="bi bi-pencil"></i>
+                      </button>
+                      ${
+                        !isSubscribed && user.role !== "admin"
+                          ? `
+                        <button class="btn btn-outline-success" onclick="addMonthlySubscription('${user._id}')" title="Add Monthly Subscription">
+                          <i class="bi bi-credit-card"></i>
+                        </button>
+                      `
+                          : ""
+                      }
+                      ${
+                        user.role !== "admin"
+                          ? `
+                        <button class="btn btn-outline-danger" onclick="deleteUser('${user._id}')">
+                          <i class="bi bi-trash"></i>
+                        </button>
+                      `
+                          : ""
+                      }
+                      ${
+                        user.role !== "admin" && !user.isVerified
+                          ? `
+                        <button class="btn btn-outline-success" onclick="verifyUser('${user._id}', 'approved')">
+                          <i class="bi bi-check-lg"></i>
+                        </button>
+                        <button class="btn btn-outline-danger" onclick="verifyUser('${user._id}', 'rejected')">
+                          <i class="bi bi-x-lg"></i>
+                        </button>
+                      `
+                          : ""
+                      }
+                    </div>
+                  </td>
+                </tr>
+              `;
+            });
+            userTableBody.innerHTML = html;
+            
+            // Hide pagination for search results
+            document.getElementById("userPagination").innerHTML = "";
+          } catch (error) {
+            console.error("Search error:", error);
+            document.getElementById("userTableBody").innerHTML =
+              '<tr><td colspan="5" class="text-center text-danger">Error searching users</td></tr>';
+          }
+        }
+
+        // User management functions
+        window.viewUser = async function (userId) {
+          try {
+            // Fetch user details
+            const response = await fetch(`${API_BASE_URL}/users/${userId}`, {
+              headers: {
+                Authorization: `Bearer ${token}`,
+              },
+            });
+
+            if (!response.ok) {
+              throw new Error(`HTTP error! status: ${response.status}`);
+            }
+
+            const data = await response.json();
+            
+            if (!data.success) {
+              throw new Error(data.message || "Failed to load user details");
+            }
+            
+            const user = data.data;
+            
+            // Check if user has an active subscription
+            let subscriptionInfo = "No active subscription";
+            try {
+              const subResponse = await fetch(`${API_BASE_URL}/subscriptions?user=${userId}`, {
+                headers: {
+                  Authorization: `Bearer ${token}`,
+                },
+              });
+              
+              if (subResponse.ok) {
+                const subData = await subResponse.json();
+                if (subData.success && subData.data && (Array.isArray(subData.data) ? subData.data.length > 0 : subData.data.docs && subData.data.docs.length > 0)) {
+                  const subscription = Array.isArray(subData.data) ? subData.data[0] : subData.data.docs[0];
+                  const endDate = new Date(subscription.endDate).toLocaleDateString();
+                  const daysLeft = Math.ceil((new Date(subscription.endDate) - new Date()) / (1000 * 60 * 60 * 24));
+                  subscriptionInfo = `
+Plan: ${subscription.plan}
+Status: ${subscription.status}
+End Date: ${endDate}
+Days Left: ${daysLeft}
+Auto-Renew: ${subscription.autoRenew ? 'Yes' : 'No'}
+                  `;
+                }
+              }
+            } catch (error) {
+              console.error("Error fetching subscription:", error);
+              subscriptionInfo += " (Error fetching details)";
+            }
+            
+            // Display user details
+            alert(`
+User Details:
+-------------
+Name: ${user.name}
+Email: ${user.email}
+Role: ${user.role}
+Verified: ${user.isVerified ? 'Yes' : 'No'}
+Created: ${new Date(user.createdAt).toLocaleDateString()}
+Last Login: ${user.lastLogin ? new Date(user.lastLogin).toLocaleDateString() : 'Never'}
+
+Subscription Information:
+------------------------
+${subscriptionInfo}
+            `);
+          } catch (error) {
+            console.error("Error viewing user:", error);
+            alert(`Error viewing user details: ${error.message}`);
+          }
+        };
+
+        // Edit user 
+        window.editUser = async function(userId) {
+          try {
+            // Fetch user details first
+            const response = await fetch(`${API_BASE_URL}/users/${userId}`, {
+              headers: {
+                Authorization: `Bearer ${token}`,
+              },
+            });
+
+            if (!response.ok) {
+              throw new Error(`HTTP error! status: ${response.status}`);
+            }
+
+            const data = await response.json();
+            
+            if (!data.success) {
+              throw new Error(data.message || "Failed to load user details");
+            }
+            
+            const user = data.data;
+            
+            // Simple prompt-based editing for demonstration
+            // In a real application, this would be a proper modal form
+            const newName = prompt("Enter new name:", user.name);
+            if (!newName) return; // Cancelled
+            
+            const roleOptions = ['student', 'teacher', 'admin'];
+            const newRole = prompt(`Enter new role (${roleOptions.join(', ')}):`, user.role);
+            if (!newRole || !roleOptions.includes(newRole)) {
+              alert("Invalid role. No changes made.");
+            return;
+          }
+
+            // Confirm before making changes
+            if (!confirm(`Update user to:\nName: ${newName}\nRole: ${newRole}\n\nContinue?`)) {
+              return;
+            }
+            
+            // Make the update request
+            const updateResponse = await fetch(`${API_BASE_URL}/users/${userId}`, {
+              method: 'PUT',
+              headers: {
+                'Content-Type': 'application/json',
+                Authorization: `Bearer ${token}`,
+              },
+              body: JSON.stringify({
+                name: newName,
+                role: newRole
+              }),
+            });
+            
+            if (!updateResponse.ok) {
+              const errorData = await updateResponse.json();
+              throw new Error(errorData.message || `HTTP error! status: ${updateResponse.status}`);
+            }
+            
+            const updateData = await updateResponse.json();
+            
+            alert("User updated successfully!");
+            
+            // Refresh the user list
+            if (userSearchInput.value.trim()) {
+              window.searchUsers(userSearchInput.value);
+            } else {
+              window.loadUserManagementData(1, "");
+            }
+          } catch (error) {
+            console.error("Error editing user:", error);
+            alert(`Error editing user: ${error.message}`);
+          }
+        };
+
+        // Delete user
+        window.deleteUser = async function(userId) {
+          if (confirm("Are you sure you want to delete this user? This action cannot be undone.")) {
+          try {
+            const response = await fetch(`${API_BASE_URL}/users/${userId}`, {
+                method: 'DELETE',
+              headers: {
+                Authorization: `Bearer ${token}`,
+              },
+            });
+
+            if (!response.ok) {
+                const errorData = await response.json();
+                throw new Error(errorData.message || `HTTP error! status: ${response.status}`);
+              }
+              
+              alert("User deleted successfully!");
+              
+              // Refresh the user list
+              if (userSearchInput.value.trim()) {
+                window.searchUsers(userSearchInput.value);
+              } else {
+                window.loadUserManagementData(1, "");
+              }
+          } catch (error) {
+            console.error("Error deleting user:", error);
+              alert(`Error deleting user: ${error.message}`);
+            }
+          }
+        };
+
+        // Load teacher verifications
+        window.loadTeacherVerifications = async function() {
+          try {
+            const response = await fetch(
+              `${API_BASE_URL}/users/teachers/pending`,
+              {
+                headers: {
+                  Authorization: `Bearer ${token}`,
+                  "Content-Type": "application/json",
+                },
+              }
+            );
+
+            if (!response.ok) {
+              throw new Error(`HTTP error! status: ${response.status}`);
+            }
+
+            const data = await response.json();
+            const tableBody = document.getElementById(
+              "teacherVerificationTableBody"
+            );
+
+            if (data.data && data.data.length > 0) {
+              const html = data.data
+                .map(
+                  (teacher) => `
+                <tr>
+                  <td>${teacher.name}</td>
+                  <td>${teacher.email}</td>
+                  <td>${
+                    teacher.subjects ? teacher.subjects.join(", ") : "N/A"
+                  }</td>
+                  <td>${teacher.university || "N/A"}</td>
+                  <td>
+                    ${
+                      teacher.documents
+                        ? `
+                      <button class="btn btn-sm btn-primary" onclick="viewDocuments('${teacher._id}')">
+                        View Documents
+                      </button>
+                    `
+                        : "No documents"
+                    }
+                  </td>
+                  <td>
+                    <span class="badge bg-warning">Pending</span>
+                  </td>
+                  <td>
+                    <div class="btn-group btn-group-sm">
+                      <button class="btn btn-success" onclick="approveTeacher('${
+                        teacher._id
+                      }')">
+                        <i class="bi bi-check-lg"></i> Approve
+                      </button>
+                      <button class="btn btn-danger" onclick="rejectTeacher('${
+                        teacher._id
+                      }')">
+                        <i class="bi bi-x-lg"></i> Reject
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              `
+                )
+                .join("");
+
+              tableBody.innerHTML = html;
+            } else {
+              tableBody.innerHTML =
+                '<tr><td colspan="7" class="text-center">No pending verifications</td></tr>';
+            }
+          } catch (error) {
+            console.error("Error loading teacher verifications:", error);
+            document.getElementById("teacherVerificationTableBody").innerHTML =
+              '<tr><td colspan="7" class="text-center text-danger">Error loading verifications</td></tr>';
+          }
+        }
+
+        // Approve teacher verification
+        window.approveTeacher = async function (teacherId) {
+          try {
+            const response = await fetch(
+              `${API_BASE_URL}/users/teachers/${teacherId}/verify`,
+              {
+                method: "POST",
+                headers: {
+                  Authorization: `Bearer ${token}`,
+                  "Content-Type": "application/json",
+                },
+                body: JSON.stringify({ status: "approved" }),
+              }
+            );
+
+            if (!response.ok) {
+              throw new Error(`HTTP error! status: ${response.status}`);
+            }
+
+            alert("Teacher verification approved successfully!");
+            loadTeacherVerifications(); // Reload the list
+          } catch (error) {
+            console.error("Error approving teacher:", error);
+            alert("Error approving teacher verification");
+          }
+        };
+
+        // Reject teacher verification
+        window.rejectTeacher = async function (teacherId) {
+          try {
+            const response = await fetch(
+              `${API_BASE_URL}/users/teachers/${teacherId}/verify`,
+              {
+                method: "POST",
+                headers: {
+                  Authorization: `Bearer ${token}`,
+                  "Content-Type": "application/json",
+                },
+                body: JSON.stringify({ status: "rejected" }),
+              }
+            );
+
+            if (!response.ok) {
+              throw new Error(`HTTP error! status: ${response.status}`);
+            }
+
+            alert("Teacher verification rejected");
+            loadTeacherVerifications(); // Reload the list
+          } catch (error) {
+            console.error("Error rejecting teacher:", error);
+            alert("Error rejecting teacher verification");
+          }
+        };
+
+        // View teacher documents
+        window.viewDocuments = async function (teacherId) {
+          try {
+            const response = await fetch(
+              `${API_BASE_URL}/users/teachers/${teacherId}/documents`,
+              {
+                headers: {
+                  Authorization: `Bearer ${token}`,
+                  "Content-Type": "application/json",
+                },
+              }
+            );
+
+            if (!response.ok) {
+              throw new Error(`HTTP error! status: ${response.status}`);
+            }
+
+            const data = await response.json();
+            // Open documents in new window or modal
+            if (data.data && data.data.documents) {
+              window.open(data.data.documents, "_blank");
+            } else {
+              alert("No documents available");
+            }
+          } catch (error) {
+            console.error("Error viewing documents:", error);
+            alert("Error viewing teacher documents");
+          }
+        };
+
+        // Load content approval queue
+        window.loadContentApprovalQueue = async function(filter = "all") {
+          try {
+            console.log("Loading content with filter:", filter); // Debug log
+            
+            // Show loading indicator
+            document.getElementById("contentTableBody").innerHTML = 
+              '<tr><td colspan="6" class="text-center"><div class="spinner-border spinner-border-sm" role="status"></div> Loading content...</td></tr>';
+
+            // Build the URL with appropriate filters
+            let url = `${API_BASE_URL}/teacher-content/filter`;
+            const queryParams = new URLSearchParams();
+
+            // Add sort and populate params
+            queryParams.append("sort", "-createdAt");
+            queryParams.append("limit", "100"); // Increase limit
+            queryParams.append("populate", "teacher"); // Populate teacher details
+
+            // Append query parameters to URL
+              url += `?${queryParams.toString()}`;
+
+            console.log("Fetching content from URL:", url); // Debug log
+
+            const response = await fetch(url, {
+              headers: {
+                Authorization: `Bearer ${token}`,
+                "Content-Type": "application/json",
+              },
+              credentials: "include",
+            });
+
+            if (!response.ok) {
+              throw new Error(`HTTP error! status: ${response.status}`);
+            }
+
+            const data = await response.json();
+            console.log("Content data received:", data); // Debug log
+
+            const contentTableBody = document.getElementById("contentTableBody");
+
+            if (data.data && Array.isArray(data.data) && data.data.length > 0) {
+              // First filter the data by the selected content type
+              let filteredContent = data.data;
+              
+              if (filter !== "all") {
+                console.log(`Filtering content by type: ${filter}`);
+                filteredContent = data.data.filter(item => item.fileType === filter);
+                console.log(`Found ${filteredContent.length} items of type ${filter}`);
+              }
+              
+              if (filteredContent.length === 0) {
+                contentTableBody.innerHTML = 
+                  `<tr><td colspan="6" class="text-center">No ${filter} content found</td></tr>`;
+                return;
+              }
+
+              // Sort content to show pending first, then by date
+              const sortedContent = [...filteredContent].sort((a, b) => {
+                // First sort by status (pending first)
+                if (a.status === "pending" && b.status !== "pending") return -1;
+                if (a.status !== "pending" && b.status === "pending") return 1;
+                // Then sort by date (newest first)
+                return new Date(b.createdAt) - new Date(a.createdAt);
+              });
+
+              console.log("Content by type after filtering:", 
+                `Note: ${sortedContent.filter(item => item.fileType === "note").length}, ` +
+                `Video: ${sortedContent.filter(item => item.fileType === "video").length}, ` +
+                `PDF: ${sortedContent.filter(item => item.fileType === "pdf").length}`); // Debug log
+
+              const html = sortedContent
+                .map((content) => {
+                  // Get teacher name safely
+                  let teacherName = "Unknown";
+                  if (content.teacher) {
+                    if (typeof content.teacher === 'object' && content.teacher.name) {
+                      teacherName = content.teacher.name;
+                    } else if (typeof content.teacher === 'string') {
+                      teacherName = content.teacher;
+                    }
+                  }
+
+                  return `
+                    <tr class="${content.status === "pending" ? "table-warning" : ""}">
+                      <td>
+                        <strong>${content.title}</strong>
+                        <small class="d-block text-muted">${
+                          content.description
+                            ? content.description.substring(0, 50) +
+                              (content.description.length > 50 ? "..." : "")
+                            : ""
+                        }</small>
+                      </td>
+                      <td>${content.fileType}</td>
+                      <td>${teacherName}</td>
+                      <td>${new Date(content.createdAt).toLocaleDateString()}</td>
+                      <td>
+                        <span class="badge ${
+                          content.status === "approved"
+                            ? "bg-success"
+                            : content.status === "rejected"
+                            ? "bg-danger"
+                            : "bg-warning"
+                        }">${content.status}</span>
+                      </td>
+                      <td>
+                        <div class="btn-group btn-group-sm">
+                          ${
+                            content.status === "pending"
+                              ? `
+                            <button class="btn btn-success" onclick="approveContent('${content._id}')" title="Approve">
+                              <i class="bi bi-check-lg"></i> Approve
+                            </button>
+                            <button class="btn btn-danger" onclick="rejectContent('${content._id}')" title="Reject">
+                              <i class="bi bi-x-lg"></i> Reject
+                            </button>
+                            `
+                              : ""
+                          }
+                          <a href="${
+                            content.fileUrl
+                          }" target="_blank" class="btn btn-primary" title="View Content">
+                            <i class="bi bi-eye"></i> View
+                          </a>
+                          <button class="btn btn-outline-danger" onclick="deleteContent('${content._id}')" title="Delete Content">
+                            <i class="bi bi-trash"></i> Delete
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  `;
+                })
+                .join("");
+
+              contentTableBody.innerHTML = html;
+              
+              // Log the count of items displayed
+              console.log(`Displayed ${sortedContent.length} filtered items`);
+            } else {
+              console.log("No content data found or empty array"); // Debug log
+              contentTableBody.innerHTML =
+                '<tr><td colspan="6" class="text-center">No content found</td></tr>';
+            }
+          } catch (error) {
+            console.error("Error loading content:", error);
+            document.getElementById("contentTableBody").innerHTML =
+              `<tr><td colspan="6" class="text-center text-danger">Error loading content: ${error.message}</td></tr>`;
+          }
+        }
+
+        // Approve content
+        window.approveContent = async function (contentId) {
+          try {
+            const response = await fetch(
+              `${API_BASE_URL}/teacher-content/admin/${contentId}/status`,
+              {
+                method: "PUT",
+                headers: {
+                  Authorization: `Bearer ${token}`,
+                  "Content-Type": "application/json",
+                },
+                body: JSON.stringify({
+                  status: "approved",
+                }),
+                credentials: "include",
+              }
+            );
+
+            if (!response.ok) {
+              const errorData = await response.json();
+              throw new Error(
+                errorData.error || `HTTP error! status: ${response.status}`
+              );
+            }
+
+            alert("Content approved successfully!");
+            window.loadContentApprovalQueue(); // Reload the queue
+            window.loadRecentContent(); // Reload recent content
+          } catch (error) {
+            console.error("Error approving content:", error);
+            alert(`Error approving content: ${error.message}`);
+          }
+        };
+
+        // Reject content
+        window.rejectContent = async function (contentId) {
+          const reason = prompt("Please enter a reason for rejection:");
+          if (!reason) return;
+
+          try {
+            const response = await fetch(
+              `${API_BASE_URL}/teacher-content/admin/${contentId}/status`,
+              {
+                method: "PUT",
+                headers: {
+                  Authorization: `Bearer ${token}`,
+                  "Content-Type": "application/json",
+                },
+                body: JSON.stringify({
+                  status: "rejected",
+                  rejectedReason: reason,
+                }),
+                credentials: "include",
+              }
+            );
+
+            if (!response.ok) {
+              const errorData = await response.json();
+              throw new Error(
+                errorData.error || `HTTP error! status: ${response.status}`
+              );
+            }
+
+            alert("Content rejected successfully!");
+            window.loadContentApprovalQueue(); // Reload the queue
+            window.loadRecentContent(); // Reload recent content
+          } catch (error) {
+            console.error("Error rejecting content:", error);
+            alert(`Error rejecting content: ${error.message}`);
+          }
+        };
+
+        // Delete content
+        window.deleteContent = async function (contentId) {
+          if (!confirm("Are you sure you want to delete this content? This action cannot be undone.")) {
+            return; // User canceled the deletion
+          }
+
+          try {
+            // Instead of deleting, update the status to "rejected"
+            const response = await fetch(
+              `${API_BASE_URL}/teacher-content/admin/${contentId}/status`,
+              {
+                method: "PUT",
+                headers: {
+                  Authorization: `Bearer ${token}`,
+                  "Content-Type": "application/json",
+                },
+                body: JSON.stringify({
+                  status: "rejected",
+                  rejectedReason: "Content deleted by admin"
+                }),
+                credentials: "include",
+              }
+            );
+
+            if (!response.ok) {
+              const errorData = await response.json();
+              throw new Error(
+                errorData.error || errorData.message || `HTTP error! status: ${response.status}`
+              );
+            }
+
+            alert("Content has been removed successfully!");
+            window.loadContentApprovalQueue(); // Reload the queue
+            window.loadRecentContent(); // Reload recent content
+            
+            // Also update the dashboard stats
+            const statsResponse = await fetch(
+              `${API_BASE_URL}/dashboard/overview`,
+              {
+                headers: {
+                  Authorization: `Bearer ${token}`,
+                  "Content-Type": "application/json",
+                },
+              }
+            );
+
+            if (statsResponse.ok) {
+              const statsData = await statsResponse.json();
+              document.getElementById("contentItems").textContent =
+                statsData.data.totalContent || 0;
+            }
+          } catch (error) {
+            console.error("Error removing content:", error);
+            alert(`Error removing content: ${error.message}`);
+          }
+        };
+
+        // Add content filter handlers
+        document
+          .querySelectorAll(".btn-group button[data-filter]")
+          .forEach((button) => {
+            button.addEventListener("click", function () {
+              // Remove active class from all buttons
+              this.parentElement.querySelectorAll("button").forEach((btn) => {
+                btn.classList.remove("active");
+              });
+              // Add active class to clicked button
+              this.classList.add("active");
+
+              // Get the filter value and load content
+              const filter = this.dataset.filter;
+              window.loadContentApprovalQueue(filter);
+            });
+          });
+
+        // Call loadContentApprovalQueue when the page loads
+        window.loadContentApprovalQueue();
+
+        // Load subscription data
+        window.loadSubscriptionData = async function(filter = "all") {
+          try {
+            const token = localStorage.getItem("token");
+            if (!token) {
+              throw new Error("Authentication required");
+            }
+            
+            // Show loading indicator
+            document.getElementById("activeSubscriptionsTableBody").innerHTML = 
+              '<tr><td colspan="6" class="text-center"><div class="spinner-border spinner-border-sm" role="status"></div> Loading subscription data...</td></tr>';
+            
+            const response = await fetch(`${API_BASE_URL}/subscriptions/active`, {
+              headers: {
+                Authorization: `Bearer ${token}`,
+              },
+            });
+            
+            if (!response.ok) {
+              throw new Error(`HTTP error! status: ${response.status}`);
+            }
+            
+            const data = await response.json();
+            
+            if (!data.success) {
+              throw new Error(data.message || "Failed to load subscription data");
+            }
+            
+            const subscriptions = data.data;
+            
+            if (!subscriptions || subscriptions.length === 0) {
+              document.getElementById("activeSubscriptionsTableBody").innerHTML = 
+                '<tr><td colspan="6" class="text-center">No active subscriptions found.</td></tr>';
+              return;
+            }
+            
+            // Render subscriptions table
+            const tableBody = document.getElementById("activeSubscriptionsTableBody");
+            let html = "";
+            
+            subscriptions.forEach(sub => {
+              // Calculate days left
+              const today = new Date();
+              const expiryDate = new Date(sub.endDate);
+              const daysLeft = Math.ceil((expiryDate - today) / (1000 * 60 * 60 * 24));
+              
+              // Format dates
+              const subscribedOn = new Date(sub.startDate).toLocaleDateString();
+              const expiryOn = expiryDate.toLocaleDateString();
+              
+              // Determine badge color based on days left
+              let badgeClass = "bg-success";
+              if (daysLeft <= 3) {
+                badgeClass = "bg-danger";
+              } else if (daysLeft <= 7) {
+                badgeClass = "bg-warning";
+              }
+              
+              html += `
+                <tr>
+                  <td>${sub.user?.name || 'Unknown'}</td>
+                  <td>${sub.planType?.charAt(0).toUpperCase() + sub.planType?.slice(1) || 'Unknown'}</td>
+                  <td>${subscribedOn}</td>
+                  <td>${expiryOn}</td>
+                  <td><span class="badge ${badgeClass}">${daysLeft} days</span></td>
+                  <td>
+                    <button class="btn btn-sm btn-outline-warning" onclick="sendRenewalNotification('${sub._id}', '${sub.user?._id}')" 
+                      title="Send Renewal Notification">
+                      <i class="bi bi-bell"></i>
+                    </button>
+                  </td>
+                </tr>
+              `;
+            });
+            
+            tableBody.innerHTML = html;
+            
+            // Load notification history
+            loadNotificationHistory();
+          } catch (error) {
+            console.error("Error loading subscription data:", error);
+            document.getElementById("activeSubscriptionsTableBody").innerHTML = 
+              `<tr><td colspan="6" class="text-center text-danger">Error loading subscription data: ${error.message}</td></tr>`;
+          }
+        };
+        
+        // Load notification history
+        async function loadNotificationHistory() {
+          try {
+            const token = localStorage.getItem("token");
+            if (!token) {
+              throw new Error("Authentication required");
+            }
+            
+            document.getElementById("notificationHistoryTableBody").innerHTML = 
+              '<tr><td colspan="4" class="text-center"><div class="spinner-border spinner-border-sm" role="status"></div> Loading history...</td></tr>';
+            
+            const response = await fetch(`${API_BASE_URL}/notifications/history`, {
+              headers: {
+                Authorization: `Bearer ${token}`,
+              },
+            });
+            
+            if (!response.ok) {
+              throw new Error(`HTTP error! status: ${response.status}`);
+            }
+            
+            const data = await response.json();
+            
+            if (!data.success) {
+              throw new Error(data.message || "Failed to load notification history");
+            }
+            
+            const notifications = data.data;
+            
+            if (!notifications || notifications.length === 0) {
+              document.getElementById("notificationHistoryTableBody").innerHTML = 
+                '<tr><td colspan="4" class="text-center">No notification history found.</td></tr>';
+              return;
+            }
+            
+            // Render notification history table
+            const tableBody = document.getElementById("notificationHistoryTableBody");
+            let html = "";
+            
+            notifications.forEach(notification => {
+              // Format date
+              const sentDate = new Date(notification.createdAt).toLocaleString();
+              
+              html += `
+                <tr>
+                  <td>${notification.user?.name || 'Unknown'}</td>
+                  <td>${notification.message}</td>
+                  <td>${sentDate}</td>
+                  <td><span class="badge ${notification.read ? 'bg-success' : 'bg-secondary'}">${notification.read ? 'Read' : 'Unread'}</span></td>
+                </tr>
+              `;
+            });
+            
+            tableBody.innerHTML = html;
+          } catch (error) {
+            console.error("Error loading notification history:", error);
+            document.getElementById("notificationHistoryTableBody").innerHTML = 
+              `<tr><td colspan="4" class="text-center text-danger">Error loading notification history: ${error.message}</td></tr>`;
+          }
+        }
+        
+        // Send renewal notification
+        window.sendRenewalNotification = async function(subscriptionId, userId) {
+          if (!confirm("Are you sure you want to send a renewal notification to this user?")) {
+            return;
+          }
+          
+          try {
+            const token = localStorage.getItem("token");
+            if (!token) {
+              throw new Error("Authentication required");
+            }
+            
+            // Show loading state
+            const button = event.target.closest('button');
+            const originalHTML = button.innerHTML;
+            button.innerHTML = '<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>';
+            button.disabled = true;
+            
+            const response = await fetch(`${API_BASE_URL}/notifications/renewal`, {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+                Authorization: `Bearer ${token}`,
+              },
+              body: JSON.stringify({
+                userId: userId,
+                subscriptionId: subscriptionId,
+                message: "Your subscription is expiring soon. Please renew to continue enjoying our services."
+              }),
+            });
+            
+            if (!response.ok) {
+              throw new Error(`HTTP error! status: ${response.status}`);
+            }
+            
+            const data = await response.json();
+            
+            if (!data.success) {
+              throw new Error(data.message || "Failed to send notification");
+            }
+            
+            // Reset button state
+            button.innerHTML = originalHTML;
+            button.disabled = false;
+            
+            alert("Renewal notification sent successfully");
+            
+            // Reload notification history
+            loadNotificationHistory();
+          } catch (error) {
+            console.error("Error sending notification:", error);
+            alert(`Error sending notification: ${error.message}`);
+            
+            // Reset button state
+            const button = event.target.closest('button');
+            if (button) {
+              button.innerHTML = '<i class="bi bi-bell"></i>';
+              button.disabled = false;
+            }
+          }
+        };
+        
+        // Filter subscriptions
+        window.filterSubscriptions = function(filter) {
+          document.getElementById("subscriptionFilterBtn").textContent = 
+            filter === "all" ? "All Subscriptions" : 
+            filter === "expiring" ? "Expiring Soon" : 
+            "Recently Subscribed";
+          
+          // Update active filter
+          document.querySelectorAll(".dropdown-item").forEach(item => {
+            item.classList.remove("active");
+          });
+          document.getElementById(`filter-${filter}`).classList.add("active");
+          
+          // Load filtered data
+          loadFilteredSubscriptions(filter);
+        };
+        
+        // Load filtered subscriptions
+        async function loadFilteredSubscriptions(filter) {
+          try {
+            const token = localStorage.getItem("token");
+            if (!token) {
+              throw new Error("Authentication required");
+            }
+            
+            // Show loading indicator
+            document.getElementById("activeSubscriptionsTableBody").innerHTML = 
+              '<tr><td colspan="6" class="text-center"><div class="spinner-border spinner-border-sm" role="status"></div> Loading subscription data...</td></tr>';
+            
+            let endpoint = `${API_BASE_URL}/subscriptions/active`;
+            if (filter === "expiring") {
+              endpoint = `${API_BASE_URL}/subscriptions/expiring`;
+            } else if (filter === "recent") {
+              endpoint = `${API_BASE_URL}/subscriptions/recent`;
+            }
+            
+            const response = await fetch(endpoint, {
+              headers: {
+                Authorization: `Bearer ${token}`,
+              },
+            });
+            
+            if (!response.ok) {
+              throw new Error(`HTTP error! status: ${response.status}`);
+            }
+            
+            const data = await response.json();
+            
+            if (!data.success) {
+              throw new Error(data.message || "Failed to load subscription data");
+            }
+            
+            const subscriptions = data.data;
+            
+            if (!subscriptions || subscriptions.length === 0) {
+              document.getElementById("activeSubscriptionsTableBody").innerHTML = 
+                '<tr><td colspan="6" class="text-center">No subscriptions found with the selected filter.</td></tr>';
+              return;
+            }
+            
+            // Render subscriptions table (reuse the same rendering logic)
+            const tableBody = document.getElementById("activeSubscriptionsTableBody");
+            let html = "";
+            
+            subscriptions.forEach(sub => {
+              // Calculate days left
+              const today = new Date();
+              const expiryDate = new Date(sub.endDate);
+              const daysLeft = Math.ceil((expiryDate - today) / (1000 * 60 * 60 * 24));
+              
+              // Format dates
+              const subscribedOn = new Date(sub.startDate).toLocaleDateString();
+              const expiryOn = expiryDate.toLocaleDateString();
+              
+              // Determine badge color based on days left
+              let badgeClass = "bg-success";
+              if (daysLeft <= 3) {
+                badgeClass = "bg-danger";
+              } else if (daysLeft <= 7) {
+                badgeClass = "bg-warning";
+              }
+              
+              html += `
+                <tr>
+                  <td>${sub.user?.name || 'Unknown'}</td>
+                  <td>${sub.planType?.charAt(0).toUpperCase() + sub.planType?.slice(1) || 'Unknown'}</td>
+                  <td>${subscribedOn}</td>
+                  <td>${expiryOn}</td>
+                  <td><span class="badge ${badgeClass}">${daysLeft} days</span></td>
+                  <td>
+                    <button class="btn btn-sm btn-outline-warning" onclick="sendRenewalNotification('${sub._id}', '${sub.user?._id}')" 
+                      title="Send Renewal Notification">
+                      <i class="bi bi-bell"></i>
+                    </button>
+                  </td>
+                </tr>
+              `;
+            });
+            
+            tableBody.innerHTML = html;
+          } catch (error) {
+            console.error("Error loading filtered subscription data:", error);
+            document.getElementById("activeSubscriptionsTableBody").innerHTML = 
+              `<tr><td colspan="6" class="text-center text-danger">Error loading subscription data: ${error.message}</td></tr>`;
+          }
+        }
+
+        // Start auth check when page loads
+        window.checkAdminAuth();
+        
+        // Load subscription data when notification section is clicked
+        document.querySelector('[data-section="subscription-notifications"]').addEventListener("click", function() {
+          window.loadSubscriptionData();
+        });
+
+        // Add a monthly subscription for a user
+        window.addMonthlySubscription = async function(userId) {
+          if (!confirm("Are you sure you want to add a monthly subscription for this user?")) {
+            return;
+          }
+          
+          // Get the button that was clicked to show loading state
+          const button = event.target.closest('button');
+          if (!button) return;
+          
+          const originalHTML = button.innerHTML;
+          
+          try {
+            // Disable button and show loading indicator
+            button.disabled = true;
+            button.innerHTML = '<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> Adding...';
+            
+            const token = localStorage.getItem("token");
+            
+            // Get available monthly subscription plans
+            const planResponse = await fetch(`${API_BASE_URL}/subscription-plans?type=monthly&active=true`, {
+              headers: {
+                Authorization: `Bearer ${token}`,
+              },
+            });
+            
+            if (!planResponse.ok) {
+              throw new Error(`Error fetching subscription plans: ${planResponse.status}`);
+            }
+            
+            const planData = await planResponse.json();
+            
+            if (!planData.success || !planData.data || planData.data.length === 0) {
+              throw new Error("No monthly subscription plans available. Please create a plan first.");
+            }
+            
+            // Use the first available monthly plan
+            const plan = planData.data[0];
+            
+            // Calculate dates
+            const startDate = new Date();
+            const endDate = new Date();
+            endDate.setDate(endDate.getDate() + plan.duration); // Use the duration from the plan
+            
+            // Make the API call to create a subscription
+            const response = await fetch(`${API_BASE_URL}/subscriptions`, {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+                Authorization: `Bearer ${token}`,
+              },
+              body: JSON.stringify({
+                user: userId,
+                plan: "monthly",
+                startDate: startDate.toISOString(),
+                endDate: endDate.toISOString()
+              }),
+            });
+            
+            if (!response.ok) {
+              throw new Error(`HTTP error! status: ${response.status}`);
+            }
+            
+            // Reset button state
+            button.innerHTML = originalHTML;
+            button.disabled = false;
+            
+            alert(`Monthly subscription successfully added for the user!`);
+            
+            // Refresh the user list to show updated subscription status
+            const userSearchInput = document.getElementById('userSearchInput');
+            if (userSearchInput && userSearchInput.value.trim()) {
+              window.searchUsers(userSearchInput.value);
+            } else {
+              window.loadUserManagementData(1, "");
+            }
+          } catch (error) {
+            console.error("Error adding subscription:", error);
+            alert(`Error adding subscription: ${error.message}`);
+            
+            // Reset the button if there was an error
+            if (button) {
+              button.innerHTML = '<i class="bi bi-credit-card"></i>';
+              button.disabled = false;
+            }
+          }
+        };
+        
+        // Load subscription plans when subscription management section is clicked
+        document.querySelector('[data-section="subscription-management"]').addEventListener("click", function() {
+          window.loadSubscriptionPlans();
+          window.loadSubscriptionAnalytics();
+        });
+        
+        // Add new plan button click handler
+        document.getElementById("addNewPlanBtn").addEventListener("click", function() {
+          resetPlanForm();
+          const modal = new bootstrap.Modal(document.getElementById("subscriptionPlanModal"));
+          modal.show();
+        });
+        
+        // Save plan button click handler
+        document.getElementById("savePlanBtn").addEventListener("click", function() {
+          savePlan();
+        });
+        
+        // Load subscription plans
+        window.loadSubscriptionPlans = async function() {
+          try {
+            const token = localStorage.getItem("token");
+            if (!token) {
+              throw new Error("Authentication required");
+            }
+            
+            // Show loading indicator
+            document.getElementById("subscriptionPlansTableBody").innerHTML = 
+              '<tr><td colspan="6" class="text-center"><div class="spinner-border spinner-border-sm" role="status"></div> Loading plans...</td></tr>';
+            
+            const response = await fetch(`${API_BASE_URL}/subscription-plans`, {
+              headers: {
+                Authorization: `Bearer ${token}`,
+              },
+            });
+            
+            if (!response.ok) {
+              throw new Error(`HTTP error! status: ${response.status}`);
+            }
+            
+            const data = await response.json();
+            
+            if (!data.success) {
+              throw new Error(data.message || "Failed to load subscription plans");
+            }
+            
+            const plans = data.data;
+            
+            if (!plans || plans.length === 0) {
+              document.getElementById("subscriptionPlansTableBody").innerHTML = 
+                '<tr><td colspan="6" class="text-center">No subscription plans found. Create your first plan!</td></tr>';
+              return;
+            }
+            
+            // Render plans table
+            const tableBody = document.getElementById("subscriptionPlansTableBody");
+            let html = "";
+            
+            plans.forEach(plan => {
+              html += `
+                <tr>
+                  <td>${plan.name}</td>
+                  <td><span class="badge bg-info">${plan.type.charAt(0).toUpperCase() + plan.type.slice(1)}</span></td>
+                  <td>${plan.price} PKR</td>
+                  <td>${plan.description.substring(0, 50)}${plan.description.length > 50 ? '...' : ''}</td>
+                  <td>
+                    <span class="badge ${plan.active ? 'bg-success' : 'bg-secondary'}">
+                      ${plan.active ? 'Active' : 'Inactive'}
+                    </span>
+                    ${plan.featured ? '<span class="badge bg-warning ms-1">Featured</span>' : ''}
+                  </td>
+                  <td>
+                    <div class="btn-group btn-group-sm">
+                      <button class="btn btn-outline-primary" onclick="editPlan('${plan._id}')" title="Edit Plan">
+                        <i class="bi bi-pencil"></i>
+                      </button>
+                      <button class="btn btn-outline-danger" onclick="deletePlan('${plan._id}')" title="Delete Plan">
+                        <i class="bi bi-trash"></i>
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              `;
+            });
+            
+            tableBody.innerHTML = html;
+          } catch (error) {
+            console.error("Error loading subscription plans:", error);
+            document.getElementById("subscriptionPlansTableBody").innerHTML = 
+              `<tr><td colspan="6" class="text-center text-danger">Error loading plans: ${error.message}</td></tr>`;
+          }
+        };
+        
+        // Load subscription analytics
+        window.loadSubscriptionAnalytics = async function() {
+          try {
+            const token = localStorage.getItem("token");
+            if (!token) {
+              throw new Error("Authentication required");
+            }
+            
+            const response = await fetch(`${API_BASE_URL}/subscriptions/analytics`, {
+              headers: {
+                Authorization: `Bearer ${token}`,
+              },
+            });
+            
+            if (!response.ok) {
+              throw new Error(`HTTP error! status: ${response.status}`);
+            }
+            
+            const data = await response.json();
+            
+            if (!data.success) {
+              throw new Error(data.message || "Failed to load subscription analytics");
+            }
+            
+            const analytics = data.data;
+            
+            // Update analytics displays
+            document.getElementById("totalActiveSubscriptions").textContent = analytics.activeSubscriptions || 0;
+            document.getElementById("monthlyRevenue").textContent = `PKR ${analytics.monthlyRevenue || 0}`;
+            document.getElementById("totalRevenue").textContent = `PKR ${analytics.totalRevenue || 0}`;
+            
+            // Display plan distribution
+            displayPlanDistribution(analytics.planDistribution || []);
+          } catch (error) {
+            console.error("Error loading subscription analytics:", error);
+            document.getElementById("totalActiveSubscriptions").textContent = "Error";
+            document.getElementById("monthlyRevenue").textContent = "Error";
+            document.getElementById("totalRevenue").textContent = "Error";
+            document.getElementById("planDistribution").innerHTML = 
+              `<p class="text-center text-danger">Error loading analytics: ${error.message}</p>`;
+          }
+        };
+        
+        // Display plan distribution
+        function displayPlanDistribution(planData) {
+          const container = document.getElementById("planDistribution");
+          
+          if (!planData || planData.length === 0) {
+            container.innerHTML = '<p class="text-center">No subscription data available</p>';
+            return;
+          }
+          
+          // Simple bar chart rendering
+          let html = '<div class="row">';
+          
+          planData.forEach(plan => {
+            const percentage = (plan.count / planData.reduce((sum, p) => sum + p.count, 0)) * 100;
+            
+            html += `
+              <div class="col-md-4 mb-3">
+                <div class="card">
+                  <div class="card-body text-center">
+                    <h6>${plan.name}</h6>
+                    <div class="progress mb-2">
+                      <div class="progress-bar" role="progressbar" style="width: ${percentage}%" 
+                        aria-valuenow="${percentage}" aria-valuemin="0" aria-valuemax="100"></div>
+                    </div>
+                    <p class="mb-0">${plan.count} subscribers (${percentage.toFixed(1)}%)</p>
+                  </div>
+                </div>
+              </div>
+            `;
+          });
+          
+          html += '</div>';
+          container.innerHTML = html;
+        }
+        
+        // Reset the plan form
+        function resetPlanForm() {
+          document.getElementById("subscriptionPlanForm").reset();
+          document.getElementById("planId").value = "";
+          document.getElementById("subscriptionPlanModalLabel").textContent = "Add New Subscription Plan";
+        }
+        
+        // Edit plan
+        window.editPlan = async function(planId) {
+          try {
+            const token = localStorage.getItem("token");
+            if (!token) {
+              throw new Error("Authentication required");
+            }
+            
+            const response = await fetch(`${API_BASE_URL}/subscription-plans/${planId}`, {
+              headers: {
+                Authorization: `Bearer ${token}`,
+              },
+            });
+            
+            if (!response.ok) {
+              throw new Error(`HTTP error! status: ${response.status}`);
+            }
+            
+            const data = await response.json();
+            
+            if (!data.success) {
+              throw new Error(data.message || "Failed to load plan details");
+            }
+            
+            const plan = data.data;
+            
+            // Populate form with plan data
+            document.getElementById("planId").value = plan._id;
+            document.getElementById("planName").value = plan.name;
+            document.getElementById("planType").value = plan.type;
+            document.getElementById("planPrice").value = plan.price;
+            document.getElementById("planDuration").value = plan.duration;
+            document.getElementById("planDescription").value = plan.description;
+            document.getElementById("planActive").checked = plan.active;
+            document.getElementById("planFeatured").checked = plan.featured;
+            
+            // Update modal title
+            document.getElementById("subscriptionPlanModalLabel").textContent = "Edit Subscription Plan";
+            
+            // Show modal
+            const modal = new bootstrap.Modal(document.getElementById("subscriptionPlanModal"));
+            modal.show();
+          } catch (error) {
+            console.error("Error loading plan details:", error);
+            alert(`Error loading plan details: ${error.message}`);
+          }
+        };
+        
+        // Delete plan
+        window.deletePlan = async function(planId) {
+          if (!confirm("Are you sure you want to delete this subscription plan? This cannot be undone and may affect users with active subscriptions.")) {
+            return;
+          }
+          
+          try {
+            const token = localStorage.getItem("token");
+            if (!token) {
+              throw new Error("Authentication required");
+            }
+            
+            const response = await fetch(`${API_BASE_URL}/subscription-plans/${planId}`, {
+              method: "DELETE",
+              headers: {
+                Authorization: `Bearer ${token}`,
+              },
+            });
+            
+            if (!response.ok) {
+              throw new Error(`HTTP error! status: ${response.status}`);
+            }
+            
+            const data = await response.json();
+            
+            if (!data.success) {
+              throw new Error(data.message || "Failed to delete subscription plan");
+            }
+            
+            alert("Subscription plan deleted successfully");
+            
+            // Reload plans table
+            loadSubscriptionPlans();
+            
+            // Reload analytics
+            loadSubscriptionAnalytics();
+          } catch (error) {
+            console.error("Error deleting subscription plan:", error);
+            alert(`Error deleting subscription plan: ${error.message}`);
+          }
+        };
+        
+        // Save plan (create or update)
+        async function savePlan() {
+          try {
+            // Validate form
+            const form = document.getElementById("subscriptionPlanForm");
+            if (!form.checkValidity()) {
+              form.reportValidity();
+              return;
+            }
+            
+            const token = localStorage.getItem("token");
+            if (!token) {
+              throw new Error("Authentication required");
+            }
+            
+            // Get form values
+            const planId = document.getElementById("planId").value;
+            const planData = {
+              name: document.getElementById("planName").value,
+              type: document.getElementById("planType").value,
+              price: parseInt(document.getElementById("planPrice").value),
+              duration: parseInt(document.getElementById("planDuration").value),
+              description: document.getElementById("planDescription").value,
+              active: document.getElementById("planActive").checked,
+              featured: document.getElementById("planFeatured").checked
+            };
+            
+            let url = `${API_BASE_URL}/subscription-plans`;
+            let method = "POST";
+            
+            // If planId exists, it's an update
+            if (planId) {
+              url += `/${planId}`;
+              method = "PUT";
+            }
+            
+            const response = await fetch(url, {
+              method: method,
+              headers: {
+                "Content-Type": "application/json",
+                Authorization: `Bearer ${token}`,
+              },
+              body: JSON.stringify(planData),
+            });
+            
+            if (!response.ok) {
+              throw new Error(`HTTP error! status: ${response.status}`);
+            }
+            
+            const data = await response.json();
+            
+            if (!data.success) {
+              throw new Error(data.message || "Failed to save subscription plan");
+            }
+            
+            alert(`Subscription plan ${planId ? 'updated' : 'created'} successfully`);
+            
+            // Close modal
+            const modal = bootstrap.Modal.getInstance(document.getElementById("subscriptionPlanModal"));
+            modal.hide();
+            
+            // Reload plans table
+            loadSubscriptionPlans();
+            
+            // Reload analytics
+            loadSubscriptionAnalytics();
+          } catch (error) {
+            console.error("Error saving subscription plan:", error);
+            alert(`Error saving subscription plan: ${error.message}`);
+          }
+        }
+
+        // Add this function to the <script> section:
+        window.verifyUser = async function(userId, status) {
+          if (!confirm(`Are you sure you want to ${status === 'approved' ? 'verify' : 'reject'} this user?`)) {
+            return;
+          }
+          try {
+            const response = await fetch(`${API_BASE_URL}/users/${userId}/verify`, {
+              method: "POST",
+              headers: {
+                Authorization: `Bearer ${token}`,
+                "Content-Type": "application/json",
+              },
+              body: JSON.stringify({ status }),
+            });
+
+            if (!response.ok) {
+              throw new Error(`HTTP error! status: ${response.status}`);
+            }
+
+            alert(`User ${status === 'approved' ? 'verified' : 'rejected'} successfully!`);
+            // Refresh the user list
+            if (userSearchInput.value.trim()) {
+              window.searchUsers(userSearchInput.value);
+            } else {
+              window.loadUserManagementData(1, "");
+            }
+          } catch (error) {
+            console.error(`Error ${status === 'approved' ? 'verifying' : 'rejecting'} user:`, error);
+            alert(`Error: ${error.message}`);
+          }
+        };
+      });
+    </script>
+  </body>
+</html>

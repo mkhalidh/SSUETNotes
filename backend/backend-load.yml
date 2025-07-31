@@ -1,0 +1,14 @@
+config:
+  target: "http://localhost:5000"
+  phases:
+   - duration: 30
+     arrivalRate: 10
+scenarios:
+  - flow:
+      - post:
+          url: "/api/auth/login"
+          json:
+            email: "zain123@gmail.com"
+            password: "User@123"
+          headers:
+            Content-Type: "application/json" 

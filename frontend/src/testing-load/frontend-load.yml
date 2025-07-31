@@ -1,0 +1,11 @@
+config:
+  target: "http://localhost:5173"
+  phases:
+    - duration: 5
+      arrivalRate: 1
+scenarios:
+  - flow:
+      - get:
+          url: "/login"
+          headers:
+            User-Agent: "Mozilla/5.0"

@@ -1,0 +1,1317 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SyedNotes - Teacher Dashboard</title>
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.8.1/font/bootstrap-icons.css"
+    />
+    <style>
+      body {
+        background-color: #f8f9fa;
+      }
+      .sidebar {
+        min-height: 100vh;
+        background-color: #198754;
+        color: white;
+        padding-top: 20px;
+      }
+      .nav-link {
+        color: rgba(255, 255, 255, 0.85);
+        padding: 10px 20px;
+      }
+      .nav-link:hover,
+      .nav-link.active {
+        color: white;
+        background-color: rgba(255, 255, 255, 0.2);
+      }
+      .main-content {
+        padding: 20px;
+      }
+      .auth-warning {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(0, 0, 0, 0.8);
+        z-index: 9999;
+        color: white;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-direction: column;
+      }
+      .dashboard-section {
+        display: none;
+      }
+      .dashboard-section.active {
+        display: block;
+      }
+      .verification-pending {
+        background-color: #fff3cd;
+        border: 1px solid #ffeeba;
+        padding: 15px;
+        border-radius: 5px;
+        margin-bottom: 20px;
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Auth Warning Modal -->
+    <div id="authWarning" class="auth-warning">
+      <div class="text-center p-4">
+        <h3>Teacher Access Required</h3>
+        <p>You must be logged in as a teacher to view this page.</p>
+        <a href="login.html" class="btn btn-success">Go to Login</a>
+      </div>
+    </div>
+
+    <div class="container-fluid">
+      <div class="row">
+        <!-- Sidebar -->
+        <div class="col-md-3 col-lg-2 sidebar d-md-block d-none">
+          <h4 class="text-center mb-4">Teacher Portal</h4>
+          <div class="nav flex-column">
+            <a
+              href="#dashboard"
+              class="nav-link active"
+              data-section="dashboard-overview"
+            >
+              <i class="bi bi-speedometer2 me-2"></i> Dashboard
+            </a>
+            <a
+              href="#content"
+              class="nav-link"
+              data-section="content-management"
+            >
+              <i class="bi bi-file-earmark-text me-2"></i> My Content
+            </a>
+            <a href="#upload" class="nav-link" data-section="upload-content">
+              <i class="bi bi-cloud-upload me-2"></i> Upload Content
+            </a>
+            <a href="#profile" class="nav-link" data-section="profile-section">
+              <i class="bi bi-person me-2"></i> My Profile
+            </a>
+            <a href="#logout" class="nav-link" id="logoutBtn">
+              <i class="bi bi-box-arrow-left me-2"></i> Logout
+            </a>
+          </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="col-md-9 col-lg-10 main-content">
+          <!-- Mobile Navigation -->
+          <nav
+            class="navbar navbar-expand-lg navbar-light bg-light mb-4 d-md-none"
+          >
+            <div class="container-fluid">
+              <a class="navbar-brand" href="#">Teacher Portal</a>
+              <button
+                class="navbar-toggler"
+                type="button"
+                data-bs-toggle="collapse"
+                data-bs-target="#navbarNav"
+              >
+                <span class="navbar-toggler-icon"></span>
+              </button>
+              <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav">
+                  <li class="nav-item">
+                    <a
+                      class="nav-link"
+                      href="#dashboard"
+                      data-section="dashboard-overview"
+                      >Dashboard</a
+                    >
+                  </li>
+                  <li class="nav-item">
+                    <a
+                      class="nav-link"
+                      href="#content"
+                      data-section="content-management"
+                      >Content</a
+                    >
+                  </li>
+                  <li class="nav-item">
+                    <a
+                      class="nav-link"
+                      href="#upload"
+                      data-section="upload-content"
+                      >Upload</a
+                    >
+                  </li>
+                  <li class="nav-item">
+                    <a
+                      class="nav-link"
+                      href="#profile"
+                      data-section="profile-section"
+                      >Profile</a
+                    >
+                  </li>
+                  <li class="nav-item">
+                    <a class="nav-link" href="#logout" id="mobileLogoutBtn"
+                      >Logout</a
+                    >
+                  </li>
+                </ul>
+              </div>
+            </div>
+          </nav>
+
+          <!-- Welcome Section -->
+          <div class="d-flex justify-content-between align-items-center mb-4">
+            <div class="d-flex align-items-center">
+              <div class="me-3">
+                <img id="headerProfileImage" class="rounded-circle" width="50" height="50" alt="Profile" style="object-fit: cover; border: 2px solid #198754;">
+              </div>
+              <div>
+                <h2 id="welcomeMessage">Welcome!</h2>
+                <p id="teacherInfo" class="text-muted">
+                  Loading teacher information...
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Dashboard Overview -->
+          <div id="dashboard-overview" class="dashboard-section active">
+            <div class="row">
+              <!-- Stats Cards -->
+              <div class="col-md-4 mb-4">
+                <div class="card border-success">
+                  <div class="card-body">
+                    <h5 class="card-title">Total Content</h5>
+                    <p class="card-text fs-4" id="totalContent">-</p>
+                  </div>
+                </div>
+              </div>
+              <div class="col-md-4 mb-4">
+                <div class="card border-primary">
+                  <div class="card-body">
+                    <h5 class="card-title">Content Views</h5>
+                    <p class="card-text fs-4" id="contentViews">-</p>
+                  </div>
+                </div>
+              </div>
+              <div class="col-md-4 mb-4">
+                <div class="card border-info">
+                  <div class="card-body">
+                    <h5 class="card-title">Student Interactions</h5>
+                    <p class="card-text fs-4" id="studentInteractions">-</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Recent Activity -->
+            <div class="card mb-4">
+              <div class="card-header">
+                <h5 class="mb-0">Recent Activity</h5>
+              </div>
+              <div class="card-body">
+                <div id="recentActivity">
+                  <p class="text-center">Loading recent activity...</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Content Management Section -->
+          <div id="content-management" class="dashboard-section">
+            <h2 class="mb-4">My Content</h2>
+
+            <!-- Content Filter -->
+            <div class="card mb-4">
+              <div class="card-body">
+                <div class="row">
+                  <div class="col-md-4 mb-3 mb-md-0">
+                    <input
+                      type="text"
+                      class="form-control"
+                      id="contentSearch"
+                      placeholder="Search content..."
+                    />
+                  </div>
+                  <div class="col-md-4 mb-3 mb-md-0">
+                    <select class="form-select" id="contentType">
+                      <option value="all">All Types</option>
+                      <option value="notes">Notes</option>
+                      <option value="videos">Videos</option>
+                    </select>
+                  </div>
+                  <div class="col-md-4">
+                    <select class="form-select" id="contentStatus">
+                      <option value="all">All Status</option>
+                      <option value="approved">Approved (Default)</option>
+                      <option value="rejected">Rejected</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Content List -->
+            <div class="table-responsive">
+              <table class="table table-hover">
+                <thead>
+                  <tr>
+                    <th>Title</th>
+                    <th>Type</th>
+                    <th>Status</th>
+                    <th>Views</th>
+                    <th>Created</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="contentTableBody">
+                  <tr>
+                    <td colspan="6" class="text-center">Loading content...</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Upload Content Section -->
+          <div id="upload-content" class="dashboard-section">
+            <h2 class="mb-4">Upload Content</h2>
+            <div class="card">
+              <div class="card-body">
+                <form id="contentUploadForm">
+                  <div class="row">
+                    <div class="col-md-6 mb-3">
+                      <label for="title" class="form-label"
+                        >Title <span class="text-danger">*</span></label
+                      >
+                      <input
+                        type="text"
+                        class="form-control"
+                        id="title"
+                        required
+                        maxlength="100"
+                        placeholder="Enter content title"
+                      />
+                    </div>
+                    <div class="col-md-6 mb-3">
+                      <label for="fileType" class="form-label"
+                        >Content Type <span class="text-danger">*</span></label
+                      >
+                      <select class="form-select" id="fileType" required>
+                        <option value="">Select content type</option>
+                        <option value="video">Video</option>
+                        <option value="note">Note</option>
+                        <option value="pdf">PDF</option>
+                        <option value="document">Document</option>
+                      </select>
+                    </div>
+                  </div>
+
+                  <div class="mb-3">
+                    <label for="description" class="form-label"
+                      >Description <span class="text-danger">*</span></label
+                    >
+                    <textarea
+                      class="form-control"
+                      id="description"
+                      rows="3"
+                      required
+                      placeholder="Enter content description"
+                    ></textarea>
+                  </div>
+
+                  <div class="row">
+                    <div class="col-md-6 mb-3">
+                      <label for="subject" class="form-label"
+                        >Technology <span class="text-danger">*</span></label
+                      >
+                      <input
+                        type="text"
+                        class="form-control"
+                        id="subject"
+                        required
+                        placeholder="Enter Technology"
+                      />
+                    </div>
+                    <div class="col-md-6 mb-3">
+                      <label for="semester" class="form-label"
+                        >Semester <span class="text-danger">*</span></label
+                      >
+                      <select class="form-select" id="semester" required>
+                        <option value="">Select semester</option>
+                        <option value="1">1st Semester</option>
+                        <option value="2">2nd Semester</option>
+                        <option value="3">3rd Semester</option>
+                        <option value="4">4th Semester</option>
+                        <option value="5">5th Semester</option>
+                        <option value="6">6th Semester</option>
+                        <option value="7">7th Semester</option>
+                        <option value="8">8th Semester</option>
+                      </select>
+                    </div>
+                  </div>
+
+                  <div class="row">
+                    <div class="col-md-6 mb-3">
+                      <label for="technology" class="form-label"
+                        >Subject</label
+                      >
+                      <input
+                        type="text"
+                        class="form-control"
+                        id="technology"
+                        placeholder="Enter Subject name"
+                      />
+                    </div>
+                    <div class="col-md-6 mb-3">
+                      <label for="university" class="form-label"
+                        >University <span class="text-danger">*</span></label
+                      >
+                      <select class="form-select" id="university" required>
+                        <option value="">Select university</option>
+                        <!-- Universities will be loaded dynamically -->
+                      </select>
+                    </div>
+                  </div>
+
+                  <div class="mb-3">
+                    <label for="fileUrl" class="form-label"
+                      >Content URL <span class="text-danger">*</span></label
+                    >
+                    <input
+                      type="url"
+                      class="form-control"
+                      id="fileUrl"
+                      required
+                      placeholder="Enter Google Drive or other content URL"
+                    />
+                    <small class="text-muted"
+                      >Please provide a publicly accessible link to your
+                      content</small
+                    >
+                  </div>
+
+                  <div class="mb-3">
+                    <label for="originalFileName" class="form-label"
+                      >Original File Name</label
+                    >
+                    <input
+                      type="text"
+                      class="form-control"
+                      id="originalFileName"
+                      placeholder="Enter original file name"
+                    />
+                  </div>
+
+                  <div class="alert alert-success">
+                    <i class="bi bi-check-circle me-2"></i>
+                    Your content will be automatically approved and immediately
+                    published to the website.
+                  </div>
+
+                  <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-cloud-upload me-2"></i>Upload Content
+                  </button>
+                </form>
+              </div>
+            </div>
+          </div>
+
+          <!-- Profile Section -->
+          <div id="profile-section" class="dashboard-section">
+            <h2 class="mb-4">My Profile</h2>
+
+            <div class="row">
+              <div class="col-md-4 mb-4">
+                <div class="card">
+                  <div class="card-body text-center">
+                    <img
+                      id="profileImage"
+                      class="rounded-circle mb-3"
+                      alt="Profile"
+                      width="150"
+                      height="150"
+                    />
+                    <h5 id="profileName">Loading...</h5>
+                    <p id="profileRole" class="text-muted">Teacher</p>
+                    
+                    <div class="mt-3">
+                      <input type="file" id="profileImageUpload" class="form-control form-control-sm" accept="image/*" style="display: none;">
+                      <button id="changePhotoBtn" class="btn btn-sm btn-outline-secondary">
+                        <i class="bi bi-camera"></i> Change Photo
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="col-md-8">
+                <div class="card">
+                  <div class="card-header">
+                    <h5 class="mb-0">Profile Information</h5>
+                  </div>
+                  <div class="card-body">
+                    <form id="profileForm">
+                      <div class="mb-3">
+                        <label for="profileEmail" class="form-label"
+                          >Email address</label
+                        >
+                        <input
+                          type="email"
+                          class="form-control"
+                          id="profileEmail"
+                          disabled
+                        />
+                      </div>
+                      <div class="mb-3">
+                        <label for="profilePhone" class="form-label"
+                          >Phone Number</label
+                        >
+                        <input
+                          type="tel"
+                          class="form-control"
+                          id="profilePhone"
+                        />
+                      </div>
+                      <div class="mb-3">
+                        <label for="profileSubjects" class="form-label"
+                          >Subjects (comma-separated)</label
+                        >
+                        <input
+                          type="text"
+                          class="form-control"
+                          id="profileSubjects"
+                        />
+                      </div>
+                      <div class="mb-3">
+                        <label for="profileExpertise" class="form-label"
+                          >Areas of Expertise (comma-separated)</label
+                        >
+                        <input
+                          type="text"
+                          class="form-control"
+                          id="profileExpertise"
+                        />
+                      </div>
+                      <div class="mb-3">
+                        <label for="profileBio" class="form-label">Bio</label>
+                        <textarea
+                          class="form-control"
+                          id="profileBio"
+                          rows="3"
+                        ></textarea>
+                      </div>
+                      <button type="submit" class="btn btn-primary">
+                        Update Profile
+                      </button>
+                    </form>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+      document.addEventListener("DOMContentLoaded", function () {
+        const token = localStorage.getItem("token");
+        const API_BASE_URL = "http://localhost:5000"; // Add API base URL
+
+        // Check if user is logged in as teacher
+        async function checkTeacherAuth() {
+          try {
+            // Check for token
+            const token = localStorage.getItem("token");
+            if (!token) {
+              console.log("No token found");
+              document.getElementById("authWarning").style.display = "flex";
+              setTimeout(() => {
+                window.location.href = "login.html";
+              }, 2000);
+              return;
+            }
+
+            // Verify token and get user data
+            const response = await fetch(`${API_BASE_URL}/api/auth/me`, {
+              method: "GET",
+              headers: {
+                Authorization: `Bearer ${token}`,
+                "Content-Type": "application/json",
+              },
+            });
+
+            const data = await response.json();
+            console.log("Auth response:", data); // Debug log
+
+            if (!response.ok) {
+              console.log("Response not ok:", response.status);
+              localStorage.removeItem("token");
+              document.getElementById("authWarning").style.display = "flex";
+              setTimeout(() => {
+                window.location.href = "login.html";
+              }, 2000);
+              return;
+            }
+
+            if (!data.data || data.data.role !== "teacher") {
+              console.log("Not a teacher role:", data.data?.role);
+              localStorage.removeItem("token");
+              document.getElementById("authWarning").style.display = "flex";
+              setTimeout(() => {
+                window.location.href = "login.html";
+              }, 2000);
+              return;
+            }
+
+            // Successfully authenticated as teacher
+            console.log("Teacher authenticated:", data.data.name);
+            document.getElementById("authWarning").style.display = "none";
+            document.getElementById(
+              "welcomeMessage"
+            ).textContent = `Welcome, ${data.data.name}!`;
+            document.getElementById("teacherInfo").textContent = `${
+              data.data.email
+            } | ${data.data.field || "No field"} | ${
+              data.data.university || "No university"
+            }`;
+            
+            // Set default profile image
+            const profileImageUrl = data.data.profileImageUrl 
+              ? `${API_BASE_URL}${data.data.profileImageUrl}`
+              : getDefaultAvatar(data.data.name);
+            
+            document.getElementById('profileImage').src = profileImageUrl;
+            document.getElementById('headerProfileImage').src = profileImageUrl;
+
+            // Load dashboard data
+            loadDashboardData();
+          } catch (error) {
+            console.error("Auth check failed:", error);
+            localStorage.removeItem("token");
+            document.getElementById("authWarning").style.display = "flex";
+            setTimeout(() => {
+              window.location.href = "login.html";
+            }, 2000);
+          }
+        }
+
+        // Replace placeholder images with a default avatar
+        function getDefaultAvatar(name) {
+          const canvas = document.createElement("canvas");
+          const context = canvas.getContext("2d");
+          canvas.width = 150;
+          canvas.height = 150;
+
+          // Draw background
+          context.fillStyle = "#198754";
+          context.fillRect(0, 0, canvas.width, canvas.height);
+
+          // Draw text
+          context.fillStyle = "#FFFFFF";
+          context.font = "60px Arial";
+          context.textAlign = "center";
+          context.textBaseline = "middle";
+          const initials = name
+            .split(" ")
+            .map((n) => n[0])
+            .join("")
+            .toUpperCase();
+          context.fillText(initials, canvas.width / 2, canvas.height / 2);
+
+          return canvas.toDataURL("image/png");
+        }
+
+        // Load dashboard data
+        async function loadDashboardData() {
+          try {
+            // Use the teacher endpoint to get only content for the logged-in teacher
+            const response = await fetch(
+              `${API_BASE_URL}/api/teacher-content/teacher?limit=5`,
+              {
+                headers: {
+                  Authorization: `Bearer ${token}`,
+                },
+                credentials: "include",
+              }
+            );
+
+            console.log("Loading dashboard data for the current teacher only");
+
+            if (response.ok) {
+              const data = await response.json();
+              console.log(
+                `Loaded ${data.count} items for this teacher's dashboard`
+              );
+
+              // Update dashboard stats
+              updateDashboardStats(data);
+              // Load recent content
+              loadRecentContent(data.data);
+              // Load content table if we're on the content management section
+              if (
+                document
+                  .getElementById("content-management")
+                  .classList.contains("active")
+              ) {
+                loadTeacherContent();
+              }
+            }
+          } catch (error) {
+            console.error("Error loading dashboard data:", error);
+          }
+        }
+
+        // Update dashboard stats
+        function updateDashboardStats(data) {
+          const stats = {
+            totalContent: data.data ? data.data.length : 0,
+            contentViews: data.data
+              ? data.data.reduce((sum, item) => sum + (item.viewCount || 0), 0)
+              : 0,
+            studentInteractions: data.data
+              ? data.data.reduce(
+                  (sum, item) => sum + (item.downloadCount || 0),
+                  0
+                )
+              : 0,
+          };
+
+          document.getElementById("totalContent").textContent =
+            stats.totalContent;
+          document.getElementById("contentViews").textContent =
+            stats.contentViews;
+          document.getElementById("studentInteractions").textContent =
+            stats.studentInteractions;
+        }
+
+        // Load recent content
+        function loadRecentContent(contents) {
+          const recentActivity = document.getElementById("recentActivity");
+
+          if (!contents || contents.length === 0) {
+            recentActivity.innerHTML =
+              '<p class="text-center">No recent activity</p>';
+            return;
+          }
+
+          const activityHtml = contents
+            .map(
+              (content) => `
+            <div class="d-flex align-items-center mb-3">
+              <div class="me-3">
+                <i class="bi ${
+                  content.fileType.includes("video")
+                    ? "bi-camera-video"
+                    : "bi-file-text"
+                } fs-4"></i>
+              </div>
+              <div class="flex-grow-1">
+                <h6 class="mb-1">${content.title}</h6>
+                <p class="mb-0 text-muted">
+                  <small>
+                    ${content.subject} | Views: ${
+                content.viewCount || 0
+              } | Downloads: ${content.downloadCount || 0}
+                  </small>
+                </p>
+              </div>
+              <div>
+                <a href="${
+                  content.fileUrl
+                }" target="_blank" class="btn btn-sm btn-outline-primary">View</a>
+              </div>
+            </div>
+          `
+            )
+            .join("");
+
+          recentActivity.innerHTML = activityHtml;
+        }
+
+        // Update profile image
+        const profileImage = document.querySelector(
+          'img[src*="placeholder.com"]'
+        );
+        if (profileImage) {
+          const name = profileImage.getAttribute("alt") || "User";
+          profileImage.src = getDefaultAvatar(name);
+        }
+
+        // Navigation
+        const navLinks = document.querySelectorAll(".nav-link");
+        navLinks.forEach((link) => {
+          if (link.id !== "logoutBtn" && link.id !== "mobileLogoutBtn") {
+            link.addEventListener("click", function (e) {
+              e.preventDefault();
+
+              navLinks.forEach((l) => l.classList.remove("active"));
+              this.classList.add("active");
+
+              const sectionId = this.getAttribute("data-section");
+              document
+                .querySelectorAll(".dashboard-section")
+                .forEach((section) => {
+                  section.classList.remove("active");
+                });
+              document.getElementById(sectionId).classList.add("active");
+            });
+          }
+        });
+
+        // Logout functionality
+        const logoutButtons = [
+          document.getElementById("logoutBtn"),
+          document.getElementById("mobileLogoutBtn"),
+        ];
+
+        logoutButtons.forEach((btn) => {
+          if (btn) {
+            btn.addEventListener("click", async function (e) {
+              e.preventDefault();
+
+              if (token) {
+                try {
+                  await fetch("/api/auth/logout", {
+                    method: "GET",
+                    headers: {
+                      Authorization: `Bearer ${token}`,
+                    },
+                  });
+                } catch (error) {
+                  console.error("Logout error:", error);
+                }
+              }
+
+              localStorage.removeItem("token");
+              window.location.href = "login.html";
+            });
+          }
+        });
+
+        // Handle content upload
+        document
+          .getElementById("contentUploadForm")
+          .addEventListener("submit", async function (e) {
+            e.preventDefault();
+
+            // Get form data
+            const contentData = {
+              title: document.getElementById("title").value,
+              description: document.getElementById("description").value,
+              subject: document.getElementById("subject").value,
+              semester: document.getElementById("semester").value,
+              technology: document.getElementById("technology").value,
+              university: document.getElementById("university").value,
+              fileUrl: document.getElementById("fileUrl").value,
+              fileType: document.getElementById("fileType").value,
+              originalFileName:
+                document.getElementById("originalFileName").value,
+              // Auto-approved status is handled by the server
+            };
+
+            // Validate required fields
+            const requiredFields = [
+              "title",
+              "description",
+              "subject",
+              "semester",
+              "fileUrl",
+              "fileType",
+            ];
+            const missingFields = requiredFields.filter(
+              (field) => !contentData[field]
+            );
+
+            if (missingFields.length > 0) {
+              alert(
+                `Please fill in all required fields: ${missingFields.join(
+                  ", "
+                )}`
+              );
+              return;
+            }
+
+            try {
+              console.log("Uploading content:", contentData);
+              const response = await fetch(
+                `${API_BASE_URL}/api/teacher-content/teacher/upload`,
+                {
+                  method: "POST",
+                  headers: {
+                    Authorization: `Bearer ${token}`,
+                    "Content-Type": "application/json",
+                  },
+                  body: JSON.stringify(contentData),
+                }
+              );
+
+              console.log("Upload response status:", response.status);
+              const data = await response.json();
+              console.log("Upload response data:", data);
+
+              if (!response.ok) {
+                const errorMessage = data.error
+                  ? Array.isArray(data.error)
+                    ? data.error.join(", ")
+                    : data.error
+                  : "Failed to upload content";
+                throw new Error(errorMessage);
+              }
+
+              // Show success message
+              alert(
+                "Content uploaded successfully! Your content is now published and available on the website."
+              );
+
+              // Clear form
+              this.reset();
+
+              // Refresh dashboard data
+              loadDashboardData();
+            } catch (error) {
+              console.error("Upload error:", error);
+              alert(`Error uploading content: ${error.message}`);
+            }
+          });
+
+        // File type selection handler
+        document
+          .getElementById("fileType")
+          .addEventListener("change", function () {
+            const urlField = document.getElementById("fileUrl");
+            const urlLabel = document.querySelector('label[for="fileUrl"]');
+
+            if (this.value === "video") {
+              urlLabel.textContent = "Video URL (YouTube/Drive)";
+              urlField.placeholder =
+                "Enter video URL from YouTube or Google Drive";
+            } else {
+              urlLabel.textContent = "File URL (PDF/Drive)";
+              urlField.placeholder = "Enter PDF URL from Google Drive";
+            }
+          });
+
+        // Load universities for the dropdown
+        async function loadUniversities() {
+          try {
+            const response = await fetch(`${API_BASE_URL}/api/universities`, {
+              headers: {
+                Authorization: `Bearer ${token}`,
+              },
+            });
+
+            if (!response.ok) {
+              throw new Error(`HTTP error! status: ${response.status}`);
+            }
+
+            const data = await response.json();
+            const universitySelect = document.getElementById("university");
+
+            // Clear existing options except the first one
+            universitySelect.innerHTML =
+              '<option value="">Select university</option>';
+
+            if (data.data && data.data.length > 0) {
+              data.data.forEach((university) => {
+                const option = document.createElement("option");
+                option.value = university._id;
+                option.textContent = university.name;
+                universitySelect.appendChild(option);
+              });
+            }
+          } catch (error) {
+            console.error("Error loading universities:", error);
+            alert(
+              "Error loading universities. Please try refreshing the page."
+            );
+          }
+        }
+
+        // Call loadUniversities when the page loads
+        loadUniversities();
+
+        // Start auth check
+        checkTeacherAuth();
+
+        // Add content table loading
+        async function loadTeacherContent(
+          searchQuery = "",
+          contentType = "all",
+          contentStatus = "all"
+        ) {
+          try {
+            const contentTableBody =
+              document.getElementById("contentTableBody");
+            contentTableBody.innerHTML =
+              '<tr><td colspan="6" class="text-center">Loading content...</td></tr>';
+
+            // Get only the current teacher's own content - directly filtering by logged-in teacher ID
+            // The teacher endpoint is defined in the routes before the :id parameter
+            let url = `${API_BASE_URL}/api/teacher-content/teacher`;
+            const queryParams = new URLSearchParams();
+
+            // Add search query if provided
+            if (searchQuery) {
+              queryParams.append("search", searchQuery);
+            }
+
+            // Add content type filter if not showing all
+            if (contentType !== "all") {
+              queryParams.append(
+                "fileType",
+                contentType === "notes"
+                  ? "note"
+                  : contentType === "videos"
+                  ? "video"
+                  : contentType
+              );
+            }
+
+            // Add status filter if not showing all
+            if (contentStatus !== "all") {
+              queryParams.append("status", contentStatus);
+            }
+
+            // Add sorting to show newest first
+            queryParams.append("sort", "-createdAt");
+
+            // Append query parameters to URL if any exist
+            if (queryParams.toString()) {
+              url += `?${queryParams.toString()}`;
+            }
+
+            console.log("Loading teacher's own content from URL:", url);
+
+            const response = await fetch(url, {
+              headers: {
+                Authorization: `Bearer ${token}`,
+                "Content-Type": "application/json",
+              },
+            });
+
+            if (!response.ok) {
+              throw new Error(`HTTP error! status: ${response.status}`);
+            }
+
+            const data = await response.json();
+
+            if (!data.data || data.data.length === 0) {
+              contentTableBody.innerHTML =
+                '<tr><td colspan="6" class="text-center">No content found</td></tr>';
+              return;
+            }
+
+            let html = "";
+            data.data.forEach((content) => {
+              const date = new Date(content.createdAt).toLocaleDateString();
+              const statusClass =
+                content.status === "approved"
+                  ? "bg-success"
+                  : content.status === "rejected"
+                  ? "bg-danger"
+                  : "bg-warning";
+
+              html += `
+              <tr>
+                <td>${content.title}</td>
+                <td>${content.fileType}</td>
+                <td><span class="badge ${statusClass}">${
+                content.status
+              }</span></td>
+                <td>${content.viewCount || 0}</td>
+                <td>${date}</td>
+                <td>
+                  <a href="${
+                    content.fileUrl
+                  }" target="_blank" class="btn btn-sm btn-outline-primary">View</a>
+                  <button class="btn btn-sm btn-outline-danger" onclick="deleteContent('${
+                    content._id
+                  }')">Delete</button>
+                </td>
+              </tr>
+              `;
+            });
+
+            contentTableBody.innerHTML = html;
+          } catch (error) {
+            console.error("Error loading content:", error);
+            document.getElementById("contentTableBody").innerHTML =
+              '<tr><td colspan="6" class="text-center text-danger">Error loading content</td></tr>';
+          }
+        }
+
+        // Load teacher profile data
+        async function loadProfileData() {
+          try {
+            // Get the teacher information using the auth endpoint
+            const response = await fetch(`${API_BASE_URL}/api/auth/me`, {
+              headers: {
+                Authorization: `Bearer ${token}`,
+              },
+            });
+
+            if (!response.ok) {
+              throw new Error(`HTTP error! status: ${response.status}`);
+            }
+
+            const data = await response.json();
+            const user = data.data;
+
+            // Update profile image if available
+            const profileImageUrl = user.profileImageUrl
+              ? `${API_BASE_URL}${user.profileImageUrl}`
+              : getDefaultAvatar(user.name);
+              
+            document.getElementById('profileImage').src = profileImageUrl;
+            document.getElementById('headerProfileImage').src = profileImageUrl;
+
+            // Update profile info
+            document.getElementById('profileName').textContent = user.name;
+            document.getElementById('profileEmail').value = user.email;
+            document.getElementById('profilePhone').value = user.phone || '';
+            
+            // Handle subjects (comma-separated)
+            if (user.subjects && Array.isArray(user.subjects)) {
+              document.getElementById('profileSubjects').value = user.subjects.join(', ');
+            }
+            
+            // Handle expertise (comma-separated)
+            if (user.expertise && Array.isArray(user.expertise)) {
+              document.getElementById('profileExpertise').value = user.expertise.join(', ');
+            }
+            
+            // Set bio if available
+            if (user.bio) {
+              document.getElementById('profileBio').value = user.bio;
+            }
+          } catch (error) {
+            console.error('Error loading profile data:', error);
+            alert('Error loading profile data. Please try again later.');
+          }
+        }
+
+        // Update profile information
+        document.getElementById('profileForm').addEventListener('submit', async function(e) {
+          e.preventDefault();
+           
+          const updatedData = {
+            phone: document.getElementById('profilePhone').value,
+            subjects: document.getElementById('profileSubjects').value.split(',').map(s => s.trim()),
+            expertise: document.getElementById('profileExpertise').value.split(',').map(s => s.trim()),
+            bio: document.getElementById('profileBio').value
+          };
+
+          try {
+            const response = await fetch(`${API_BASE_URL}/api/auth/updatedetails`, {
+              method: 'PUT',
+              headers: {
+                'Authorization': `Bearer ${token}`,
+                'Content-Type': 'application/json'
+              },
+              body: JSON.stringify(updatedData)
+            });
+
+            if (!response.ok) {
+              throw new Error(`HTTP error! status: ${response.status}`);
+            }
+
+            const data = await response.json();
+            alert('Profile updated successfully!');
+            
+            // Refresh the profile data
+            loadProfileData();
+          } catch (error) {
+            console.error('Update error:', error);
+            alert(`Error updating profile: ${error.message}`);
+          }
+        });
+
+        // Load profile when clicking on the profile link
+        document.querySelector('a[data-section="profile-section"]').addEventListener('click', function() {
+          loadProfileData();
+        });
+
+        // Handle profile image upload
+        document.getElementById('changePhotoBtn').addEventListener('click', function() {
+          document.getElementById('profileImageUpload').click();
+        });
+
+        document.getElementById('profileImageUpload').addEventListener('change', async function(e) {
+          if (!this.files || !this.files[0]) return;
+          
+          const file = this.files[0];
+          
+          // Check file size (max 5MB)
+          if (file.size > 5 * 1024 * 1024) {
+            alert('File size must be less than 5MB');
+            this.value = ''; // Clear the input
+            return;
+          }
+          
+          // Check file type
+          if (!file.type.match('image.*')) {
+            alert('Only image files are allowed');
+            this.value = ''; // Clear the input
+            return;
+          }
+          
+          try {
+            // Create form data
+            const formData = new FormData();
+            formData.append('file', file);
+            
+            // Show loading state
+            document.getElementById('profileImage').style.opacity = '0.5';
+            
+            // Upload the image
+            const response = await fetch(`${API_BASE_URL}/api/uploads/profile`, {
+              method: 'POST',
+              headers: {
+                'Authorization': `Bearer ${token}`
+              },
+              body: formData
+            });
+            
+            if (!response.ok) {
+              throw new Error(`HTTP error! status: ${response.status}`);
+            }
+            
+            const data = await response.json();
+            
+            // Update the user's profile with the new image URL
+            if (data.success && data.profileUrl) {
+              const updateResponse = await fetch(`${API_BASE_URL}/api/users/profile-image`, {
+                method: 'PUT',
+                headers: {
+                  'Authorization': `Bearer ${token}`,
+                  'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ profileImageUrl: data.profileUrl })
+              });
+              
+              if (!updateResponse.ok) {
+                throw new Error(`HTTP error! status: ${updateResponse.status}`);
+              }
+              
+              // Update the image in the UI
+              document.getElementById('profileImage').src = `${API_BASE_URL}${data.profileUrl}`;
+              document.getElementById('headerProfileImage').src = `${API_BASE_URL}${data.profileUrl}`;
+              alert('Profile image updated successfully!');
+            }
+          } catch (error) {
+            console.error('Image upload error:', error);
+            alert(`Error uploading image: ${error.message}`);
+          } finally {
+            // Restore the image opacity
+            document.getElementById('profileImage').style.opacity = '1';
+            // Clear the file input
+            this.value = '';
+          }
+        });
+
+        // Delete content function
+        window.deleteContent = async function (contentId) {
+          if (!confirm("Are you sure you want to delete this content?")) {
+            return;
+          }
+
+          try {
+            const response = await fetch(
+              `${API_BASE_URL}/api/teacher-content/${contentId}`,
+              {
+                method: "DELETE",
+                headers: {
+                  Authorization: `Bearer ${token}`,
+                },
+              }
+            );
+
+            if (!response.ok) {
+              throw new Error(`HTTP error! status: ${response.status}`);
+            }
+
+            alert("Content deleted successfully");
+
+            // Reload content list
+            const searchQuery = document.getElementById("contentSearch").value;
+            const contentType = document.getElementById("contentType").value;
+            const contentStatus =
+              document.getElementById("contentStatus").value;
+            loadTeacherContent(searchQuery, contentType, contentStatus);
+
+            // Refresh dashboard data
+            loadDashboardData();
+          } catch (error) {
+            console.error("Delete error:", error);
+            alert(`Error deleting content: ${error.message}`);
+          }
+        };
+
+        // Set up event listeners for content filters
+        document.getElementById("contentSearch").addEventListener(
+          "input",
+          debounce(function () {
+            const searchQuery = this.value;
+            const contentType = document.getElementById("contentType").value;
+            const contentStatus =
+              document.getElementById("contentStatus").value;
+            loadTeacherContent(searchQuery, contentType, contentStatus);
+          }, 500)
+        );
+
+        document
+          .getElementById("contentType")
+          .addEventListener("change", function () {
+            const searchQuery = document.getElementById("contentSearch").value;
+            const contentType = this.value;
+            const contentStatus =
+              document.getElementById("contentStatus").value;
+            loadTeacherContent(searchQuery, contentType, contentStatus);
+          });
+
+        document
+          .getElementById("contentStatus")
+          .addEventListener("change", function () {
+            const searchQuery = document.getElementById("contentSearch").value;
+            const contentType = document.getElementById("contentType").value;
+            const contentStatus = this.value;
+            loadTeacherContent(searchQuery, contentType, contentStatus);
+          });
+
+        // Simple debounce function to prevent too many requests
+        function debounce(func, wait) {
+          let timeout;
+          return function (...args) {
+            const context = this;
+            clearTimeout(timeout);
+            timeout = setTimeout(() => func.apply(context, args), wait);
+          };
+        }
+
+        // Load content when clicking on the content management link
+        document
+          .querySelector('a[data-section="content-management"]')
+          .addEventListener("click", function () {
+            loadTeacherContent();
+          });
+
+        // Load content initially if we're on the content management section
+        if (window.location.hash === "#content") {
+          document
+            .querySelector('a[data-section="content-management"]')
+            .click();
+        }
+      });
+    </script>
+  </body>
+</html>
