@@ -26,12 +26,14 @@ import FeaturedNotes from '../components/admin/FeaturedNotes';
 import { io } from 'socket.io-client';
 import FeedbackAnalytics from '../components/admin/FeedbackAnalytics';
 import FeedbackManager from '../components/admin/FeedbackManager';
+import PaymentRequestManager from '../components/admin/PaymentRequestManager';
 
 const sections = [
   { key: 'dashboard', label: 'Dashboard Overview', icon: <ChartBarIcon className="w-5 h-5 mr-2" /> },
   { key: 'users', label: 'User Management', icon: <UserGroupIcon className="w-5 h-5 mr-2" /> },
   { key: 'content', label: 'Content Management', icon: <DocumentTextIcon className="w-5 h-5 mr-2" /> },
   { key: 'teachers', label: 'Teacher Verification', icon: <AcademicCapIcon className="w-5 h-5 mr-2" /> },
+  { key: 'payments', label: 'Payment Verification', icon: <svg className="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" /></svg> },
   { key: 'notifications', label: 'Notifications', icon: <BellIcon className="w-5 h-5 mr-2" /> },
   { key: 'universities', label: 'Universities', icon: <BuildingLibraryIcon className="w-5 h-5 mr-2" /> },
   { key: 'featured', label: 'Featured Notes', icon: <StarIcon className="w-5 h-5 mr-2" /> },
@@ -399,6 +401,23 @@ const AdminDashboard = () => {
                         </button>
                       </div>
                     </div>
+                    <div className="bg-gradient-to-tr from-[#8b5cf6] to-[#a78bfa] rounded-2xl shadow-lg p-6 flex flex-col justify-between items-center h-48">
+                      <div className="flex flex-col items-center justify-center flex-1 w-full">
+                        <svg className="w-12 h-12 text-white bg-[#a78bfa] rounded-full p-2 mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" />
+                        </svg>
+                        <span className="text-white text-lg font-semibold text-center mb-2">Payment Requests</span>
+                        <div className="text-6xl font-extrabold text-white text-center mb-2">{stats.pendingPaymentRequests ?? 0}</div>
+                        <button
+                          className="-mt-2 px-2 py-1 bg-white text-[#8b5cf6] rounded-lg font-bold shadow hover:bg-[#f3f4f6] hover:text-[#7c3aed] transition-all focus:outline-none"
+                          onClick={() => setActiveSection('payments')}
+                        >
+                          <span className='text-sm'>
+                          Review
+                          </span>
+                        </button>
+                      </div>
+                    </div>
                     <div className="bg-gradient-to-tr from-[#43e97b] to-[#38f9d7] rounded-2xl shadow-lg p-6 flex flex-col justify-between items-center h-48">
                       <div className="flex flex-col items-center justify-center flex-1">
                         <BellIcon className="w-12 h-12 text-white bg-[#43e97b] rounded-full p-2 mb-2" />
@@ -528,6 +547,12 @@ const AdminDashboard = () => {
         {activeSection === 'universities' && (
           <section>
             <UniversityManagement />
+          </section>
+        )}
+        {activeSection === 'payments' && (
+          <section>
+            <h2 className="text-2xl font-bold mb-6">Payment Verification</h2>
+            <PaymentRequestManager />
           </section>
         )}
         {activeSection === 'featured' && (

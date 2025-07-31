@@ -164,6 +164,10 @@ emailVerifiedAt: {
       type: Boolean,
       default: false,
     },
+    subscriptionExpiresAt: {
+      type: Date,
+      default: null,
+    },
     subscriptionPlan: {
       type: String,
       enum: ["monthly", "yearly", null],

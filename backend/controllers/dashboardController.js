@@ -6,6 +6,7 @@ const Contact = require("../models/Contact");
 const Promo = require("../models/Promo");
 const Subscription = require("../models/Subscription");
 const UserActivity = require("../models/UserActivity");
+const PaymentRequest = require("../models/PaymentRequest");
 const mongoose = require("mongoose");
 const asyncHandler = require("../middleware/async");
 const FeaturedNote = require('../models/FeaturedNote');
@@ -63,6 +64,11 @@ exports.getDashboardOverview = asyncHandler(async (req, res) => {
       role: 'student', 
       isVerified: false, 
       verificationStatus: { $ne: 'rejected' } 
+    });
+
+    // Count pending payment requests
+    const pendingPaymentRequests = await PaymentRequest.countDocuments({ 
+      status: 'pending' 
     });
 
     // Revenue statistics
@@ -138,6 +144,7 @@ exports.getDashboardOverview = asyncHandler(async (req, res) => {
         featuredNotesCount: activeFeaturedNotesCount,
         pendingTeacherVerifications: pendingTeacherVerifications,
         pendingStudentVerifications: pendingStudentVerifications,
+        pendingPaymentRequests: pendingPaymentRequests,
       },
     });
   } catch (error) {

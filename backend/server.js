@@ -16,6 +16,7 @@ const errorHandler = require("./middleware/error");
 const runScheduledTasks = require("./utils/scheduler");
 const authRoutes = require("./routes/auth");
 const paymentRoutes = require("./routes/paymentRoutes");
+const paymentRequestRoutes = require("./routes/paymentRequestRoutes");
 const dashboardRoutes = require("./routes/dashboardRoutes");
 const promoRoutes = require("./routes/promoRoutes");
 const contentManagementRoutes = require("./routes/contentManagementRoutes");
@@ -105,6 +106,7 @@ app.use("/api/universities", universityRoutes);
 app.use("/api/notes", noteRoutes);
 app.use("/api/videos", videoRoutes);
 app.use("/api/payments", paymentRoutes);
+app.use("/api", paymentRequestRoutes);
 app.use("/api/promos", promoRoutes);
 app.use("/api/subscriptions", subscriptionRoutes);
 app.use("/api/subscription-plans", subscriptionPlanRoutes);
@@ -235,7 +237,7 @@ connectDB();
 // Make sure uploads directory exists
 const createUploadDirs = () => {
   const baseDir = path.join(__dirname, "uploads");
-  const subDirs = ["pdfs", "documents", "videos", "profiles", "notes", "thumbnails"];
+  const subDirs = ["pdfs", "documents", "videos", "profiles", "notes", "thumbnails", "receipts"];
 
   // Create main upload directory
   if (!fs.existsSync(baseDir)) {
