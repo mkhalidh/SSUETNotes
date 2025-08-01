@@ -212,7 +212,7 @@ const connectDB = async () => {
           name: 'Free Trial',
           type: 'trial',
           price: 0,
-          duration: 7,
+          duration: 3,
           description: 'Try our premium features for 7 days, no payment required',
           features: [
             'Limited access to notes',

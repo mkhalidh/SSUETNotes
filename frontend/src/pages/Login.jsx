@@ -17,7 +17,7 @@ const Login = () => {
 
   React.useEffect(() => {
     if (token && user) {
-      sessionStorage.setItem('token', token); // Use sessionStorage instead of localStorage
+      sessionStorage.setItem('token', token);
       // Redirect based on user role
       if (user.role === 'admin') navigate('/admin');
       else if (user.role === 'teacher') {

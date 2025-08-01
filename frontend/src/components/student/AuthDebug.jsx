@@ -7,7 +7,7 @@ const AuthDebug = () => {
   const { user } = useSelector((state) => state.auth);
 
   useEffect(() => {
-    const token = localStorage.getItem('token');
+    const token = sessionStorage.getItem('token');
     setDebugInfo({
       token: token ? 'Token exists' : 'No token found',
       tokenLength: token ? token.length : 0,
@@ -19,7 +19,7 @@ const AuthDebug = () => {
 
   const testAuth = async () => {
     try {
-      const token = localStorage.getItem('token');
+      const token = sessionStorage.getItem('token');
       const response = await axios.get('/api/auth/me', {
         headers: { Authorization: `Bearer ${token}` }
       });
@@ -33,7 +33,7 @@ const AuthDebug = () => {
 
   const testPaymentRequests = async () => {
     try {
-      const token = localStorage.getItem('token');
+      const token = sessionStorage.getItem('token');
       const response = await axios.get('/api/payment-requests/my-requests', {
         headers: { Authorization: `Bearer ${token}` }
       });

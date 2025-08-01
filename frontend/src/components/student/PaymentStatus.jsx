@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import axios from 'axios';
 import { useSelector } from 'react-redux';
 
@@ -6,6 +6,8 @@ const PaymentStatus = () => {
   const [paymentRequests, setPaymentRequests] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [selectedMonth, setSelectedMonth] = useState('all');
+  const [dateRange, setDateRange] = useState({ start: '', end: '' });
   const { user } = useSelector((state) => state.auth);
 
   useEffect(() => {
@@ -18,7 +20,7 @@ const PaymentStatus = () => {
       setLoading(true);
       setError(null);
       
-      const token = localStorage.getItem('token');
+      const token = sessionStorage.getItem('token');
       console.log('🔍 Debug - Token exists:', !!token);
       console.log('🔍 Debug - User from Redux:', user);
       
@@ -79,6 +81,76 @@ const PaymentStatus = () => {
     return `PKR ${parseFloat(amount).toLocaleString()}`;
   };
 
+  // Generate month options for the last 12 months
+  const monthOptions = useMemo(() => {
+    const options = [{ value: 'all', label: 'All Months' }];
+    const currentDate = new Date();
+    
+    for (let i = 0; i < 12; i++) {
+      const date = new Date(currentDate.getFullYear(), currentDate.getMonth() - i, 1);
+      const value = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`;
+      const label = date.toLocaleDateString('en-US', { year: 'numeric', month: 'long' });
+      options.push({ value, label });
+    }
+    
+    return options;
+  }, []);
+
+  // Filter payment requests based on selected filters
+  const filteredPaymentRequests = useMemo(() => {
+    let filtered = [...paymentRequests];
+
+    // Filter by month
+    if (selectedMonth !== 'all') {
+      filtered = filtered.filter(request => {
+        const requestDate = new Date(request.createdAt);
+        const requestMonth = `${requestDate.getFullYear()}-${String(requestDate.getMonth() + 1).padStart(2, '0')}`;
+        return requestMonth === selectedMonth;
+      });
+    }
+
+    // Filter by date range
+    if (dateRange.start && dateRange.end) {
+      const startDate = new Date(dateRange.start);
+      const endDate = new Date(dateRange.end);
+      endDate.setHours(23, 59, 59); // Include the entire end date
+      
+      filtered = filtered.filter(request => {
+        const requestDate = new Date(request.createdAt);
+        return requestDate >= startDate && requestDate <= endDate;
+      });
+    }
+
+    return filtered;
+  }, [paymentRequests, selectedMonth, dateRange]);
+
+  const handleMonthChange = (e) => {
+    setSelectedMonth(e.target.value);
+  };
+
+  const handleDateRangeChange = (field, value) => {
+    setDateRange(prev => ({
+      ...prev,
+      [field]: value
+    }));
+  };
+
+  const clearFilters = () => {
+    setSelectedMonth('all');
+    setDateRange({ start: '', end: '' });
+  };
+
+  // Calculate stats for the filtered results
+  const stats = useMemo(() => {
+    const total = filteredPaymentRequests.length;
+    const pending = filteredPaymentRequests.filter(r => r.status === 'pending').length;
+    const approved = filteredPaymentRequests.filter(r => r.status === 'approved').length;
+    const rejected = filteredPaymentRequests.filter(r => r.status === 'rejected').length;
+    const totalAmount = filteredPaymentRequests.reduce((sum, r) => sum + (r.amount || 0), 0);
+
+    return { total, pending, approved, rejected, totalAmount };
+  }, [filteredPaymentRequests]);
+
   if (loading) {
     return (
       <div className="flex justify-center items-center h-32">
@@ -108,6 +180,95 @@ const PaymentStatus = () => {
       <div className="bg-white rounded-lg shadow p-6">
         <h3 className="text-lg font-semibold text-gray-800 mb-4">Your Payment Requests</h3>
         
+        {/* Filters Section */}
+        <div className="mb-6 p-4 bg-gray-50 rounded-lg">
+          <div className="flex flex-col lg:flex-row gap-4 items-end">
+            {/* Month Filter */}
+            <div className="flex-1">
+              <label className="block text-sm font-medium text-gray-700 mb-2">
+                Filter by Month
+              </label>
+              <select
+                value={selectedMonth}
+                onChange={handleMonthChange}
+                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+              >
+                {monthOptions.map(option => (
+                  <option key={option.value} value={option.value}>
+                    {option.label}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            {/* Date Range Filter */}
+            <div className="flex-1">
+              <label className="block text-sm font-medium text-gray-700 mb-2">
+                Date Range
+              </label>
+              <div className="flex gap-2">
+                <input
+                  type="date"
+                  value={dateRange.start}
+                  onChange={(e) => handleDateRangeChange('start', e.target.value)}
+                  className="flex-1 px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                  placeholder="Start Date"
+                />
+                <span className="flex items-center text-gray-500">to</span>
+                <input
+                  type="date"
+                  value={dateRange.end}
+                  onChange={(e) => handleDateRangeChange('end', e.target.value)}
+                  className="flex-1 px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                  placeholder="End Date"
+                />
+              </div>
+            </div>
+
+            {/* Clear Filters Button */}
+            <div>
+              <button
+                onClick={clearFilters}
+                className="px-4 py-2 bg-gray-600 text-white rounded-md hover:bg-gray-700 transition-colors"
+              >
+                Clear Filters
+              </button>
+            </div>
+          </div>
+
+          {/* Results Summary */}
+          <div className="mt-3 text-sm text-gray-600">
+            Showing {filteredPaymentRequests.length} of {paymentRequests.length} payment requests
+            {(selectedMonth !== 'all' || dateRange.start || dateRange.end) && (
+              <span className="text-blue-600 font-medium">
+                {' '}(filtered)
+              </span>
+            )}
+          </div>
+
+          {/* Stats Cards */}
+          {filteredPaymentRequests.length > 0 && (
+            <div className="mt-4 grid grid-cols-2 md:grid-cols-4 gap-3">
+              <div className="bg-blue-50 p-3 rounded-lg text-center">
+                <div className="text-2xl font-bold text-blue-600">{stats.total}</div>
+                <div className="text-xs text-blue-700">Total Requests</div>
+              </div>
+              <div className="bg-yellow-50 p-3 rounded-lg text-center">
+                <div className="text-2xl font-bold text-yellow-600">{stats.pending}</div>
+                <div className="text-xs text-yellow-700">Pending</div>
+              </div>
+              <div className="bg-green-50 p-3 rounded-lg text-center">
+                <div className="text-2xl font-bold text-green-600">{stats.approved}</div>
+                <div className="text-xs text-green-700">Approved</div>
+              </div>
+              <div className="bg-red-50 p-3 rounded-lg text-center">
+                <div className="text-2xl font-bold text-red-600">{stats.rejected}</div>
+                <div className="text-xs text-red-700">Rejected</div>
+              </div>
+            </div>
+          )}
+        </div>
+        
         {paymentRequests.length === 0 ? (
           <div className="text-center text-gray-500 py-8">
             <svg className="w-12 h-12 mx-auto mb-4 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -116,9 +277,17 @@ const PaymentStatus = () => {
             <p>No payment requests found.</p>
             <p className="text-sm mt-2">Submit a payment proof to get started.</p>
           </div>
-        ) : (
-          <div className="space-y-4">
-            {paymentRequests.map((request) => (
+                  ) : filteredPaymentRequests.length === 0 ? (
+            <div className="text-center text-gray-500 py-8">
+              <svg className="w-12 h-12 mx-auto mb-4 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" />
+              </svg>
+              <p>No payment requests found for the selected filters.</p>
+              <p className="text-sm mt-2">Try adjusting your filters or submit a new payment proof.</p>
+            </div>
+          ) : (
+            <div className="space-y-4">
+              {filteredPaymentRequests.map((request) => (
               <div key={request._id} className="border rounded-lg p-4 bg-gray-50">
                 <div className="flex justify-between items-start mb-3">
                   <div>

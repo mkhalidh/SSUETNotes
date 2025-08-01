@@ -3,7 +3,7 @@ import axios from 'axios';
 
 const initialState = {
   user: null,
-  token: localStorage.getItem('token') || null,
+  token: sessionStorage.getItem('token') || null,
   loading: false,
   error: null,
 };
@@ -25,7 +25,7 @@ export const login = createAsyncThunk(
 export const loadUser = createAsyncThunk(
   'auth/loadUser',
   async (_, { getState, rejectWithValue }) => {
-    const token = getState().auth.token || localStorage.getItem('token');
+    const token = getState().auth.token || sessionStorage.getItem('token');
     if (!token) return rejectWithValue('No token');
     try {
       const res = await axios.get('/api/auth/me', {
@@ -46,7 +46,7 @@ const authSlice = createSlice({
     logout(state) {
       state.user = null;
       state.token = null;
-      localStorage.removeItem('token');
+      sessionStorage.removeItem('token');
     },
     setAuth(state, action) {
       state.user = action.payload.user;
@@ -68,6 +68,10 @@ const authSlice = createSlice({
         state.loading = false;
         state.user = action.payload.user;
         state.token = action.payload.token;
+        // Store token in sessionStorage for persistence
+        if (action.payload.token) {
+          sessionStorage.setItem('token', action.payload.token);
+        }
       })
       .addCase(login.rejected, (state, action) => {
         state.loading = false;
@@ -87,7 +91,7 @@ const authSlice = createSlice({
         state.user = null;
         state.token = null;
         state.error = action.payload;
-        localStorage.removeItem('token');
+        sessionStorage.removeItem('token');
       });
   },
 });
