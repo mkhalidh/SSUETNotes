@@ -9,6 +9,8 @@ const PaymentRequestManager = () => {
   const [showModal, setShowModal] = useState(false);
   const [actionLoading, setActionLoading] = useState(false);
   const [rejectionReason, setRejectionReason] = useState('');
+  const [imageModalUrl, setImageModalUrl] = useState(null);
+
   const [filters, setFilters] = useState({
     status: '',
     page: 1,
@@ -77,6 +79,11 @@ const PaymentRequestManager = () => {
     setRejectionReason('');
     setShowModal(true);
   };
+
+  const openImageModal = (imageUrl) => {
+    setImageModalUrl(imageUrl);
+  };
+  
 
   const getStatusBadge = (status) => {
     const badges = {
@@ -178,6 +185,10 @@ const PaymentRequestManager = () => {
                 <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                   Actions
                 </th>
+                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+  Proof
+</th>
+
               </tr>
             </thead>
             <tbody className="bg-white divide-y divide-gray-200">
@@ -217,6 +228,19 @@ const PaymentRequestManager = () => {
                       <span className="text-gray-400">Processed</span>
                     )}
                   </td>
+                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+  {request.receiptImage ? (
+    <img
+      onClick={() => openModal(request)}
+      src={`http://localhost:5000/uploads/receipts/${request.receiptImage}`}
+      alt="receipt"
+      className="w-16 h-16 object-cover rounded cursor-pointer border"
+    />
+  ) : (
+    <span className="text-gray-400">No Image</span>
+  )}
+</td>
+
                 </tr>
               ))}
             </tbody>
@@ -251,7 +275,12 @@ const PaymentRequestManager = () => {
                   <img 
                     src={`http://localhost:5000/uploads/receipts/${selectedRequest.receiptImage}`}
                     alt="Payment Receipt"
-                    className="w-full h-48 object-cover rounded border"
+                    className="w-full h-48 object-cover rounded border cursor-pointer"
+                    onClick={() =>
+                      openImageModal(
+                        `http://localhost:5000/uploads/receipts/${selectedRequest.receiptImage}`
+                      )
+                    }
                     onError={(e) => {
                       e.target.style.display = 'none';
                       e.target.nextSibling.style.display = 'block';
@@ -311,6 +340,28 @@ const PaymentRequestManager = () => {
           </div>
         </div>
       )}
+
+{imageModalUrl && (
+  <div
+    className="fixed inset-0 bg-black bg-opacity-75 flex items-center justify-center z-50"
+    onClick={() => setImageModalUrl(null)}
+  >
+    <div className="relative max-w-3xl w-full p-4">
+      <img
+        src={imageModalUrl}
+        alt="Full Receipt"
+        className="w-full max-h-[90vh] object-contain rounded shadow-lg"
+      />
+      <button
+        onClick={() => setImageModalUrl(null)}
+        className="absolute top-2 right-2 bg-white text-black px-3 py-1 rounded hover:bg-gray-200"
+      >
+        ✕ Close
+      </button>
+    </div>
+  </div>
+)}
+
     </div>
   );
 };

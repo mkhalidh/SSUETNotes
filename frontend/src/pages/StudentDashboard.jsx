@@ -482,7 +482,7 @@ const StudentDashboard = () => {
             <h2 className="text-2xl font-bold mb-6 text-[#3b82f6]">Payment Verification</h2>
             
             {/* Debug component - remove in production */}
-            <AuthDebug />
+            {/* <AuthDebug /> */}
             
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
               <div className="bg-white rounded-2xl shadow-lg p-8">
@@ -525,8 +525,8 @@ const StudentDashboard = () => {
 
       {/* Notification Modal */}
       {selectedNotification && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-40" onClick={handleCloseModal}>
-          <div className="bg-white rounded shadow-lg max-w-md w-full p-6 relative" onClick={e => e.stopPropagation()}>
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-40 duration-300" onClick={handleCloseModal}>
+          <div className=" bg-white rounded shadow-lg max-w-md w-full p-6 relative transform transition-transform duration-300 scale-95 opacity-0 animate-fade-in" onClick={e => e.stopPropagation()}>
             <button className="absolute top-2 right-2 text-gray-400 hover:text-gray-700 text-xl" onClick={handleCloseModal}>&times;</button>
             <div className="font-bold text-lg mb-2">Notification</div>
             <div className="text-blue-700 font-semibold mb-2">{selectedNotification.subject}</div>

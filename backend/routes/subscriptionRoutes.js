@@ -77,6 +77,29 @@ router.route("/:id").put(protect, authorize("admin"), updateSubscription);
 
 router.route("/:id/renew").put(protect, authorize("admin"), renewSubscription);
 
+// Get subscriptions by user ID
+router.route("/user/:userId").get(protect, authorize("admin"), async (req, res) => {
+  try {
+    const { userId } = req.params;
+    
+    const subscriptions = await Subscription.find({ user: userId })
+      .populate('user', 'name email')
+      .sort({ createdAt: -1 });
+    
+    res.status(200).json({
+      success: true,
+      count: subscriptions.length,
+      data: subscriptions
+    });
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      message: 'Failed to fetch user subscriptions',
+      error: error.message
+    });
+  }
+});
+
 // Get notification history for a specific subscription
 router.route("/:id/notifications").get(protect, authorize("admin"), getNotificationHistory);
 

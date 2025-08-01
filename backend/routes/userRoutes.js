@@ -314,6 +314,8 @@ router.get("/teachers/pending", protect, authorize("admin"), getPendingTeachers)
 router.get("/students/pending", protect, authorize("admin"), getPendingStudents);
 router.route("/:id/verify").post(verifyUser);
 
+
+
 router.route("/").get(getUsers).post(createUser);
 
 router.route("/:id").get(getUser).put(updateUser).delete(deleteUser);

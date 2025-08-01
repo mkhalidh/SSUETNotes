@@ -9,6 +9,8 @@ const PaymentStatus = () => {
   const [selectedMonth, setSelectedMonth] = useState('all');
   const [dateRange, setDateRange] = useState({ start: '', end: '' });
   const { user } = useSelector((state) => state.auth);
+  const [selectedImage, setSelectedImage] = useState(null);
+
 
   useEffect(() => {
     // Always try to fetch payment requests when component mounts
@@ -286,7 +288,7 @@ const PaymentStatus = () => {
               <p className="text-sm mt-2">Try adjusting your filters or submit a new payment proof.</p>
             </div>
           ) : (
-            <div className="space-y-4">
+            <div className="space-y-4 max-h-96 overflow-y-auto pr-2">
               {filteredPaymentRequests.map((request) => (
               <div key={request._id} className="border rounded-lg p-4 bg-gray-50">
                 <div className="flex justify-between items-start mb-3">
@@ -313,19 +315,24 @@ const PaymentStatus = () => {
                  {request.receiptImage && (
                    <div className="mb-3">
                      <p className="text-sm text-gray-600 mb-2">Receipt</p>
-                     <div className="relative">
-                       <img 
-                         src={`http://localhost:5000/uploads/receipts/${request.receiptImage}`}
-                         alt="Payment Receipt"
-                         className="w-32 h-24 object-cover rounded border cursor-pointer hover:opacity-80 transition-opacity"
-                         onClick={() => window.open(`http://localhost:5000/uploads/receipts/${request.receiptImage}`, '_blank')}
-                       />
-                       <div className="absolute inset-0 flex items-center justify-center opacity-0 hover:opacity-100 transition-opacity">
-                         <span className="bg-black bg-opacity-50 text-white text-xs px-2 py-1 rounded">
-                           Click to view
-                         </span>
-                       </div>
-                     </div>
+                     <div
+  className="relative w-32 h-24 cursor-pointer bg-black bg-opacity-40 backdrop-blur-sm rounded overflow-hidden"
+  onClick={() => {
+    setSelectedImage(`http://localhost:5000/uploads/receipts/${request.receiptImage}`);
+  }}
+>
+  <img 
+    src={`http://localhost:5000/uploads/receipts/${request.receiptImage}`}
+    alt="Payment Receipt"
+    className="w-full h-full object-cover transition-opacity duration-200 hover:opacity-80"
+  />
+  <div className="absolute inset-0 flex items-center justify-center opacity-0 hover:opacity-100 transition-opacity">
+    <span className="bg-black bg-opacity-50 text-white text-xs px-2 py-1 rounded">
+      Click to view
+    </span>
+  </div>
+</div>
+
                    </div>
                  )}
                 
@@ -368,6 +375,32 @@ const PaymentStatus = () => {
           </div>
         )}
       </div>
+      {/* Image Modal */}
+      {selectedImage && (
+  <div
+    className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-60 backdrop-blur-md transition-opacity duration-300"
+    onClick={() => setSelectedImage(null)}
+  >
+    <div
+      className="bg-white rounded shadow-lg max-w-2xl w-full p-4 relative transform transition-transform duration-300 scale-95 opacity-0 animate-fade-in"
+      onClick={(e) => e.stopPropagation()}
+    >
+      <button
+        className="absolute top-2 right-2 text-gray-500 hover:text-gray-800 text-xl"
+        onClick={() => setSelectedImage(null)}
+      >
+        &times;
+      </button>
+      <img
+        src={selectedImage}
+        alt="Full Receipt"
+        className="w-full h-auto max-h-[80vh] object-contain rounded"
+      />
+    </div>
+  </div>
+)}
+
+
     </div>
   );
 };

@@ -1,10 +1,15 @@
 import React, { useState } from 'react';
 import axios from 'axios';
+import { useSelector } from 'react-redux';
 
 const PaymentProofForm = () => {
+
+  const { user, token } = useSelector((state) => state.auth) || {};
+  const senderEmail = user?.email || '';
+  const senderName = user?.name || '';
   const [formData, setFormData] = useState({
-    name: '',
-    email: '',
+    name: senderName || '',
+    email: senderEmail || '' ,
     amount: '',
     paymentDate: ''
   });
@@ -48,8 +53,8 @@ const PaymentProofForm = () => {
 
     try {
       const formDataToSend = new FormData();
-      formDataToSend.append('name', formData.name);
-      formDataToSend.append('email', formData.email);
+      formDataToSend.append('name', senderName);
+      formDataToSend.append('email', senderEmail);
       formDataToSend.append('amount', formData.amount);
       formDataToSend.append('paymentDate', formData.paymentDate);
       
@@ -65,7 +70,7 @@ const PaymentProofForm = () => {
 
       setMessage({ 
         type: 'success', 
-        text: '✅ Payment proof submitted successfully! We will review your request within 24 hours. You will receive an email notification once processed.' 
+        text: 'Payment proof submitted successfully! We will review your request within 24 hours. You will receive an email notification once processed.' 
       });
       
       // Reset form
@@ -114,10 +119,10 @@ const PaymentProofForm = () => {
             type="text"
             id="name"
             name="name"
-            value={formData.name}
             onChange={handleInputChange}
-            required
-            className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            value={senderName}
+              readOnly
+              className="w-full border rounded-lg px-3 py-2 bg-gray-100 cursor-not-allowed font-sans text-base"
             placeholder="Enter your full name"
           />
         </div>
@@ -130,10 +135,10 @@ const PaymentProofForm = () => {
             type="email"
             id="email"
             name="email"
-            value={formData.email}
             onChange={handleInputChange}
-            required
-            className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            value={senderEmail}
+              readOnly
+              className="w-full border rounded-lg px-3 py-2 bg-gray-100 cursor-not-allowed font-sans text-base"
             placeholder="Enter your email address"
           />
         </div>

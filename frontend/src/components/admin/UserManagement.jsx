@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import axios from 'axios';
 import toast from 'react-hot-toast';
 import { Helmet } from 'react-helmet';
@@ -11,6 +11,8 @@ const roles = [
 ];
 const subFilters = [
   { value: 'all', label: 'All' },
+  { value: 'subscribed', label: 'Subscribed' },
+  { value: 'unsubscribed', label: 'Unsubscribed' },
 ];
 
 function UserManagement({ token }) {
@@ -57,8 +59,19 @@ function UserManagement({ token }) {
   // Filter users by subscription status
   const filteredUsers = users.filter((user) => {
     if (subFilter === 'all') return true;
-    return subFilter === 'subscribed';
+    if (subFilter === 'subscribed') return user.isSubscribed;
+    if (subFilter === 'unsubscribed') return !user.isSubscribed;
+    return true;
   });
+
+  // Calculate subscription stats
+  const subscriptionStats = useMemo(() => {
+    const total = users.length;
+    const subscribed = users.filter(user => user.isSubscribed).length;
+    const unsubscribed = users.filter(user => !user.isSubscribed).length;
+    
+    return { total, subscribed, unsubscribed };
+  }, [users]);
 
   // View user logic
   const handleView = async (userId) => {
@@ -66,7 +79,9 @@ function UserManagement({ token }) {
     setActionError(null);
     try {
       const userRes = await axios.get(`/api/users/${userId}`, { headers: { Authorization: `Bearer ${token}` } });
+      const subRes = await axios.get(`/api/subscriptions/user/${userId}`, { headers: { Authorization: `Bearer ${token}` } });
       setViewUser(userRes.data.data);
+      setViewSub(subRes.data.data || null); 
     } catch (err) {
       setActionError(err.response?.data?.message || 'Failed to load user details');
     } finally {
@@ -139,6 +154,85 @@ function UserManagement({ token }) {
     }
   };
 
+  // Subscribe user logic
+  const handleSubscribe = async (userId) => {
+    if (!window.confirm('Are you sure you want to subscribe this user for 30 days?')) return;
+    setActionLoading(true);
+    setActionError(null);
+    try {
+      // Create a subscription using the existing subscription system
+      await axios.post(`/api/subscriptions`, { 
+        user: userId,
+        plan: 'monthly', // Use monthly plan for 30 days
+        planType: 'monthly',
+        status: 'active',
+        adminNotes: 'Manually subscribed by admin'
+      }, { headers: { Authorization: `Bearer ${token}` } });
+      fetchUsers();
+      toast.success('User subscribed successfully for 30 days!');
+    } catch (err) {
+      setActionError(err.response?.data?.message || 'Failed to subscribe user');
+      toast.error(err.response?.data?.message || 'Failed to subscribe user');
+    } finally {
+      setActionLoading(false);
+    }
+  };
+
+  // Unsubscribe user logic
+  const handleUnsubscribe = async (userId) => {
+    if (!window.confirm('Are you sure you want to unsubscribe this user?')) return;
+    setActionLoading(true);
+    setActionError(null);
+    try {
+      // First get the user's active subscription
+      const userResponse = await axios.get(`/api/users/${userId}`, { 
+        headers: { Authorization: `Bearer ${token}` } 
+      });
+      
+      const user = userResponse.data.data;
+      
+      // Find the user's active subscription
+      const subscriptionsResponse = await axios.get(`/api/subscriptions/user/${userId}`, { 
+        headers: { Authorization: `Bearer ${token}` } 
+      });
+      
+      if (subscriptionsResponse.data.data && subscriptionsResponse.data.data.length > 0) {
+        // Find the active subscription
+        const activeSubscription = subscriptionsResponse.data.data.find(sub => 
+          sub.status === 'active' || sub.status === 'trial'
+        );
+        
+        if (activeSubscription) {
+          // Cancel the subscription
+          await axios.put(`/api/subscriptions/${activeSubscription._id}`, {
+            status: 'cancelled',
+            autoRenew: false
+          }, { headers: { Authorization: `Bearer ${token}` } });
+        } else {
+          // If no active subscription found, just update the user directly
+          await axios.put(`/api/users/${userId}`, {
+            isSubscribed: false,
+            subscriptionExpiresAt: null
+          }, { headers: { Authorization: `Bearer ${token}` } });
+        }
+      } else {
+        // If no subscription found, just update the user directly
+        await axios.put(`/api/users/${userId}`, {
+          isSubscribed: false,
+          subscriptionExpiresAt: null
+        }, { headers: { Authorization: `Bearer ${token}` } });
+      }
+      
+      fetchUsers();
+      toast.success('User unsubscribed successfully!');
+    } catch (err) {
+      setActionError(err.response?.data?.message || 'Failed to unsubscribe user');
+      toast.error(err.response?.data?.message || 'Failed to unsubscribe user');
+    } finally {
+      setActionLoading(false);
+    }
+  };
+
   return (
     <div className="min-h-screen flex flex-col bg-[#f5f6fa] font-sans">
       <Helmet>
@@ -191,6 +285,22 @@ function UserManagement({ token }) {
               ))}
             </div>
           </div>
+
+          {/* Subscription Stats */}
+          <div className="mb-4 grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div className="bg-blue-50 p-4 rounded-lg text-center">
+              <div className="text-2xl font-bold text-blue-600">{subscriptionStats.total}</div>
+              <div className="text-sm text-blue-700">Total Users</div>
+            </div>
+            <div className="bg-green-50 p-4 rounded-lg text-center">
+              <div className="text-2xl font-bold text-green-600">{subscriptionStats.subscribed}</div>
+              <div className="text-sm text-green-700">Subscribed</div>
+            </div>
+            <div className="bg-gray-50 p-4 rounded-lg text-center">
+              <div className="text-2xl font-bold text-gray-600">{subscriptionStats.unsubscribed}</div>
+              <div className="text-sm text-gray-700">Unsubscribed</div>
+            </div>
+          </div>
           {/* Table */}
           {loading ? (
             <div className="font-sans">Loading users...</div>
@@ -205,6 +315,7 @@ function UserManagement({ token }) {
                     <th className="p-2 text-left font-bold">Email</th>
                     <th className="p-2 text-left font-bold">Role</th>
                     <th className="p-2 text-left font-bold">Status</th>
+                    <th className="p-2 text-left font-bold">Subscription</th>
                     <th className="p-2 text-left font-bold">Actions</th>
                   </tr>
                 </thead>
@@ -217,11 +328,27 @@ function UserManagement({ token }) {
                         <td className="p-2 font-sans">{user.name}</td>
                         <td className="p-2 font-sans">{user.email}</td>
                         <td className="p-2 font-sans">{user.role}</td>
+                        
                         <td className="p-2 font-sans">
                           <span className={user.isVerified ? 'text-green-600 font-semibold' : 'text-yellow-600 font-semibold'}>
                             {user.isVerified ? 'Verified' : 'Pending'}
                           </span>
                         </td>
+                        <td className="p-2 font-sans">
+                          {user.isSubscribed ? (
+                            <div className="flex flex-col gap-1">
+                              <span className="text-green-600 font-semibold">Active</span>
+                              {user.subscriptionExpiresAt && (
+                                <span className="text-xs text-gray-500">
+                                  Expires: {new Date(user.subscriptionExpiresAt).toLocaleDateString()}
+                                </span>
+                              )}
+                            </div>
+                          ) : (
+                            <span className="text-gray-500 italic">None</span>
+                          )}
+                        </td>
+
                         <td className="p-2 flex gap-2 flex-wrap font-sans">
                             <button className="text-[#6c63ff] font-semibold underline rounded-lg px-2 py-1 hover:bg-[#ecebfc] transition-colors" title="View" onClick={() => handleView(user._id)}>View</button>
                             <button className="text-yellow-600 font-semibold underline rounded-lg px-2 py-1 hover:bg-yellow-50 transition-colors" title="Edit" onClick={() => handleEdit(user._id)}>Edit</button>
@@ -229,7 +356,27 @@ function UserManagement({ token }) {
                           {!user.isVerified && (
                               <button className="text-green-600 font-semibold underline rounded-lg px-2 py-1 hover:bg-green-50 transition-colors" title="Verify" onClick={() => handleVerify(user._id)} disabled={actionLoading}>Verify</button>
                           )}
+                          {user.isSubscribed ? (
+                            <button 
+                              className="text-orange-600 font-semibold underline rounded-lg px-2 py-1 hover:bg-orange-50 transition-colors" 
+                              title="Unsubscribe" 
+                              onClick={() => handleUnsubscribe(user._id)} 
+                              disabled={actionLoading}
+                            >
+                              Unsubscribe
+                            </button>
+                          ) : (
+                            <button 
+                              className="text-green-600 font-semibold underline rounded-lg px-2 py-1 hover:bg-green-50 transition-colors" 
+                              title="Subscribe" 
+                              onClick={() => handleSubscribe(user._id)} 
+                              disabled={actionLoading}
+                            >
+                              Subscribe
+                            </button>
+                          )}
                         </td>
+                        
                       </tr>
                     );
                   })}
@@ -298,6 +445,57 @@ function UserManagement({ token }) {
             </div>
           )}
         </div>
+        {viewUser && (
+  <div className="fixed inset-0 bg-black bg-opacity-40 flex items-center justify-center z-50 font-sans">
+    <div className="bg-white rounded-2xl shadow-lg p-6 w-full max-w-md relative">
+      <button className="absolute top-2 right-2 text-gray-400 hover:text-gray-700 text-2xl" onClick={() => { setViewUser(null); setViewSub(null); }}>&times;</button>
+      <h3 className="text-xl font-bold mb-2">User Details</h3>
+      {actionLoading ? <div>Loading...</div> : actionError ? <div className="text-red-600">{actionError}</div> : (
+        <>
+          <div><b>Name:</b> {viewUser.name}</div>
+          <div><b>Email:</b> {viewUser.email}</div>
+          <div><b>Role:</b> {viewUser.role}</div>
+          <div><b>Status:</b> {viewUser.isVerified ? 'Verified' : 'Pending'}</div>
+          <div><b>Created:</b> {new Date(viewUser.createdAt).toLocaleDateString()}</div>
+          <div><b>Last Login:</b> {viewUser.lastLogin ? new Date(viewUser.lastLogin).toLocaleDateString() : 'Never'}</div>
+          <hr className="my-3" />
+          <h4 className="font-bold mb-1">Subscription Details</h4>
+          {viewUser.isSubscribed ? (
+            <>
+              <div><b>Status:</b> <span className="text-green-600 font-semibold">Active</span></div>
+              {viewUser.subscriptionExpiresAt && (
+                <div><b>Expires:</b> {new Date(viewUser.subscriptionExpiresAt).toLocaleDateString()}</div>
+              )}
+              <div className="mt-2">
+                <button 
+                  className="bg-orange-600 text-white px-3 py-1 rounded text-sm hover:bg-orange-700 transition-colors"
+                  onClick={() => handleUnsubscribe(viewUser._id)}
+                  disabled={actionLoading}
+                >
+                  Unsubscribe User
+                </button>
+              </div>
+            </>
+          ) : (
+            <>
+              <div><b>Status:</b> <span className="text-gray-500 italic">No Subscription</span></div>
+              <div className="mt-2">
+                <button 
+                  className="bg-green-600 text-white px-3 py-1 rounded text-sm hover:bg-green-700 transition-colors"
+                  onClick={() => handleSubscribe(viewUser._id)}
+                  disabled={actionLoading}
+                >
+                  Subscribe for 30 Days
+                </button>
+              </div>
+            </>
+          )}
+        </>
+      )}
+    </div>
+  </div>
+)}
+
       </main>
     </div>
   );
