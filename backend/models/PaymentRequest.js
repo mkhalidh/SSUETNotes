@@ -105,7 +105,26 @@ PaymentRequestSchema.virtual('statusBadge').get(function() {
 
 // Pre-save middleware to update updatedAt
 PaymentRequestSchema.pre('save', function(next) {
+  console.log('💾 PaymentRequest pre-save:', {
+    name: this.name,
+    email: this.email,
+    amount: this.amount,
+    receiptImage: this.receiptImage,
+    status: this.status
+  });
   this.updatedAt = Date.now();
+  next();
+});
+
+// Pre-validate middleware to log validation attempts
+PaymentRequestSchema.pre('validate', function(next) {
+  console.log('🔍 PaymentRequest pre-validate:', {
+    name: this.name,
+    email: this.email,
+    amount: this.amount,
+    receiptImage: this.receiptImage,
+    status: this.status
+  });
   next();
 });
 

@@ -5,7 +5,7 @@ const fs = require("fs");
 // Ensure upload directories exist
 const createUploadDirs = () => {
   const baseDir = path.join(__dirname, "..", "uploads");
-  const subDirs = ["pdfs", "documents", "videos"];
+  const subDirs = ["pdfs", "documents", "videos", "receipts"];
 
   // Create main upload directory
   if (!fs.existsSync(baseDir)) {
@@ -38,26 +38,52 @@ const storage = multer.diskStorage({
     } else if (file.mimetype.includes("word")) {
       uploadDir = path.join(uploadDir, "documents");
     } else if (file.mimetype.startsWith("image/")) {
-      uploadDir = path.join(uploadDir, "notifications");
-      // Ensure notifications directory exists
+      // Check if this is a receipt upload (from payment-proof route)
+      if (req.path && req.path.includes('payment-proof')) {
+        uploadDir = path.join(uploadDir, "receipts");
+      } else {
+        uploadDir = path.join(uploadDir, "notifications");
+      }
+      // Ensure directory exists
       if (!fs.existsSync(uploadDir)) {
         fs.mkdirSync(uploadDir, { recursive: true });
       }
     }
+    
+    console.log('📂 File destination:', {
+      originalname: file.originalname,
+      mimetype: file.mimetype,
+      path: req.path,
+      destination: uploadDir
+    });
+    
     cb(null, uploadDir);
   },
   filename: function (req, file, cb) {
     // Create unique filename
     const uniqueSuffix = Date.now() + "-" + Math.round(Math.random() * 1e9);
-    cb(
-      null,
-      file.fieldname + "-" + uniqueSuffix + path.extname(file.originalname)
-    );
+    const filename = file.fieldname + "-" + uniqueSuffix + path.extname(file.originalname);
+    
+    console.log('📝 File filename:', {
+      originalname: file.originalname,
+      fieldname: file.fieldname,
+      filename: filename
+    });
+    
+    cb(null, filename);
   },
 });
 
 // File filter
 const fileFilter = (req, file, cb) => {
+  console.log('📁 File upload attempt:', {
+    fieldname: file.fieldname,
+    originalname: file.originalname,
+    mimetype: file.mimetype,
+    size: file.size,
+    path: req.path
+  });
+
   // Accept only specific file types
   const allowedTypes = [
     "application/pdf",
@@ -73,8 +99,10 @@ const fileFilter = (req, file, cb) => {
   ];
 
   if (allowedTypes.includes(file.mimetype) || file.mimetype.startsWith('image/')) {
+    console.log('✅ File type accepted:', file.mimetype);
     cb(null, true);
   } else {
+    console.log('❌ File type rejected:', file.mimetype);
     cb(
       new Error(
         "Invalid file type. Only PDF, Word documents, videos, and images are allowed."

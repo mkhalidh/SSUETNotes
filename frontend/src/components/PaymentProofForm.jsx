@@ -120,7 +120,7 @@ const PaymentProofForm = () => {
             id="name"
             name="name"
             onChange={handleInputChange}
-            value={senderName}
+   value={senderName}
               readOnly
               className="w-full border rounded-lg px-3 py-2 bg-gray-100 cursor-not-allowed font-sans text-base"
             placeholder="Enter your full name"
