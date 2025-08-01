@@ -482,7 +482,7 @@ const StudentDashboard = () => {
             <h2 className="text-2xl font-bold mb-6 text-[#3b82f6]">Payment Verification</h2>
             
             {/* Debug component - remove in production */}
-            {/* <AuthDebug /> */}
+            <AuthDebug />
             
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
               <div className="bg-white rounded-2xl shadow-lg p-8">
