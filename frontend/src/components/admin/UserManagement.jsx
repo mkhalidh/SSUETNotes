@@ -30,6 +30,7 @@ function UserManagement({ token }) {
   const [editUser, setEditUser] = useState(null);
   const [editName, setEditName] = useState('');
   const [editRole, setEditRole] = useState('student');
+  // const [editPhone, setEditPhone] = useState('');
   const [actionLoading, setActionLoading] = useState(false);
   const [actionError, setActionError] = useState(null);
 
@@ -98,6 +99,7 @@ function UserManagement({ token }) {
       setEditUser(userRes.data.data);
       setEditName(userRes.data.data.name);
       setEditRole(userRes.data.data.role);
+      // setEditPhone(userRes.data.data.phone || '');
     } catch (err) {
       setActionError(err.response?.data?.message || 'Failed to load user for edit');
     } finally {
@@ -108,7 +110,11 @@ function UserManagement({ token }) {
     setActionLoading(true);
     setActionError(null);
     try {
-      await axios.put(`/api/users/${editUser._id}`, { name: editName, role: editRole }, { headers: { Authorization: `Bearer ${token}` } });
+      await axios.put(`/api/users/${editUser._id}`, { 
+        name: editName, 
+        role: editRole,
+        phone: editPhone
+      }, { headers: { Authorization: `Bearer ${token}` } });
       setEditUser(null);
       fetchUsers();
       toast.success('User updated successfully!');
@@ -233,6 +239,25 @@ function UserManagement({ token }) {
     }
   };
 
+  // Verify phone number logic
+  // const handleVerifyPhone = async (userId) => {
+  //   if (!window.confirm('Are you sure you want to verify this user\'s phone number?')) return;
+  //   setActionLoading(true);
+  //   setActionError(null);
+  //   try {
+  //     await axios.put(`/api/users/${userId}`, { 
+  //       isPhoneVerified: true 
+  //     }, { headers: { Authorization: `Bearer ${token}` } });
+  //     fetchUsers();
+  //     toast.success('Phone number verified successfully!');
+  //   } catch (err) {
+  //     setActionError(err.response?.data?.message || 'Failed to verify phone number');
+  //     toast.error(err.response?.data?.message || 'Failed to verify phone number');
+  //   } finally {
+  //     setActionLoading(false);
+  //   }
+  // };  
+
   return (
     <div className="min-h-screen flex flex-col bg-[#f5f6fa] font-sans">
       <Helmet>
@@ -316,6 +341,8 @@ function UserManagement({ token }) {
                     <th className="p-2 text-left font-bold">Role</th>
                     <th className="p-2 text-left font-bold">Status</th>
                     <th className="p-2 text-left font-bold">Subscription</th>
+                    <th className="p-2 text-left font-bold">Whatsapp Number</th>
+
                     <th className="p-2 text-left font-bold">Actions</th>
                   </tr>
                 </thead>
@@ -348,6 +375,20 @@ function UserManagement({ token }) {
                             <span className="text-gray-500 italic">None</span>
                           )}
                         </td>
+                        <td className="p-2 font-sans">
+                          {user.phone ? (
+                            <div className="flex flex-col gap-1">
+                              <span className="text-gray-800">{user.phone}</span>
+                              {user.isPhoneVerified ? (
+                                <span className="text-xs text-green-600">✓ Verified</span>
+                              ) : (
+                                <span className="text-xs text-yellow-600">⚠ Not Verified</span>
+                              )}
+                            </div>
+                          ) : (
+                            <span className="text-gray-500 italic">Not provided</span>
+                          )}
+                        </td>
 
                         <td className="p-2 flex gap-2 flex-wrap font-sans">
                             <button className="text-[#6c63ff] font-semibold underline rounded-lg px-2 py-1 hover:bg-[#ecebfc] transition-colors" title="View" onClick={() => handleView(user._id)}>View</button>
@@ -373,6 +414,16 @@ function UserManagement({ token }) {
                               disabled={actionLoading}
                             >
                               Subscribe
+                            </button>
+                          )}
+                          {user.phone && !user.isPhoneVerified && (
+                            <button 
+                              className="text-blue-600 font-semibold underline rounded-lg px-2 py-1 hover:bg-blue-50 transition-colors" 
+                              title="Verify Phone" 
+                              onClick={() => handleVerifyPhone(user._id)} 
+                              disabled={actionLoading}
+                            >
+                              Verify Phone
                             </button>
                           )}
                         </td>
@@ -407,6 +458,19 @@ function UserManagement({ token }) {
                     <div><b>Name:</b> {viewUser.name}</div>
                     <div><b>Email:</b> {viewUser.email}</div>
                     <div><b>Role:</b> {viewUser.role}</div>
+                              <div><b>Phone:</b> {viewUser.phone || 'Not provided'}</div>
+          <div><b>Phone Verified:</b> {viewUser.isPhoneVerified ? 'Yes' : 'No'}</div>
+          {viewUser.phone && !viewUser.isPhoneVerified && (
+            <div className="mt-2">
+              <button 
+                className="bg-blue-600 text-white px-3 py-1 rounded text-sm hover:bg-blue-700 transition-colors"
+                onClick={() => handleVerifyPhone(viewUser._id)}
+                disabled={actionLoading}
+              >
+                Verify Phone Number
+              </button>
+            </div>
+          )}
                     <div><b>Status:</b> {viewUser.isVerified ? 'Verified' : 'Pending'}</div>
                     <div><b>Created:</b> {new Date(viewUser.createdAt).toLocaleDateString()}</div>
                     <div><b>Last Login:</b> {viewUser.lastLogin ? new Date(viewUser.lastLogin).toLocaleDateString() : 'Never'}</div>
@@ -434,6 +498,16 @@ function UserManagement({ token }) {
                           <option key={r.value} value={r.value}>{r.label}</option>
                         ))}
                       </select>
+                    </div>
+                    <div className="mb-2">
+                      <label className="block mb-1 font-semibold">Phone Number</label>
+                      <input 
+                        className="border rounded-lg px-3 py-2 w-full font-sans text-base" 
+                        value={editPhone} 
+                        onChange={e => setEditPhone(e.target.value)} 
+                        placeholder="Enter phone number"
+                        type="tel"
+                      />
                     </div>
                     <div className="flex gap-2 mt-4">
                       <button type="submit" className="bg-[#6c63ff] text-white px-4 py-2 rounded-lg font-semibold hover:bg-[#5ad1e6] transition-colors">Save</button>
