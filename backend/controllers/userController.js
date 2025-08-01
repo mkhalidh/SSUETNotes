@@ -1309,3 +1309,121 @@ exports.verifyEmailOtp = asyncHandler(async (req, res, next) => {
   await Otp.deleteMany({ email: user.email, type: 'email' });
   res.json({ success: true, message: 'Email verified successfully' });
 });
+
+// @desc    Get user subscription status
+// @route   GET /api/users/subscription-status
+// @access  Private
+exports.getSubscriptionStatus = async (req, res) => {
+  try {
+    const user = await User.findById(req.user.id);
+    
+    if (!user) {
+      return res.status(404).json({
+        success: false,
+        message: "User not found"
+      });
+    }
+
+    const isInTrial = user.isInTrialPeriod();
+    const trialDaysRemaining = user.getTrialDaysRemaining();
+    const canAccessVideos = user.canAccessVideos();
+    const hasActiveSubscription = user.hasActiveSubscription();
+
+    const subscriptionStatus = {
+      plan: user.subscription.plan,
+      isActive: user.subscription.isActive,
+      startDate: user.subscription.startDate,
+      endDate: user.subscription.endDate,
+      isInTrial,
+      trialDaysRemaining,
+      canAccessVideos,
+      hasActiveSubscription,
+      autoRenew: user.subscription.autoRenew
+    };
+
+    res.status(200).json({
+      success: true,
+      data: subscriptionStatus
+    });
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      message: "Error fetching subscription status",
+      error: error.message
+    });
+  }
+};
+
+// @desc    Admin update user subscription
+// @route   PUT /api/users/:id/subscription
+// @access  Private/Admin
+exports.updateUserSubscription = asyncHandler(async (req, res, next) => {
+  try {
+    const { subscription, isSubscribed, subscriptionExpiresAt, subscriptionPlan, subscriptionId } = req.body;
+    
+    console.log('🔄 Admin updating user subscription:', {
+      userId: req.params.id,
+      subscription,
+      isSubscribed,
+      subscriptionExpiresAt,
+      subscriptionPlan,
+      subscriptionId
+    });
+    
+    const user = await User.findById(req.params.id);
+    
+    if (!user) {
+      return next(new ErrorResponse('User not found', 404));
+    }
+
+    console.log('📋 Current user subscription:', user.subscription);
+
+    // Update subscription fields
+    const updateData = {};
+    
+    if (subscription !== undefined) {
+      updateData.subscription = subscription;
+    }
+    
+    if (isSubscribed !== undefined) {
+      updateData.isSubscribed = isSubscribed;
+    }
+    
+    if (subscriptionExpiresAt !== undefined) {
+      updateData.subscriptionExpiresAt = subscriptionExpiresAt;
+    }
+    
+    if (subscriptionPlan !== undefined) {
+      updateData.subscriptionPlan = subscriptionPlan;
+    }
+    
+    if (subscriptionId !== undefined) {
+      updateData.subscriptionId = subscriptionId;
+    }
+
+    console.log('📝 Update data:', updateData);
+
+    const updatedUser = await User.findByIdAndUpdate(
+      req.params.id,
+      updateData,
+      {
+        new: true,
+        runValidators: true
+      }
+    ).select('-password');
+
+    console.log('✅ Updated user subscription:', updatedUser.subscription);
+
+    res.status(200).json({
+      success: true,
+      data: updatedUser
+    });
+  } catch (error) {
+    console.error('❌ Error updating user subscription:', error);
+    res.status(500).json({
+      success: false,
+      message: "Error updating user subscription",
+      error: error.message,
+    });
+  }
+});

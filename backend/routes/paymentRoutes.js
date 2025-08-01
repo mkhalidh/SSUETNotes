@@ -10,7 +10,9 @@ const {
   updatePayment,
   deletePayment,
   getPaymentAnalytics,
+  submitPaymentProof
 } = require("../controllers/paymentController");
+const upload = require("../middleware/upload");
 
 const router = express.Router();
 
@@ -18,6 +20,7 @@ const router = express.Router();
 router.post("/process", protect, processPayment);
 router.get("/verify/:paymentId", protect, verifyPayment);
 router.get("/history", protect, getPaymentHistory);
+router.post("/payment-proof", protect, upload.single('receipt'), submitPaymentProof);
 
 // Admin routes
 router.get("/", protect, authorize("admin"), getAllPayments);

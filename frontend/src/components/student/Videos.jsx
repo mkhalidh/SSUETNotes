@@ -6,6 +6,7 @@ import { useNavigate } from 'react-router-dom';
 import Hashids from 'hashids';
 
 import Loader from './Loader';
+import VideoAccessRestriction from '../VideoAccessRestriction';
 
 const semesters = [
   '', '1', '2', '3', '4', '5', '6', '7', '8'
@@ -30,6 +31,7 @@ const Videos = ({ token }) => {
   const [total, setTotal] = useState(0);
   const [loadingPage, setLoadingPage] = useState(false);
   const [videoModal, setVideoModal] = useState({ open: false, url: '', title: '' });
+  const [accessRestricted, setAccessRestricted] = useState(false);
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -41,6 +43,8 @@ const Videos = ({ token }) => {
     if (reset) setLoading(true);
     else setLoadingPage(true);
     setError(null);
+    setAccessRestricted(false);
+    
     try {
       const params = new URLSearchParams();
       params.append('fileType', 'video');
@@ -51,13 +55,18 @@ const Videos = ({ token }) => {
       if (semester) params.append('semester', semester);
       if (technology) params.append('technology', technology);
       if (subject) params.append('subject', subject);
+      
       const res = await axios.get(`/api/teacher-content/public/filter?${params.toString()}`);
       const newVideos = res.data.data || [];
       setTotal(res.data.total || 0);
       setVideos(newVideos);
       setHasMore(newVideos.length === PAGE_SIZE);
     } catch (err) {
-      setError(err.response?.data?.message || 'Failed to load videos');
+      if (err.response?.status === 403 && err.response?.data?.requiresPayment) {
+        setAccessRestricted(true);
+      } else {
+        setError(err.response?.data?.message || 'Failed to load videos');
+      }
     } finally {
       setLoading(false);
       setLoadingPage(false);
@@ -100,6 +109,11 @@ const Videos = ({ token }) => {
     if (newPage === page) return;
     setPage(newPage); // This will trigger useEffect and fetchVideos
   };
+
+  // If access is restricted, show the restriction component
+  if (accessRestricted) {
+    return <VideoAccessRestriction />;
+  }
 
   return (
     <div className="w-full relative">

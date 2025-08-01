@@ -12,35 +12,77 @@ const checkSubscriptionExpiration = async (req, res, next) => {
       return next();
     }
 
-    // Check if subscription has expired
-    if (user.isSubscribed && user.subscriptionExpiresAt && new Date() > user.subscriptionExpiresAt) {
-      // Update user subscription status
-      user.isSubscribed = false;
-      user.subscriptionExpiresAt = null;
-      user.subscription = {
-        ...user.subscription,
-        isActive: false,
-        endDate: null
-      };
-      user.subscriptionPlan = null;
+    // Check if trial has expired and update status
+    if (user.subscription.plan === "trial" && user.subscription.isActive) {
+      if (new Date() > user.subscription.endDate) {
+        // Trial has expired, update status
+        user.subscription.isActive = false;
+        await user.save();
+        
+        console.log(`🔄 User ${user.email} trial expired`);
+        
+        // Update request user object
+        req.user.subscription = user.subscription;
+      }
+    }
+
+    // Check if paid subscription has expired
+    if ((user.subscription.plan === "monthly" || user.subscription.plan === "yearly") && 
+        user.subscription.isActive && 
+        new Date() > user.subscription.endDate) {
       
+      user.subscription.isActive = false;
       await user.save();
       
-      console.log(`🔄 User ${user.email} subscription expired and has been deactivated`);
+      console.log(`🔄 User ${user.email} subscription expired`);
       
-      // Add subscription status to request for frontend use
-      req.user.isSubscribed = false;
-      req.user.subscriptionExpiresAt = null;
-    } else {
-      // Update request user object with current subscription status
-      req.user.isSubscribed = user.isSubscribed;
-      req.user.subscriptionExpiresAt = user.subscriptionExpiresAt;
+      // Update request user object
+      req.user.subscription = user.subscription;
     }
 
     next();
   } catch (error) {
     console.error('Error checking subscription expiration:', error);
     next(); // Continue even if there's an error
+  }
+};
+
+// Middleware to require video access (trial or paid subscription)
+const requireVideoAccess = async (req, res, next) => {
+  try {
+    if (!req.user) {
+      return res.status(401).json({
+        success: false,
+        error: "Authentication required"
+      });
+    }
+
+    const user = await User.findById(req.user.id);
+    if (!user) {
+      return res.status(404).json({
+        success: false,
+        error: "User not found"
+      });
+    }
+
+    // Check if user can access videos
+    if (!user.canAccessVideos()) {
+      return res.status(403).json({
+        success: false,
+        error: "Video access restricted",
+        message: "Your trial has expired. Please pay 500 PKR for the monthly plan to access all videos.",
+        requiresPayment: true,
+        trialExpired: user.subscription.plan === "trial" && !user.isInTrialPeriod()
+      });
+    }
+
+    next();
+  } catch (error) {
+    console.error('Error checking video access:', error);
+    return res.status(500).json({
+      success: false,
+      error: "Internal server error"
+    });
   }
 };
 
@@ -98,5 +140,6 @@ const requireActiveSubscription = async (req, res, next) => {
 
 module.exports = {
   checkSubscriptionExpiration,
-  requireActiveSubscription
+  requireActiveSubscription,
+  requireVideoAccess
 }; 

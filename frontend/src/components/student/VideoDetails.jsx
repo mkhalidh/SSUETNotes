@@ -4,6 +4,7 @@ import axios from 'axios';
 import Hls from 'hls.js';
 import Hashids from 'hashids';
 import Loader from './Loader';
+import VideoAccessRestriction from '../VideoAccessRestriction';
 
 const hashids = new Hashids('ssuet2023+', 50); // Use a secret salt
 
@@ -13,12 +14,14 @@ const VideoDetails = () => {
   const [video, setVideo] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [accessRestricted, setAccessRestricted] = useState(false);
   const videoRef = useRef();
   const [videoReady, setVideoReady] = useState(false);
 
   useEffect(() => {
     setLoading(true);
     setError(null);
+    setAccessRestricted(false);
     setVideoReady(false); // Reset video ready state on new load
 
     axios.get(`/api/teacher-content/public/${decodedId}`)
@@ -26,7 +29,13 @@ const VideoDetails = () => {
         console.log("API response:", res);
         setVideo(res.data.data);
       })
-      .catch(() => setError("Failed to load video."))
+      .catch((err) => {
+        if (err.response?.status === 403 && err.response?.data?.requiresPayment) {
+          setAccessRestricted(true);
+        } else {
+          setError("Failed to load video.");
+        }
+      })
       .finally(() => setLoading(false));
   }, [decodedId]);
 
@@ -60,6 +69,7 @@ const VideoDetails = () => {
   }, [video]);
 
   if (loading) return <Loader text="fetching data..." fullScreen />;
+  if (accessRestricted) return <VideoAccessRestriction />;
   if (error || !video) return <div className="flex justify-center items-center h-96 text-red-500">{error || 'Video not found.'}</div>;
 
   return (

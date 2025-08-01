@@ -212,8 +212,8 @@ const connectDB = async () => {
           name: 'Free Trial',
           type: 'trial',
           price: 0,
-          duration: 7,
-          description: 'Try our premium features for 7 days, no payment required',
+          duration: 3,
+          description: 'Try our premium features for 3 days, no payment required',
           features: [
             'Limited access to notes',
             'Limited access to videos',

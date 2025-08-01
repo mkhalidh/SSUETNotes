@@ -62,7 +62,7 @@ const PaymentProofForm = () => {
         formDataToSend.append('receipt', receipt);
       }
 
-      const response = await axios.post('/api/payment-proof', formDataToSend, {
+      const response = await axios.post('/api/payments/payment-proof', formDataToSend, {
         headers: {
           'Content-Type': 'multipart/form-data'
         }

@@ -1,6 +1,5 @@
 const express = require("express");
 const {
- 
   loginUser,
   getMe,
   updateDetails,
@@ -29,7 +28,9 @@ const {
   sendOtp,
   verifyOtp,
   sendEmailOtp,
-  verifyEmailOtp
+  verifyEmailOtp,
+  getSubscriptionStatus,
+  updateUserSubscription
 } = require("../controllers/userController");
 
 
@@ -52,6 +53,7 @@ router.put("/me", protect, updateDetails);
 router.put("/updatepassword", protect, updatePassword);
 router.put("/profile-image", protect, updateProfileImage);
 router.put("/subscription", protect, updateSubscription);
+router.get("/subscription-status", protect, getSubscriptionStatus);
 
 // Add route for active users today (admin only) -- moved above parameterized routes
 router.get("/active-today", protect, authorize("admin"), getActiveUsersToday);
@@ -67,6 +69,9 @@ router.get("/role/:role?", protect, authorize("admin"), getUsersByRole);
 
 // Get specific user by ID (admin only)
 router.get("/:id", protect, authorize("admin"), getUserProfile);
+
+// Update user subscription (admin only)
+router.put("/:id/subscription", protect, authorize("admin"), updateUserSubscription);
 
 // Advanced user management routes (Admin only)
 router.route("/advanced").get(protect, authorize("admin"), getAdvancedUserList);

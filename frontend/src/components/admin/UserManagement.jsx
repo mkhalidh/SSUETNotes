@@ -174,6 +174,24 @@ function UserManagement({ token }) {
         status: 'active',
         adminNotes: 'Manually subscribed by admin'
       }, { headers: { Authorization: `Bearer ${token}` } });
+      
+      // Update user subscription status using the new endpoint
+      const monthlyEndDate = new Date();
+      monthlyEndDate.setDate(monthlyEndDate.getDate() + 30);
+      
+      await axios.put(`/api/users/${userId}/subscription`, {
+        isSubscribed: true,
+        subscriptionExpiresAt: monthlyEndDate,
+        subscription: {
+          plan: 'monthly',
+          isActive: true,
+          startDate: new Date(),
+          endDate: monthlyEndDate,
+          autoRenew: false
+        },
+        subscriptionPlan: 'monthly'
+      }, { headers: { Authorization: `Bearer ${token}` } });
+      
       fetchUsers();
       toast.success('User subscribed successfully for 30 days!');
     } catch (err) {
@@ -214,23 +232,29 @@ function UserManagement({ token }) {
             status: 'cancelled',
             autoRenew: false
           }, { headers: { Authorization: `Bearer ${token}` } });
-        } else {
-          // If no active subscription found, just update the user directly
-          await axios.put(`/api/users/${userId}`, {
-            isSubscribed: false,
-            subscriptionExpiresAt: null
-          }, { headers: { Authorization: `Bearer ${token}` } });
         }
-      } else {
-        // If no subscription found, just update the user directly
-        await axios.put(`/api/users/${userId}`, {
-          isSubscribed: false,
-          subscriptionExpiresAt: null
-        }, { headers: { Authorization: `Bearer ${token}` } });
       }
       
+      // Reset user subscription to trial status using the new endpoint
+      const trialEndDate = new Date();
+      trialEndDate.setDate(trialEndDate.getDate() + 3);
+      
+      await axios.put(`/api/users/${userId}/subscription`, {
+        isSubscribed: false,
+        subscriptionExpiresAt: null,
+        subscription: {
+          plan: 'trial',
+          isActive: true,
+          startDate: new Date(),
+          endDate: trialEndDate,
+          autoRenew: false
+        },
+        subscriptionPlan: null,
+        subscriptionId: null
+      }, { headers: { Authorization: `Bearer ${token}` } });
+      
       fetchUsers();
-      toast.success('User unsubscribed successfully!');
+      toast.success('User unsubscribed successfully and reset to trial!');
     } catch (err) {
       setActionError(err.response?.data?.message || 'Failed to unsubscribe user');
       toast.error(err.response?.data?.message || 'Failed to unsubscribe user');

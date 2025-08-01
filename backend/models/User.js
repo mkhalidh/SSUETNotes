@@ -67,15 +67,26 @@ emailVerifiedAt: {
     subscription: {
       plan: {
         type: String,
-        enum: ["free", "monthly", "yearly"],
-        default: "free",
+        enum: ["trial", "monthly", "yearly"],
+        default: "trial",
       },
       isActive: {
         type: Boolean,
-        default: false,
+        default: true,
       },
-      startDate: Date,
-      endDate: Date,
+      startDate: {
+        type: Date,
+        default: Date.now,
+      },
+      endDate: {
+        type: Date,
+        default: function() {
+          // Set trial end date to 3 days from creation
+          const trialEnd = new Date();
+          trialEnd.setDate(trialEnd.getDate() + 3);
+          return trialEnd;
+        },
+      },
       autoRenew: {
         type: Boolean,
         default: false,
@@ -280,11 +291,7 @@ UserSchema.methods.matchPassword = async function (enteredPassword) {
 
 // Check if user subscription is active
 UserSchema.methods.hasActiveSubscription = function () {
-  if (this.subscription.plan === "free") {
-    return false;
-  }
-
-  if (!this.subscription.endDate) {
+  if (!this.subscription.isActive || !this.subscription.endDate) {
     return false;
   }
 
@@ -293,11 +300,40 @@ UserSchema.methods.hasActiveSubscription = function () {
 
 // Check if user is in trial period
 UserSchema.methods.isInTrialPeriod = function () {
-  if (!this.subscription.isActive || !this.subscription.endDate) {
+  if (this.subscription.plan !== "trial" || !this.subscription.isActive || !this.subscription.endDate) {
     return false;
   }
 
   return new Date(this.subscription.endDate) > new Date();
+};
+
+// Check if user can access videos (trial or paid subscription)
+UserSchema.methods.canAccessVideos = function () {
+  // Allow access if trial is active
+  if (this.isInTrialPeriod()) {
+    return true;
+  }
+  
+  // Allow access if paid subscription is active
+  if (this.subscription.plan === "monthly" || this.subscription.plan === "yearly") {
+    return this.hasActiveSubscription();
+  }
+  
+  return false;
+};
+
+// Get trial days remaining
+UserSchema.methods.getTrialDaysRemaining = function () {
+  if (!this.isInTrialPeriod()) {
+    return 0;
+  }
+  
+  const now = new Date();
+  const endDate = new Date(this.subscription.endDate);
+  const diffTime = endDate - now;
+  const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+  
+  return Math.max(0, diffDays);
 };
 
 // Add getResetPasswordToken method

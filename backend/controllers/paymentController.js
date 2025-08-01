@@ -5,6 +5,7 @@ const User = require("../models/User");
 const Subscription = require("../models/Subscription");
 const ErrorResponse = require("../utils/errorResponse");
 const asyncHandler = require("../middleware/async");
+const PaymentRequest = require("../models/PaymentRequest"); // Added PaymentRequest model
 
 // @desc    Process a payment
 // @route   POST /api/payments/process
@@ -347,3 +348,81 @@ exports.getPaymentAnalytics = asyncHandler(async (req, res, next) => {
     },
   });
 });
+
+// @desc    Submit payment proof and update subscription
+// @route   POST /api/payment-proof
+// @access  Private
+exports.submitPaymentProof = async (req, res) => {
+  try {
+    const { name, email, amount, paymentDate } = req.body;
+    const receipt = req.file;
+
+    // Validate required fields
+    if (!name || !email || !amount || !paymentDate || !receipt) {
+      return res.status(400).json({
+        success: false,
+        message: "All fields are required including receipt"
+      });
+    }
+
+    // Validate amount (should be 500 PKR for monthly plan)
+    if (parseFloat(amount) !== 500) {
+      return res.status(400).json({
+        success: false,
+        message: "Amount must be 500 PKR for monthly plan"
+      });
+    }
+
+    // Find user by email
+    const user = await User.findOne({ email });
+    if (!user) {
+      return res.status(404).json({
+        success: false,
+        message: "User not found"
+      });
+    }
+
+    // Create payment request
+    const paymentRequest = await PaymentRequest.create({
+      user: user._id,
+      name,
+      email,
+      amount: parseFloat(amount),
+      paymentDate: new Date(paymentDate),
+      receipt: receipt.filename,
+      status: 'pending',
+      plan: 'monthly'
+    });
+
+    // Update user subscription to monthly plan
+    const monthlyEndDate = new Date();
+    monthlyEndDate.setDate(monthlyEndDate.getDate() + 30);
+
+    user.subscription = {
+      plan: 'monthly',
+      isActive: true,
+      startDate: new Date(),
+      endDate: monthlyEndDate,
+      autoRenew: false
+    };
+
+    await user.save();
+
+    res.status(200).json({
+      success: true,
+      message: "Payment proof submitted successfully. Your subscription has been updated to monthly plan.",
+      data: {
+        paymentRequestId: paymentRequest._id,
+        subscription: user.subscription
+      }
+    });
+
+  } catch (error) {
+    console.error('Payment proof submission error:', error);
+    res.status(500).json({
+      success: false,
+      message: "Error submitting payment proof",
+      error: error.message
+    });
+  }
+};

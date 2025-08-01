@@ -21,6 +21,7 @@ import Videos from '../components/student/Videos';
 import VideoDetails from '../components/student/VideoDetails';
 import SavedContent from '../components/student/SavedContent';
 import ProfileSection from '../components/student/ProfileSection';
+import SubscriptionStatus from '../components/SubscriptionStatus';
 import { io } from 'socket.io-client';
 import FeedbackForm from '../components/student/FeedbackForm';
 import FeedbackHistory from '../components/student/FeedbackHistory';
@@ -341,7 +342,10 @@ const StudentDashboard = () => {
           ) : (
             <UserIcon className="w-12 h-12 rounded-full bg-white text-[#3b82f6] p-2 border-2 border-white shadow" />
           )}
-          <span className="text-2xl font-bold tracking-tight">Welcome, {user?.name || 'Student'}</span>
+          <div className="flex flex-col">
+            <span className="text-2xl font-bold tracking-tight">Welcome, {user?.name || 'Student'}</span>
+            <SubscriptionStatus />
+          </div>
         </div>
         <div className="flex items-center gap-4 relative">
           <button

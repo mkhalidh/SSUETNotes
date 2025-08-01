@@ -17,6 +17,7 @@ const AdminDashboard = lazy(() => import('./pages/AdminDashboard'));
 const NotFound = lazy(() => import('./pages/NotFound'));
 const AdminRegister = lazy(() => import('./pages/AdminRegister'));
 const ResetPassword = lazy(() => import('./pages/ResetPassword'));
+const PaymentProof = lazy(() => import('./pages/PaymentProof'));
 
 function App() {
   const dispatch = useDispatch();
@@ -60,6 +61,7 @@ function App() {
                 <AdminDashboard />
               </RoleBasedRoute>
             } />
+            <Route path="/payment-proof" element={<PaymentProof />} />
           </Route>
           <Route path="*" element={<NotFound />} />
         </Routes>
