@@ -42,9 +42,14 @@ const NotePreview = ({ token }) => {
   // Handle Google Docs / file preview
   const fileURL = note.fileUrl;
   let previewURL = fileURL;
-  if (fileURL?.includes('drive.google.com')) {
-    previewURL = `https://docs.google.com/gview?url=${encodeURIComponent(fileURL)}&embedded=true`;
+  if (fileURL?.includes('drive.google.com/file/d/')) {
+    const fileIdMatch = fileURL.match(/\/d\/([a-zA-Z0-9_-]+)\//);
+    const fileId = fileIdMatch?.[1];
+    if (fileId) {
+      previewURL = `https://drive.google.com/file/d/${fileId}/preview`;
+    }
   }
+  
 
   return (
     <div className="w-full max-w-5xl mx-auto p-6">
