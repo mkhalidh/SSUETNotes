@@ -34,13 +34,13 @@ router.get("/notes/:id", getNoteById);
 router.get("/preview/:id", protect, previewTeacherContent); // Now requires auth
 
 // Public routes for students to access approved content
-router.get("/public/filter", getPublicTeacherContent);
-router.get("/public/count", getPublicContentCount);
-router.get("/public/featured", (req, res, next) => {
+router.get("/public/filter", protect, getPublicTeacherContent);
+router.get("/public/count", protect, getPublicContentCount);
+router.get("/public/featured", protect, (req, res, next) => {
   req.query.featured = 'true';
   next();
 }, getPublicTeacherContent);
-router.get("/public/:id", getPublicContentById);
+router.get("/public/:id", protect, getPublicContentById);
 
 // Teacher-specific routes
 const teacherRouter = express.Router();

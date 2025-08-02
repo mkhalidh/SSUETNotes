@@ -3,41 +3,45 @@ import { useEffect, useState, useRef } from 'react';
 import axios from 'axios';
 import Hls from 'hls.js';
 import Hashids from 'hashids';
+import { useSelector } from 'react-redux';
 import Loader from './Loader';
-import VideoAccessRestriction from '../VideoAccessRestriction';
+import TrialExpiredModal from '../TrialExpiredModal';
 
 const hashids = new Hashids('ssuet2023+', 50); // Use a secret salt
 
 const VideoDetails = () => {
   const { id } = useParams();
+  const { token } = useSelector((state) => state.auth) || {};
   const decodedId = hashids.decodeHex(id);
   const [video, setVideo] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
-  const [accessRestricted, setAccessRestricted] = useState(false);
+  const [showTrialExpiredModal, setShowTrialExpiredModal] = useState(false);
   const videoRef = useRef();
   const [videoReady, setVideoReady] = useState(false);
 
   useEffect(() => {
     setLoading(true);
     setError(null);
-    setAccessRestricted(false);
+    setShowTrialExpiredModal(false);
     setVideoReady(false); // Reset video ready state on new load
 
-    axios.get(`/api/teacher-content/public/${decodedId}`)
+    axios.get(`/api/teacher-content/public/${decodedId}`, {
+      headers: { Authorization: `Bearer ${token}` }
+    })
       .then((res) => {
         console.log("API response:", res);
         setVideo(res.data.data);
       })
       .catch((err) => {
         if (err.response?.status === 403 && err.response?.data?.requiresPayment) {
-          setAccessRestricted(true);
+          setShowTrialExpiredModal(true);
         } else {
           setError("Failed to load video.");
         }
       })
       .finally(() => setLoading(false));
-  }, [decodedId]);
+  }, [decodedId, token]);
 
   useEffect(() => {
     if (!video?.fileUrl || !videoRef.current) return;
@@ -69,11 +73,16 @@ const VideoDetails = () => {
   }, [video]);
 
   if (loading) return <Loader text="fetching data..." fullScreen />;
-  if (accessRestricted) return <VideoAccessRestriction />;
   if (error || !video) return <div className="flex justify-center items-center h-96 text-red-500">{error || 'Video not found.'}</div>;
 
   return (
     <div className="max-w-5xl mx-auto p-6">
+      {/* Trial Expired Modal */}
+      <TrialExpiredModal 
+        isOpen={showTrialExpiredModal} 
+        onClose={() => setShowTrialExpiredModal(false)} 
+      />
+      
       <div className="aspect-video mb-6 rounded-xl overflow-hidden bg-black relative">
         <video
           ref={videoRef}

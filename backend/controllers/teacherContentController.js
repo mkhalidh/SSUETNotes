@@ -876,6 +876,32 @@ exports.getPublicContentById = asyncHandler(async (req, res, next) => {
     );
   }
 
+  // Check if this is video content and user has access
+  if (content.fileType && content.fileType.toLowerCase().includes('video')) {
+    // Get user from database
+    const User = require('../models/User');
+    const user = await User.findById(req.user.id);
+    
+    if (!user) {
+      return res.status(404).json({
+        success: false,
+        error: "User not found"
+      });
+    }
+
+    // Check if user can access videos
+    if (!user.canAccessVideos()) {
+      return res.status(403).json({
+        success: false,
+        error: "Video access restricted",
+        message: "Your trial has expired. Please pay 500 PKR for the monthly plan to access all videos.",
+        requiresPayment: true,
+        trialExpired: user.subscription.plan === "trial" && !user.isInTrialPeriod(),
+        redirectTo: "/student/payment"
+      });
+    }
+  }
+
   // Increment view count
   content.viewCount += 1;
   await content.save();

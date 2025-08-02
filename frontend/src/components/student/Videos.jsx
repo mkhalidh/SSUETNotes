@@ -6,7 +6,7 @@ import { useNavigate } from 'react-router-dom';
 import Hashids from 'hashids';
 
 import Loader from './Loader';
-import VideoAccessRestriction from '../VideoAccessRestriction';
+import TrialExpiredModal from '../TrialExpiredModal';
 
 const semesters = [
   '', '1', '2', '3', '4', '5', '6', '7', '8'
@@ -31,7 +31,7 @@ const Videos = ({ token }) => {
   const [total, setTotal] = useState(0);
   const [loadingPage, setLoadingPage] = useState(false);
   const [videoModal, setVideoModal] = useState({ open: false, url: '', title: '' });
-  const [accessRestricted, setAccessRestricted] = useState(false);
+  const [showTrialExpiredModal, setShowTrialExpiredModal] = useState(false);
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -43,7 +43,6 @@ const Videos = ({ token }) => {
     if (reset) setLoading(true);
     else setLoadingPage(true);
     setError(null);
-    setAccessRestricted(false);
     
     try {
       const params = new URLSearchParams();
@@ -56,17 +55,15 @@ const Videos = ({ token }) => {
       if (technology) params.append('technology', technology);
       if (subject) params.append('subject', subject);
       
-      const res = await axios.get(`/api/teacher-content/public/filter?${params.toString()}`);
+      const res = await axios.get(`/api/teacher-content/public/filter?${params.toString()}`, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
       const newVideos = res.data.data || [];
       setTotal(res.data.total || 0);
       setVideos(newVideos);
       setHasMore(newVideos.length === PAGE_SIZE);
     } catch (err) {
-      if (err.response?.status === 403 && err.response?.data?.requiresPayment) {
-        setAccessRestricted(true);
-      } else {
-        setError(err.response?.data?.message || 'Failed to load videos');
-      }
+      setError(err.response?.data?.message || 'Failed to load videos');
     } finally {
       setLoading(false);
       setLoadingPage(false);
@@ -101,7 +98,25 @@ const Videos = ({ token }) => {
     }
   };
 
-  // Remove handleWatchVideo and modal logic
+  const handleVideoClick = async (videoId) => {
+    try {
+      // Try to access the video to check if trial has expired
+      await axios.get(`/api/teacher-content/public/${videoId}`, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      
+      // If successful, navigate to video
+      navigate(`/student/video/${hashids.encodeHex(videoId)}`);
+    } catch (err) {
+      if (err.response?.status === 403 && err.response?.data?.requiresPayment) {
+        // Trial expired, show modal
+        setShowTrialExpiredModal(true);
+      } else {
+        // Other error, show error message
+        setError(err.response?.data?.message || 'Failed to access video');
+      }
+    }
+  };
 
   // Pagination logic
   const totalPages = Math.ceil(total / PAGE_SIZE) || 1;
@@ -109,11 +124,6 @@ const Videos = ({ token }) => {
     if (newPage === page) return;
     setPage(newPage); // This will trigger useEffect and fetchVideos
   };
-
-  // If access is restricted, show the restriction component
-  if (accessRestricted) {
-    return <VideoAccessRestriction />;
-  }
 
   return (
     <div className="w-full relative">
@@ -134,6 +144,13 @@ const Videos = ({ token }) => {
         <meta name="robots" content="index, follow" />
         <link rel="canonical" href="https://ssuetnotes.com/student/videos" />
       </Helmet>
+      
+      {/* Trial Expired Modal */}
+      <TrialExpiredModal 
+        isOpen={showTrialExpiredModal} 
+        onClose={() => setShowTrialExpiredModal(false)} 
+      />
+      
       {/* Fullscreen Loader Overlay */}
       {loading && (
         <Loader fullScreen text="Loading..." />
@@ -208,7 +225,7 @@ const Videos = ({ token }) => {
             <div
               key={video._id}
               className="bg-white rounded-2xl shadow-lg p-6 flex flex-col h-full border border-blue-100 hover:shadow-xl transition-shadow cursor-pointer"
-              onClick={() => navigate(`/student/video/${hashids.encodeHex(video._id)}`)}
+              onClick={() => handleVideoClick(video._id)}
             >
               <div className="flex items-center gap-2 mb-2">
                 <StarIcon className="w-5 h-5 text-yellow-400" />
@@ -231,7 +248,7 @@ const Videos = ({ token }) => {
                 </button>
                 <button
                   className="flex-1 px-4 py-2 bg-yellow-400 text-white rounded-lg font-semibold shadow hover:bg-yellow-500 transition-colors flex items-center justify-center gap-2 cursor-pointer"
-                  onClick={e => { e.stopPropagation(); navigate(`/student/video/${hashids.encodeHex(video._id)}`); }}
+                  onClick={e => { e.stopPropagation(); handleVideoClick(video._id); }}
                   title="Watch Video"
                 >
                   <PlayCircleIcon className="w-5 h-5" />
