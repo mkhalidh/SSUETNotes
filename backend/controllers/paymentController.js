@@ -354,7 +354,7 @@ exports.getPaymentAnalytics = asyncHandler(async (req, res, next) => {
 // @access  Private
 exports.submitPaymentProof = async (req, res) => {
   try {
-    const { name, email, amount, paymentDate, subscriptionPlan } = req.body;
+    const { name, email, amount, paymentDate, paymentTime, subscriptionPlan } = req.body;
     const receipt = req.file;
 
     console.log('🔄 Payment proof submission started');
@@ -362,17 +362,18 @@ exports.submitPaymentProof = async (req, res) => {
     console.log('📁 Request file:', req.file);
 
     // Validate required fields
-    if (!name || !email || !amount || !paymentDate || !receipt) {
+    if (!name || !email || !amount || !paymentDate || !paymentTime || !receipt) {
       console.log('❌ Missing required fields:', { 
         name: !!name, 
         email: !!email, 
         amount: !!amount, 
-        paymentDate: !!paymentDate, 
+        paymentDate: !!paymentDate,
+        paymentTime: !!paymentTime,
         receipt: !!receipt
       });
       return res.status(400).json({
         success: false,
-        message: "All fields are required including receipt"
+        message: "All fields are required including receipt, date, and time"
       });
     }
 
@@ -396,13 +397,17 @@ exports.submitPaymentProof = async (req, res) => {
     console.log('✅ Found user:', user.email);
     console.log('📋 Selected plan: Monthly Plan, Price: 500 PKR');
 
+    // Combine date and time to create proper datetime
+    const combinedDateTime = new Date(`${paymentDate}T${paymentTime}`);
+    console.log('📅 Combined date/time:', combinedDateTime);
+
     // Create payment request (without subscription plan fields)
     const paymentRequestData = {
       userId: user._id,
       name,
       email,
       amount: parseFloat(amount),
-      paymentDate: new Date(paymentDate),
+      paymentDate: combinedDateTime,
       receiptImage: receipt.filename,
       status: 'pending'
     };
@@ -442,7 +447,7 @@ exports.submitPaymentProof = async (req, res) => {
             User: ${name} (${email})
             Plan: Monthly Plan - monthly
             Amount: ${amount} PKR
-            Payment Date: ${paymentDate}
+            Payment Date: ${combinedDateTime.toLocaleString()}
             Duration: 30 days
             
             Please review the payment proof in the admin dashboard.

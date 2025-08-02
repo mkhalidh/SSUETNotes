@@ -11,6 +11,7 @@ const PaymentProofForm = () => {
     email: senderEmail || '',
     amount: '500',
     paymentDate: '',
+    paymentTime: '',
     subscriptionPlan: 'monthly'
   });
 
@@ -58,6 +59,7 @@ const PaymentProofForm = () => {
       formDataToSend.append('email', senderEmail);
       formDataToSend.append('amount', formData.amount);
       formDataToSend.append('paymentDate', formData.paymentDate);
+      formDataToSend.append('paymentTime', formData.paymentTime);
       formDataToSend.append('subscriptionPlan', formData.subscriptionPlan);
 
       if (receipt) {
@@ -81,6 +83,7 @@ const PaymentProofForm = () => {
         email: '',
         amount: '500',
         paymentDate: '',
+        paymentTime: '',
         subscriptionPlan: 'monthly'
       });
       setReceipt(null);
@@ -193,6 +196,21 @@ const PaymentProofForm = () => {
             onChange={handleInputChange}
             required
             max={new Date().toISOString().split('T')[0]}
+            className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+          />
+        </div>
+
+        <div>
+          <label htmlFor="paymentTime" className="block text-sm font-medium text-gray-700 mb-1">
+            Payment Time *
+          </label>
+          <input
+            type="time"
+            id="paymentTime"
+            name="paymentTime"
+            value={formData.paymentTime}
+            onChange={handleInputChange}
+            required
             className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
           />
         </div>
