@@ -354,22 +354,25 @@ exports.getPaymentAnalytics = asyncHandler(async (req, res, next) => {
 // @access  Private
 exports.submitPaymentProof = async (req, res) => {
   try {
-    const { name, email, amount, paymentDate } = req.body;
+    const { name, email, amount, paymentDate, subscriptionPlan } = req.body;
     const receipt = req.file;
+
+    console.log('🔄 Payment proof submission started');
+    console.log('📋 Request body:', req.body);
+    console.log('📁 Request file:', req.file);
 
     // Validate required fields
     if (!name || !email || !amount || !paymentDate || !receipt) {
+      console.log('❌ Missing required fields:', { 
+        name: !!name, 
+        email: !!email, 
+        amount: !!amount, 
+        paymentDate: !!paymentDate, 
+        receipt: !!receipt
+      });
       return res.status(400).json({
         success: false,
         message: "All fields are required including receipt"
-      });
-    }
-
-    // Validate amount (should be 500 PKR for monthly plan)
-    if (parseFloat(amount) !== 500) {
-      return res.status(400).json({
-        success: false,
-        message: "Amount must be 500 PKR for monthly plan"
       });
     }
 
@@ -382,43 +385,93 @@ exports.submitPaymentProof = async (req, res) => {
       });
     }
 
-    // Create payment request
-    const paymentRequest = await PaymentRequest.create({
-      user: user._id,
+    // Validate amount (should be 500 PKR for monthly plan)
+    if (parseFloat(amount) !== 500) {
+      return res.status(400).json({
+        success: false,
+        message: "Amount must be 500 PKR for monthly plan"
+      });
+    }
+
+    console.log('✅ Found user:', user.email);
+    console.log('📋 Selected plan: Monthly Plan, Price: 500 PKR');
+
+    // Create payment request (without subscription plan fields)
+    const paymentRequestData = {
+      userId: user._id,
       name,
       email,
       amount: parseFloat(amount),
       paymentDate: new Date(paymentDate),
-      receipt: receipt.filename,
-      status: 'pending',
-      plan: 'monthly'
-    });
+      receiptImage: receipt.filename,
+      status: 'pending'
+    };
 
-    // Update user subscription to monthly plan
-    const monthlyEndDate = new Date();
-    monthlyEndDate.setDate(monthlyEndDate.getDate() + 30);
+    console.log('📝 Creating payment request with data:', paymentRequestData);
+    const paymentRequest = await PaymentRequest.create(paymentRequestData);
+    console.log('✅ Payment request created:', paymentRequest._id);
 
+    // Calculate subscription end date (30 days from now)
+    const subscriptionEndDate = new Date();
+    subscriptionEndDate.setDate(subscriptionEndDate.getDate() + 30);
+
+    // Update user subscription
     user.subscription = {
       plan: 'monthly',
       isActive: true,
       startDate: new Date(),
-      endDate: monthlyEndDate,
+      endDate: subscriptionEndDate,
       autoRenew: false
     };
 
     await user.save();
+    console.log('✅ User subscription updated to monthly');
+
+    // Send notification to admin about the payment request
+    try {
+      const sendEmail = require('../utils/sendEmail');
+      const adminUsers = await User.find({ role: 'admin' });
+      
+      for (const admin of adminUsers) {
+        await sendEmail({
+          email: admin.email,
+          subject: 'New Payment Proof Submission',
+          message: `
+            A new payment proof has been submitted:
+            
+            User: ${name} (${email})
+            Plan: Monthly Plan - monthly
+            Amount: ${amount} PKR
+            Payment Date: ${paymentDate}
+            Duration: 30 days
+            
+            Please review the payment proof in the admin dashboard.
+          `
+        });
+      }
+      console.log('📧 Admin notifications sent');
+    } catch (emailError) {
+      console.error('❌ Error sending admin notifications:', emailError);
+    }
 
     res.status(200).json({
       success: true,
       message: "Payment proof submitted successfully. Your subscription has been updated to monthly plan.",
       data: {
         paymentRequestId: paymentRequest._id,
-        subscription: user.subscription
+        subscription: user.subscription,
+        plan: {
+          name: 'Monthly Plan',
+          type: 'monthly',
+          duration: 30,
+          price: 500
+        }
       }
     });
 
   } catch (error) {
-    console.error('Payment proof submission error:', error);
+    console.error('❌ Payment proof submission error:', error);
+    console.error('❌ Error details:', { name: error.name, message: error.message, stack: error.stack });
     res.status(500).json({
       success: false,
       message: "Error submitting payment proof",

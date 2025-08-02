@@ -3,16 +3,17 @@ import axios from 'axios';
 import { useSelector } from 'react-redux';
 
 const PaymentProofForm = () => {
-
-  const { user, token } = useSelector((state) => state.auth) || {};
+  const { user } = useSelector((state) => state.auth) || {};
   const senderEmail = user?.email || '';
   const senderName = user?.name || '';
   const [formData, setFormData] = useState({
     name: senderName || '',
-    email: senderEmail || '' ,
-    amount: '',
-    paymentDate: ''
+    email: senderEmail || '',
+    amount: '500',
+    paymentDate: '',
+    subscriptionPlan: 'monthly'
   });
+
   const [receipt, setReceipt] = useState(null);
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState({ type: '', text: '' });
@@ -57,7 +58,8 @@ const PaymentProofForm = () => {
       formDataToSend.append('email', senderEmail);
       formDataToSend.append('amount', formData.amount);
       formDataToSend.append('paymentDate', formData.paymentDate);
-      
+      formDataToSend.append('subscriptionPlan', formData.subscriptionPlan);
+
       if (receipt) {
         formDataToSend.append('receipt', receipt);
       }
@@ -77,8 +79,9 @@ const PaymentProofForm = () => {
       setFormData({
         name: '',
         email: '',
-        amount: '',
-        paymentDate: ''
+        amount: '500',
+        paymentDate: '',
+        subscriptionPlan: 'monthly'
       });
       setReceipt(null);
       
@@ -120,9 +123,9 @@ const PaymentProofForm = () => {
             id="name"
             name="name"
             onChange={handleInputChange}
-   value={senderName}
-              readOnly
-              className="w-full border rounded-lg px-3 py-2 bg-gray-100 cursor-not-allowed font-sans text-base"
+            value={senderName}
+            readOnly
+            className="w-full border rounded-lg px-3 py-2 bg-gray-100 cursor-not-allowed font-sans text-base"
             placeholder="Enter your full name"
           />
         </div>
@@ -137,10 +140,26 @@ const PaymentProofForm = () => {
             name="email"
             onChange={handleInputChange}
             value={senderEmail}
-              readOnly
-              className="w-full border rounded-lg px-3 py-2 bg-gray-100 cursor-not-allowed font-sans text-base"
+            readOnly
+            className="w-full border rounded-lg px-3 py-2 bg-gray-100 cursor-not-allowed font-sans text-base"
             placeholder="Enter your email address"
           />
+        </div>
+
+        <div>
+          <label htmlFor="subscriptionPlan" className="block text-sm font-medium text-gray-700 mb-1">
+            Subscription Plan *
+          </label>
+          <select
+            id="subscriptionPlan"
+            name="subscriptionPlan"
+            value={formData.subscriptionPlan}
+            onChange={handleInputChange}
+            required
+            className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+          >
+            <option value="monthly">Monthly Plan - PKR 500 (30 days)</option>
+          </select>
         </div>
 
         <div>
@@ -154,7 +173,8 @@ const PaymentProofForm = () => {
             value={formData.amount}
             onChange={handleInputChange}
             required
-            min="1"
+            min="500"
+            max="500"
             step="0.01"
             className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
             placeholder="Enter amount paid"

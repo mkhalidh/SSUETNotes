@@ -171,6 +171,9 @@ const PaymentRequestManager = () => {
                   User
                 </th>
                 <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  Plan
+                </th>
+                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                   Amount
                 </th>
                 <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
@@ -186,9 +189,8 @@ const PaymentRequestManager = () => {
                   Actions
                 </th>
                 <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-  Proof
-</th>
-
+                  Proof
+                </th>
               </tr>
             </thead>
             <tbody className="bg-white divide-y divide-gray-200">
@@ -198,6 +200,14 @@ const PaymentRequestManager = () => {
                     <div>
                       <div className="text-sm font-medium text-gray-900">{request.name}</div>
                       <div className="text-sm text-gray-500">{request.email}</div>
+                    </div>
+                  </td>
+                  <td className="px-6 py-4 whitespace-nowrap">
+                    <div>
+                      <div className="text-sm font-medium text-gray-900">Monthly Plan</div>
+                      <div className="text-sm text-gray-500">
+                        monthly • 30 days
+                      </div>
                     </div>
                   </td>
                   <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
@@ -229,18 +239,17 @@ const PaymentRequestManager = () => {
                     )}
                   </td>
                   <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-  {request.receiptImage ? (
-    <img
-      onClick={() => openModal(request)}
-      src={`http://localhost:5000/uploads/receipts/${request.receiptImage}`}
-      alt="receipt"
-      className="w-16 h-16 object-cover rounded cursor-pointer border"
-    />
-  ) : (
-    <span className="text-gray-400">No Image</span>
-  )}
-</td>
-
+                    {request.receiptImage ? (
+                      <img
+                        onClick={() => openModal(request)}
+                        src={`http://localhost:5000/uploads/receipts/${request.receiptImage}`}
+                        alt="receipt"
+                        className="w-16 h-16 object-cover rounded cursor-pointer border"
+                      />
+                    ) : (
+                      <span className="text-gray-400">No Image</span>
+                    )}
+                  </td>
                 </tr>
               ))}
             </tbody>
@@ -262,6 +271,14 @@ const PaymentRequestManager = () => {
                   <label className="block text-sm font-medium text-gray-700">User Details</label>
                   <p className="text-sm text-gray-900">{selectedRequest.name}</p>
                   <p className="text-sm text-gray-500">{selectedRequest.email}</p>
+                </div>
+                
+                <div>
+                  <label className="block text-sm font-medium text-gray-700">Subscription Plan</label>
+                  <p className="text-sm text-gray-900 font-medium">Monthly Plan</p>
+                  <p className="text-sm text-gray-500">
+                    Type: monthly • Duration: 30 days
+                  </p>
                 </div>
                 
                 <div>
