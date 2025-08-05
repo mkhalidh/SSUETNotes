@@ -1,6 +1,6 @@
 import React from 'react';
-import PaymentProofForm from '../../PaymentProofForm';
-import PaymentStatus from '../../student/PaymentStatus';
+import PaymentProofForm from '../../student/Payment/PaymentProofForm';
+import PaymentStatus from '../../student/Payment/PaymentStatus';
 
 const PaymentSection = () => (
   <section>

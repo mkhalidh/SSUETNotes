@@ -1,5 +1,5 @@
 import React from 'react';
-import SubscriptionStatus from '../../SubscriptionStatus';
+import SubscriptionStatus from '../../student/subscriptions/SubscriptionStatus';
 import { BellIcon, UserIcon, ArrowLeftOnRectangleIcon } from '@heroicons/react/24/outline';
 import NotificationsDropdown from './NotificationsDropdown';
 

@@ -16,18 +16,18 @@ import {
   UserIcon,
   StarIcon
 } from '@heroicons/react/24/outline';
-import Notes from '../components/student/Notes';
-import Videos from '../components/student/Videos';
-import VideoDetails from '../components/student/VideoDetails';
+import Notes from '../components/student/Notes/Notes';
+import Videos from '../components/student/Videos/Videos';
+import VideoDetails from '../components/student/Videos/VideoDetails';
 import SavedContent from '../components/student/SavedContent';
 import ProfileSection from '../components/student/ProfileSection';
-import SubscriptionStatus from '../components/SubscriptionStatus';
+import SubscriptionStatus from '../components/student/subscriptions/SubscriptionStatus';
 import { io } from 'socket.io-client';
-import FeedbackForm from '../components/student/FeedbackForm';
-import FeedbackHistory from '../components/student/FeedbackHistory';
-import NotePreview from '../components/student/NotePreview';
-import PaymentProofForm from '../components/PaymentProofForm';
-import PaymentStatus from '../components/student/PaymentStatus';
+import FeedbackForm from '../components/student/Feedback/FeedbackForm';
+import FeedbackHistory from '../components/student/Feedback/FeedbackHistory';
+import NotePreview from '../components/student/Notes/NotePreview';
+import PaymentProofForm from '../components/student/Payment/PaymentProofForm';
+import PaymentStatus from '../components/student/Payment/PaymentStatus';
 import AuthDebug from '../components/student/AuthDebug';
 import StudentTopBar from '../components/layout/student/StudentTopBar';
 import StudentSidebar from '../components/layout/student/StudentSidebar';

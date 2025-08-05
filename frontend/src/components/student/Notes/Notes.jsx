@@ -11,7 +11,7 @@ import {
 import { useNavigate } from 'react-router-dom';
 
 
-import Loader from "./Loader";
+import Loader from "../Loader";
 
 const semesters = ["", "1", "2", "3", "4", "5", "6", "7", "8"];
 const PAGE_SIZE = 9;

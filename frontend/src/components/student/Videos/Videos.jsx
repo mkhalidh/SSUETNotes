@@ -5,8 +5,8 @@ import { ArrowDownTrayIcon, StarIcon, PlayCircleIcon, BookOpenIcon } from '@hero
 import { useNavigate } from 'react-router-dom';
 import Hashids from 'hashids';
 
-import Loader from './Loader';
-import TrialExpiredModal from '../TrialExpiredModal';
+import Loader from '../Loader';
+import TrialExpiredModal from '../subscriptions/TrialExpiredModal';
 
 const semesters = [
   '', '1', '2', '3', '4', '5', '6', '7', '8'

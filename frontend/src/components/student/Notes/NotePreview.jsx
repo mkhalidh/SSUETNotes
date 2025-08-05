@@ -1,7 +1,8 @@
 import React, { useEffect, useState, useRef } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import axios from 'axios';
-import Loader from './Loader';
+import Loader from '../Loader';
+
 
 const NotePreview = ({ token }) => {
   const { id } = useParams();

@@ -4,8 +4,8 @@ import axios from 'axios';
 import Hls from 'hls.js';
 import Hashids from 'hashids';
 import { useSelector } from 'react-redux';
-import Loader from './Loader';
-import TrialExpiredModal from '../TrialExpiredModal';
+import Loader from '../Loader';
+import TrialExpiredModal from '../subscriptions/TrialExpiredModal';
 
 const hashids = new Hashids('ssuet2023+', 50); // Use a secret salt
 
