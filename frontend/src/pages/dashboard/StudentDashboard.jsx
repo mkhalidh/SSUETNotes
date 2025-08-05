@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { useSelector, useDispatch } from 'react-redux';
 import { useNavigate, NavLink, Routes, Route, useLocation } from 'react-router-dom';
 import axios from 'axios';
-import { logout } from '../redux/slices/authSlice';
+import { logout } from '../../redux/slices/authSlice';
 import { Helmet } from 'react-helmet';
 import {
   BookOpenIcon,
@@ -16,25 +16,25 @@ import {
   UserIcon,
   StarIcon
 } from '@heroicons/react/24/outline';
-import Notes from '../components/student/Notes/Notes';
-import Videos from '../components/student/Videos/Videos';
-import VideoDetails from '../components/student/Videos/VideoDetails';
-import SavedContent from '../components/student/SavedContent';
-import ProfileSection from '../components/student/ProfileSection';
-import SubscriptionStatus from '../components/student/subscriptions/SubscriptionStatus';
+import Notes from '../../components/student/Notes/Notes';
+import Videos from '../../components/student/Videos/Videos';
+import VideoDetails from '../../components/student/Videos/VideoDetails';
+import SavedContent from '../../components/student/SavedContent';
+import ProfileSection from '../../components/student/ProfileSection';
+import SubscriptionStatus from '../../components/student/subscriptions/SubscriptionStatus';
 import { io } from 'socket.io-client';
-import FeedbackForm from '../components/student/Feedback/FeedbackForm';
-import FeedbackHistory from '../components/student/Feedback/FeedbackHistory';
-import NotePreview from '../components/student/Notes/NotePreview';
-import PaymentProofForm from '../components/student/Payment/PaymentProofForm';
-import PaymentStatus from '../components/student/Payment/PaymentStatus';
-import AuthDebug from '../components/student/AuthDebug';
-import StudentTopBar from '../components/layout/student/StudentTopBar';
-import StudentSidebar from '../components/layout/student/StudentSidebar';
-import NotificationsDropdown from '../components/layout/student/NotificationsDropdown';
-import NotificationModal from '../components/layout/student/NotificationModal';
-import DashboardOverview from '../components/layout/student/DashboardOverview';
-import PaymentSection from '../components/layout/student/PaymentSection';
+import FeedbackForm from '../../components/student/Feedback/FeedbackForm';
+import FeedbackHistory from '../../components/student/Feedback/FeedbackHistory';
+import NotePreview from '../../components/student/Notes/NotePreview';
+import PaymentProofForm from '../../components/student/Payment/PaymentProofForm';
+import PaymentStatus from '../../components/student/Payment/PaymentStatus';
+import AuthDebug from '../../components/student/AuthDebug';
+import StudentTopBar from '../../components/layout/student/StudentTopBar';
+import StudentSidebar from '../../components/layout/student/StudentSidebar';
+import NotificationsDropdown from '../../components/layout/student/NotificationsDropdown';
+import NotificationModal from '../../components/layout/student/NotificationModal';
+import DashboardOverview from '../../components/layout/student/DashboardOverview';
+import PaymentSection from '../../components/layout/student/PaymentSection';
 
 
 const sections = [

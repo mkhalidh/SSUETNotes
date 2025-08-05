@@ -2,12 +2,12 @@ import React, { useState, useEffect } from 'react';
 import { useSelector, useDispatch } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
 import axios from 'axios';
-import { logout } from '../redux/slices/authSlice';
-import UserManagement from '../components/admin/UserManagement';
-import ContentManagement from '../components/admin/ContentManagement';
-import UniversityManagement from '../components/admin/UniversityManagement';
-import NotificationSender from '../components/admin/Notifications/NotificationSender';
-import NotificationList from '../components/admin/Notifications/NotificationList';
+import { logout } from '../../redux/slices/authSlice';
+import UserManagement from '../../components/admin/UserManagement';
+import ContentManagement from '../../components/admin/ContentManagement';
+import UniversityManagement from '../../components/admin/UniversityManagement';
+import NotificationSender from '../../components/admin/Notifications/NotificationSender';
+import NotificationList from '../../components/admin/Notifications/NotificationList';
 import {
   BellIcon,
   UserGroupIcon,
@@ -20,16 +20,16 @@ import {
 } from '@heroicons/react/24/outline';
 import { useRef } from 'react';
 import { Fragment } from 'react';
-import TeacherVerification from '../components/admin/TeacherVerification';
+import TeacherVerification from '../../components/admin/TeacherVerification';
 import { Helmet } from 'react-helmet';
-import FeaturedNotes from '../components/admin/FeaturedNotes';
+import FeaturedNotes from '../../components/admin/FeaturedNotes';
 import { io } from 'socket.io-client';
-import FeedbackAnalytics from '../components/admin/Feedback/FeedbackAnalytics';
-import FeedbackManager from '../components/admin/Feedback/FeedbackManager';
-import PaymentRequestManager from '../components/admin/PaymentRequestManager';
-import AdminTopBar from '../components/layout/admin/AdminTopBar';
-import AdminSidebar from '../components/layout/admin/AdminSidebar';
-import AdminDashboardOverview from '../components/layout/admin/AdminDashboardOverview';
+import FeedbackAnalytics from '../../components/admin/Feedback/FeedbackAnalytics';
+import FeedbackManager from '../../components/admin/Feedback/FeedbackManager';
+import PaymentRequestManager from '../../components/admin/PaymentRequestManager';
+import AdminTopBar from '../../components/layout/admin/AdminTopBar';
+import AdminSidebar from '../../components/layout/admin/AdminSidebar';
+import AdminDashboardOverview from '../../components/layout/admin/AdminDashboardOverview';
 
 const sections = [
   { key: 'dashboard', label: 'Dashboard Overview', icon: <ChartBarIcon className="w-5 h-5 mr-2" /> },
