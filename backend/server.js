@@ -266,6 +266,8 @@ const createUploadDirs = () => {
 // Create directories on startup
 createUploadDirs();
 
+
+
 const http = require('http');
 const { Server } = require('socket.io');
 
