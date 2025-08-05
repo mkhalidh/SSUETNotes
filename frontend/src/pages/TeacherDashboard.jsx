@@ -4,8 +4,8 @@ import { useNavigate } from 'react-router-dom';
 import axios from 'axios';
 import { logout } from '../redux/slices/authSlice';
 import { Helmet } from 'react-helmet';
-import ContentManagement from '../components/teacher/ContentManagement';
-import UploadContent from '../components/teacher/UploadContent';
+import ContentManagement from '../components/teacher/content/ContentManagement';
+import UploadContent from '../components/teacher/content/UploadContent';
 import ProfileManagement from '../components/teacher/ProfileManagement';
 import {
   ChartBarIcon,

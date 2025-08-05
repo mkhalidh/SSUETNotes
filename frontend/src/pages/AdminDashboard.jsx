@@ -6,8 +6,8 @@ import { logout } from '../redux/slices/authSlice';
 import UserManagement from '../components/admin/UserManagement';
 import ContentManagement from '../components/admin/ContentManagement';
 import UniversityManagement from '../components/admin/UniversityManagement';
-import NotificationSender from '../components/admin/NotificationSender';
-import NotificationList from '../components/admin/NotificationList';
+import NotificationSender from '../components/admin/Notifications/NotificationSender';
+import NotificationList from '../components/admin/Notifications/NotificationList';
 import {
   BellIcon,
   UserGroupIcon,
@@ -24,8 +24,8 @@ import TeacherVerification from '../components/admin/TeacherVerification';
 import { Helmet } from 'react-helmet';
 import FeaturedNotes from '../components/admin/FeaturedNotes';
 import { io } from 'socket.io-client';
-import FeedbackAnalytics from '../components/admin/FeedbackAnalytics';
-import FeedbackManager from '../components/admin/FeedbackManager';
+import FeedbackAnalytics from '../components/admin/Feedback/FeedbackAnalytics';
+import FeedbackManager from '../components/admin/Feedback/FeedbackManager';
 import PaymentRequestManager from '../components/admin/PaymentRequestManager';
 import AdminTopBar from '../components/layout/admin/AdminTopBar';
 import AdminSidebar from '../components/layout/admin/AdminSidebar';
