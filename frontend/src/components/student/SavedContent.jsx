@@ -122,7 +122,7 @@ const SavedContent = ({ token }) => {
         {activeTab === 'notes' && (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
             {loadingNotes ? (
-              <Loader text="Loading saved notes..." />
+              <Loader fullScreen text="Loading saved notes..." />
             ) : errorNotes ? (
               <div className="col-span-full text-center text-red-500 py-10">{errorNotes}</div>
             ) : savedNotes.length === 0 ? (
@@ -163,7 +163,7 @@ const SavedContent = ({ token }) => {
         {activeTab === 'videos' && (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
             {loadingVideos ? (
-              <Loader text="Loading saved videos..." />
+              <Loader fullScreen text="Loading saved videos..." />
             ) : errorVideos ? (
               <div className="col-span-full text-center text-red-500 py-10">{errorVideos}</div>
             ) : savedVideos.length === 0 ? (

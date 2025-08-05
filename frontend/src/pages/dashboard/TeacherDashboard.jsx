@@ -2,11 +2,11 @@ import React, { useState, useEffect, useRef } from 'react';
 import { useSelector, useDispatch } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
 import axios from 'axios';
-import { logout } from '../redux/slices/authSlice';
+import { logout } from '../../redux/slices/authSlice';
 import { Helmet } from 'react-helmet';
-import ContentManagement from '../components/teacher/content/ContentManagement';
-import UploadContent from '../components/teacher/content/UploadContent';
-import ProfileManagement from '../components/teacher/ProfileManagement';
+import ContentManagement from '../../components/teacher/content/ContentManagement';
+import UploadContent from '../../components/teacher/content/UploadContent';
+import ProfileManagement from '../../components/teacher/ProfileManagement';
 import {
   ChartBarIcon,
   DocumentTextIcon,
@@ -20,10 +20,10 @@ import {
   PencilIcon
 } from '@heroicons/react/24/outline';
 import { io } from 'socket.io-client';
-import TeacherTopBar from '../components/layout/teacher/TeacherTopBar';
-import NotificationModal from '../components/layout/student/NotificationModal';
-import TeacherSidebar from '../components/layout/teacher/TeacherSidebar';
-import TeacherDashboardOverview from '../components/layout/teacher/TeacherDashboardOverview';
+import TeacherTopBar from '../../components/layout/teacher/TeacherTopBar';
+import NotificationModal from '../../components/layout/student/NotificationModal';
+import TeacherSidebar from '../../components/layout/teacher/TeacherSidebar';
+import TeacherDashboardOverview from '../../components/layout/teacher/TeacherDashboardOverview';
 
 const sections = [
   { key: 'dashboard', label: 'Dashboard Overview', icon: <ChartBarIcon className="w-5 h-5 mr-2" /> },

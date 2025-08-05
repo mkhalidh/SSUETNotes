@@ -215,7 +215,7 @@ const Videos = ({ token }) => {
       {/* Videos Grid */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 min-h-[200px]">
         {loadingPage ? (
-          <Loader text="Loading..." color="#3b82f6" />
+          <Loader fullScreen text="Loading..." color="#3b82f6" />
         ) : error ? (
           <div className="col-span-full text-center text-red-500 py-10">{error}</div>
         ) : videos.length === 0 ? (

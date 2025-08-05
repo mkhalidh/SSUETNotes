@@ -1,5 +1,6 @@
 import React from 'react';
 import { BookOpenIcon, AcademicCapIcon, ArrowDownTrayIcon, StarIcon } from '@heroicons/react/24/outline';
+import Loader from '../../student/Loader';
 
 const DashboardOverview = ({ stats, loading, error, featuredNotes, recentContent }) => (
   <section>
@@ -7,7 +8,7 @@ const DashboardOverview = ({ stats, loading, error, featuredNotes, recentContent
       <h2 className="text-3xl font-bold text-gray-800 mb-4 md:mb-0">Dashboard Overview</h2>
     </div>
     {loading ? (
-      <div>Loading dashboard data...</div>
+         <Loader fullScreen text="fetching data..." />
     ) : error ? (
       <div className="text-red-600">{error}</div>
     ) : stats ? (

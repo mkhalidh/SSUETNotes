@@ -12,7 +12,7 @@ const Home = lazy(() => import('./pages/Home'));
 const Login = lazy(() => import('./pages/auth/Login'));
 const Register = lazy(() => import('./pages/auth/Register'));
 const StudentDashboard = lazy(() => import('./pages/dashboard/StudentDashboard'));
-const TeacherDashboard = lazy(() => import('./pages/TeacherDashboard'));
+const TeacherDashboard = lazy(() => import('./pages/dashboard/TeacherDashboard'));
 const AdminDashboard = lazy(() => import('./pages/dashboard/AdminDashboard'));
 const NotFound = lazy(() => import('./pages/NotFound'));
 const AdminRegister = lazy(() => import('./pages/auth/AdminRegister'));
