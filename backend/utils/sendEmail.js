@@ -32,8 +32,8 @@ const sendEmail = async (options) => {
       <div style="min-height: 100vh; display: flex; align-items: center; justify-content: center;">
         <div style="background: #fff; border-radius: 18px; box-shadow: 0 4px 24px rgba(0,0,0,0.08); max-width: 420px; width: 100%; padding: 40px 32px 32px 32px; text-align: center;">
           <img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAA..." alt="Logo" style="max-width: 120px; margin-bottom: 18px;" />
-          <div style="font-size: 1.7rem; font-weight: bold; margin-bottom: 10px; color: #222;">Let’s sign you up</div>
-          <div style="font-size: 1rem; color: #555; margin-bottom: 6px;">Use this code to sign up to Transmit Security.</div>
+          <div style="font-size: 1.7rem; font-weight: bold; margin-bottom: 10px; color: #222;">Email Verification code</div>
+          <div style="font-size: 1rem; color: #555; margin-bottom: 6px;">Use this code for Email Verification.</div>
           <div style="font-size: 1rem; color: #888; margin-bottom: 18px;">This code will expire in 10 minutes.</div>
           ${otpHtml}
           <div style="font-size: 0.98rem; color: #555; margin-bottom: 10px;">This code will securely sign you up using</div>

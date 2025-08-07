@@ -16,18 +16,18 @@ const StudentSidebar = () => {
   const location = useLocation();
   const navigate = useNavigate();
   return (
-    <aside className="w-72 bg-white shadow-lg rounded-r-3xl flex flex-col py-8 px-6 min-h-full">
+    <aside className="w-72 bg-[#111111] rounded-xl border-r border-[#404040] flex flex-col py-8 px-6 min-h-full">
       <div className="flex items-center gap-3 mb-10">
-        <span className="bg-[#3b82f6] p-2 rounded-xl">
+        <span className="bg-[#343434] p-2 rounded-xl">
           <svg xmlns="http://www.w3.org/2000/svg" className="h-8 w-8 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 17v-2a4 4 0 018 0v2M5 10V6a4 4 0 014-4h6a4 4 0 014 4v4M5 10v10a2 2 0 002 2h10a2 2 0 002-2V10M5 10h14" /></svg>
         </span>
-        <span className="text-xl font-bold text-[#3b82f6]">SSUET Notes Student</span>
+        <span className="text-xl font-bold text-white">SSUET Notes Student</span>
       </div>
-      <nav className="flex flex-col gap-2">
+      <nav className="flex flex-col gap-4">
         {sections.map((section) => (
           <button
             key={section.key}
-            className={`flex items-center gap-3 px-4 py-3 rounded-lg text-lg font-medium transition-all ${location.pathname === `/student${section.key === 'dashboard' ? '' : '/' + section.key}` ? 'bg-[#dbeafe] text-[#3b82f6]' : 'text-gray-700 hover:bg-[#f0f0f7]'}`}
+            className={`flex items-center gap-3 px-4 py-3 rounded-lg text-lg font-medium transition-all ${location.pathname === `/student${section.key === 'dashboard' ? '' : '/' + section.key}` ? 'bg-[#343434] text-white' : 'text-[#a0a0a0] hover:bg-[#333333]'}`}
             onClick={() => navigate(`/student${section.key === 'dashboard' ? '' : '/' + section.key}`)}
           >
             {section.icon}

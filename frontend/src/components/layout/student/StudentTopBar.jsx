@@ -16,8 +16,8 @@ const StudentTopBar = ({
   handleMarkAsRead,
   setSelectedNotification
 }) => (
-  <header className="flex items-center justify-between px-8 py-4 bg-[#3b82f6] shadow text-white sticky top-0 z-20">
-    <div className="flex items-center gap-4">
+  <header className="flex items-center justify-between px-8 py-4 bg-[#111111] border-b border-[#404040] rounded-2xl text-white sticky top-0 z-20">
+    <div className="flex items-center bg-[#1F1F1F] rounded-2xl p-4  gap-4">
       {user?.profileImageUrl || user?.profileImage ? (
         <img
           src={
@@ -28,10 +28,10 @@ const StudentTopBar = ({
               : '/default.png'
           }
           alt={user?.name || 'Profile'}
-          className="w-20 h-20 rounded-full object-cover border-2 border-white shadow"
+          className="w-[100px] h-[100px] rounded-full object-cover  shadow"
         />
       ) : (
-        <UserIcon className="w-12 h-12 rounded-full bg-white text-[#3b82f6] p-2 border-2 border-white shadow" />
+        <UserIcon className="w-12 h-12 rounded-full bg-[#3b82f6] text-white p-2 border-2 border-[#404040] shadow" />
       )}
       <div className="flex flex-col">
         <span className="text-2xl font-bold tracking-tight">Welcome, {user?.name || 'Student'}</span>
@@ -62,12 +62,13 @@ const StudentTopBar = ({
         />
       )}
       <button
-        className="flex items-center gap-2 px-4 py-2 rounded-lg text-lg font-medium text-red-600 bg-white hover:bg-red-50 transition-colors"
+        className="flex items-center gap-2 px-4 py-3 rounded-2xl text-lg font-medium text-red-400 bg-[#1F1F1F] hover:bg-red-500/10 transition-colors "
+        // border border-[#404040]
         onClick={onLogout}
         title="Logout"
       >
         <ArrowLeftOnRectangleIcon className="w-5 h-5" />
-        <span className="hidden sm:inline text-red-600">Logout</span>
+        <span className="hidden sm:inline text-red-400">Logout</span>
       </button>
     </div>
   </header>

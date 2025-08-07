@@ -416,21 +416,7 @@ exports.submitPaymentProof = async (req, res) => {
     const paymentRequest = await PaymentRequest.create(paymentRequestData);
     console.log('✅ Payment request created:', paymentRequest._id);
 
-    // Calculate subscription end date (30 days from now)
-    const subscriptionEndDate = new Date();
-    subscriptionEndDate.setDate(subscriptionEndDate.getDate() + 30);
-
-    // Update user subscription
-    user.subscription = {
-      plan: 'monthly',
-      isActive: true,
-      startDate: new Date(),
-      endDate: subscriptionEndDate,
-      autoRenew: false
-    };
-
-    await user.save();
-    console.log('✅ User subscription updated to monthly');
+    // Do NOT update user subscription here. Only update after admin approval.
 
     // Send notification to admin about the payment request
     try {
@@ -461,16 +447,9 @@ exports.submitPaymentProof = async (req, res) => {
 
     res.status(200).json({
       success: true,
-      message: "Payment proof submitted successfully. Your subscription has been updated to monthly plan.",
+      message: "Payment proof submitted successfully. Your request will be reviewed by admin.",
       data: {
-        paymentRequestId: paymentRequest._id,
-        subscription: user.subscription,
-        plan: {
-          name: 'Monthly Plan',
-          type: 'monthly',
-          duration: 30,
-          price: 500
-        }
+        paymentRequestId: paymentRequest._id
       }
     });
 

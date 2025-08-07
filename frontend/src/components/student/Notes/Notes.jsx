@@ -18,6 +18,7 @@ const PAGE_SIZE = 9;
 
 const Notes = ({ token }) => {
   const [notes, setNotes] = useState([]);
+  const [initialLoading, setInitialLoading] = useState(true);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
   const [search, setSearch] = useState("");
@@ -33,7 +34,15 @@ const Notes = ({ token }) => {
   const [loadingPage, setLoadingPage] = useState(false);
 
   const navigate = useNavigate();
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setInitialLoading(false);
+    }, 500); // 1 second
+  
+    return () => clearTimeout(timer);
+  }, []);
 
+  
   // Fetch Notes
   const fetchNotes = useCallback(
     async (pageToFetch = 1) => {
@@ -80,10 +89,14 @@ const Notes = ({ token }) => {
     [search, semester, technology, subject]
   );
 
-  // Trigger fetch on page/filter changes
-  useEffect(() => {
+  
+ // Trigger fetch only after initial loading delay
+useEffect(() => {
+  if (!initialLoading) {
     fetchNotes(page);
-  }, [page, fetchNotes]);
+  }
+}, [page, fetchNotes, initialLoading]);
+
 
   // Handle Filter Apply
   const handleApplyFilters = (e) => {
@@ -159,30 +172,34 @@ const Notes = ({ token }) => {
       <Helmet>
         <title>Notes | Student Dashboard | SSUET Notes Platform</title>
       </Helmet>
+      {/* Initial Fullscreen Loading */}
+{initialLoading && (
+  <Loader fullScreen text="Loading Videos..." />
+)}
 
-      {/* Loader Overlay */}
-      {loading && <Loader fullScreen text="Loading..." />}
+     
+   
 
-      <h2 className="text-3xl font-bold text-gray-800 mb-6 flex items-center gap-2">
-        <BookOpenIcon className="w-8 h-8 text-blue-500" />
+      <h2 className="text-3xl font-bold text-white mb-6 flex items-center gap-2">
+        <BookOpenIcon className="w-8 h-8 text-[#3b82f6]" />
         Notes
       </h2>
 
       {/* Filters */}
       <form
-        className="bg-white rounded-2xl shadow-lg p-6 mb-8"
+        className="dark-card p-6 mb-8"
         onSubmit={handleApplyFilters}
       >
         <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
           <input
             type="text"
             placeholder="Search notes..."
-            className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            className="dark-input w-full px-4 py-2"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
           />
           <select
-            className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white appearance-none shadow-sm"
+            className="dark-input w-full px-4 py-2 appearance-none shadow-sm"
             value={semester}
             onChange={(e) => setSemester(e.target.value)}
           >
@@ -196,14 +213,14 @@ const Notes = ({ token }) => {
           <input
             type="text"
             placeholder="Technology"
-            className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            className="dark-input w-full px-4 py-2"
             value={technology}
             onChange={(e) => setTechnology(e.target.value)}
           />
           <input
             type="text"
             placeholder="Subject"
-            className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            className="dark-input w-full px-4 py-2"
             value={subject}
             onChange={(e) => setSubject(e.target.value)}
           />
@@ -211,66 +228,68 @@ const Notes = ({ token }) => {
         <div className="flex justify-end gap-3 mt-4">
           <button
             type="submit"
-            className="px-6 py-2 bg-blue-500 text-white rounded-lg font-semibold hover:bg-blue-600"
+            className="px-6 py-2 bg-[#3b82f6] text-white rounded-lg font-semibold hover:bg-[#2563eb]"
           >
             Apply Filters
           </button>
           <button
             type="button"
-            className="px-6 py-2 bg-gray-100 text-gray-700 rounded-lg font-semibold hover:bg-gray-200"
+            className="px-6 py-2 dark-button"
             onClick={handleClearFilters}
           >
             Clear Filters
           </button>
         </div>
       </form>
+ {/* Loader Overlay */}
+      {/* {loading && <Loader  text="Loading..." />} */}
 
       {/* Notes Grid */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 min-h-[200px]">
         {loadingPage ? (
           <Loader fullScreen text="Loading..." />
         ) : error ? (
-          <div className="col-span-full text-center text-red-500 py-10">
+          <div className="col-span-full text-center text-red-400 py-10">
             {error}
           </div>
         ) : notes.length === 0 ? (
-          <div className="col-span-full text-center text-gray-500 py-10">
+          <div className="col-span-full text-center text-[#a0a0a0] py-10">
             No notes available.
           </div>
         ) : (
           notes.map((note) => (
             <div
               key={note._id}
-              className="bg-white rounded-2xl shadow-lg p-6 flex flex-col h-full border border-blue-100 hover:shadow-xl transition-shadow"
+              className="dark-card p-6 flex flex-col h-full hover:shadow-xl transition-shadow"
             >
               <div className="flex items-center gap-2 mb-2">
                 <StarIcon className="w-5 h-5 text-yellow-400" />
-                <span className="font-semibold text-lg text-gray-800">
+                <span className="font-semibold text-lg text-white">
                   {note.title}
                 </span>
               </div>
-              <div className="text-gray-600 mb-2">
+              <div className="text-[#a0a0a0] mb-2">
                 {note.description || "No description available."}
               </div>
-              <div className="text-sm text-gray-500 mb-1">
+              <div className="text-sm text-[#a0a0a0] mb-1">
                 Technology:{" "}
-                <span className="font-medium text-gray-700">
+                <span className="font-medium text-white">
                   {note.technology || "N/A"}
                 </span>
               </div>
-              <div className="text-sm text-gray-500 mb-1">
+              <div className="text-sm text-[#a0a0a0] mb-1">
                 Subject:{" "}
-                <span className="font-medium text-gray-700">
+                <span className="font-medium text-white">
                   {note.subject || "N/A"}
                 </span>
               </div>
-              <div className="text-sm text-gray-500 mb-1">
+              <div className="text-sm text-[#a0a0a0] mb-1">
                 Semester:{" "}
-                <span className="font-medium text-gray-700">
+                <span className="font-medium text-white">
                   {note.semester || "N/A"}
                 </span>
               </div>
-              <div className="text-xs text-gray-400 mb-2">
+              <div className="text-xs text-[#666666] mb-2">
                 Uploaded:{" "}
                 {note.createdAt
                   ? new Date(note.createdAt).toLocaleDateString()
@@ -278,7 +297,7 @@ const Notes = ({ token }) => {
               </div>
               <div className="flex flex-wrap gap-2 mt-auto">
                 <button
-                  className={`flex-1 min-w-[45%] px-4 py-2 bg-blue-500 text-white rounded-lg font-semibold shadow hover:bg-blue-600 flex items-center justify-center gap-2 ${
+                  className={`flex-1 min-w-[45%] px-4 py-2 bg-[#3b82f6] text-white rounded-lg font-semibold shadow hover:bg-[#2563eb] flex items-center justify-center gap-2 ${
                     savingId === note._id ? "opacity-60 cursor-not-allowed" : ""
                   }`}
                   onClick={() => handleSaveNote(note._id)}
@@ -288,7 +307,7 @@ const Notes = ({ token }) => {
                   {savingId === note._id ? "Saving..." : "Save"}
                 </button>
                 <button
-                  className={`flex-1 min-w-[45%] px-4 py-2 bg-yellow-400 text-white rounded-lg font-semibold shadow hover:bg-yellow-500 flex items-center justify-center gap-2 ${
+                  className={`flex-1 min-w-[45%] px-4 py-2 bg-[#f59e0b] text-white rounded-lg font-semibold shadow hover:bg-[#d97706] flex items-center justify-center gap-2 ${
                     downloadingId === note._id
                       ? "opacity-60 cursor-not-allowed"
                       : ""
@@ -300,7 +319,7 @@ const Notes = ({ token }) => {
                   {downloadingId === note._id ? "Downloading..." : "Download"}
                 </button>
                 <button
-  className="flex-1 min-w-[45%] px-4 py-2 bg-green-500 text-white rounded-lg font-semibold shadow hover:bg-green-600 transition-colors flex items-center justify-center gap-2"
+  className="flex-1 min-w-[45%] px-4 py-2 bg-[#10b981] text-white rounded-lg font-semibold shadow hover:bg-[#059669] transition-colors flex items-center justify-center gap-2"
   onClick={() => handlePreviewNavigate(note._id)}
   disabled={!token}
   title="Preview Note"
@@ -319,17 +338,17 @@ const Notes = ({ token }) => {
       {totalPages > 1 && !loading && (
         <div className="flex justify-center items-center gap-2 mt-10 flex-wrap">
           <button
-            className="px-2 py-1 rounded-lg font-semibold border bg-white hover:bg-blue-50 disabled:opacity-50"
+            className="px-2 py-1 rounded-lg font-semibold border dark-button disabled:opacity-50"
             onClick={() => setPage((p) => Math.max(1, p - 1))}
             disabled={page === 1 || loadingPage}
           >
             Prev
           </button>
-          <span>
+          <span className="text-white">
             Page {page} of {totalPages}
           </span>
           <button
-            className="px-2 py-1 rounded-lg font-semibold border bg-white hover:bg-blue-50 disabled:opacity-50"
+            className="px-2 py-1 rounded-lg font-semibold border dark-button disabled:opacity-50"
             onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
             disabled={page === totalPages || loadingPage}
           >

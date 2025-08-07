@@ -2,6 +2,249 @@
 @tailwind components;
 @tailwind utilities;
 
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: "San Francisco"; ;
+  
+}
+
+/**
+ * http://applemusic.tumblr.com/
+ * https://jsfiddle.net/xq56dmrh/
+ */
+
+/** Ultra Light */
+@font-face {
+  font-family: "San Francisco";
+  font-weight: 100;
+  src: url("https://applesocial.s3.amazonaws.com/assets/styles/fonts/sanfrancisco/sanfranciscodisplay-ultralight-webfont.woff");
+}
+
+/** Thin */
+@font-face {
+  font-family: "San Francisco";
+  font-weight: 200;
+  src: url("https://applesocial.s3.amazonaws.com/assets/styles/fonts/sanfrancisco/sanfranciscodisplay-thin-webfont.woff");
+}
+
+/** Regular */
+@font-face {
+  font-family: "San Francisco";
+  font-weight: 400;
+  src: url("https://applesocial.s3.amazonaws.com/assets/styles/fonts/sanfrancisco/sanfranciscodisplay-regular-webfont.woff");
+}
+
+/** Medium */
+@font-face {
+  font-family: "San Francisco";
+  font-weight: 500;
+  src: url("https://applesocial.s3.amazonaws.com/assets/styles/fonts/sanfrancisco/sanfranciscodisplay-medium-webfont.woff");
+}
+
+/** Semi Bold */
+@font-face {
+  font-family: "San Francisco";
+  font-weight: 600;
+  src: url("https://applesocial.s3.amazonaws.com/assets/styles/fonts/sanfrancisco/sanfranciscodisplay-semibold-webfont.woff");
+}
+
+/** Bold */ 
+@font-face {
+  font-family: "San Francisco";
+  font-weight: 700;
+  src: url("https://applesocial.s3.amazonaws.com/assets/styles/fonts/sanfrancisco/sanfranciscodisplay-bold-webfont.woff");
+}
+
+
+@layer base {
+  :root {
+    --dark-bg: #111111;
+    --dark-card: #1F1F1F;
+    --dark-card-hover: #333333;
+    --text-primary: #ffffff;
+    --text-secondary: #a0a0a0;
+    --accent-blue: #343434;
+    --accent-green: #10b981;
+    --accent-orange: #f59e0b;
+    --accent-red: #ef4444;
+    --border-color: #404040;
+  }
+}
+
+@layer components {
+  /* border border-[#404040] */
+  .dark-card {
+    @apply bg-[#1F1F1F] rounded-xl ;
+  }
+  
+  .dark-card-hover {
+    @apply hover:bg-[#333333] transition-colors duration-200;
+  }
+  
+  .dark-input {
+    @apply bg-[#2C2C2C] border border-[#404040] text-white placeholder-[#a0a0a0] rounded-lg focus:border-[#3b82f6] focus:ring-1 focus:ring-[#3b82f6];
+  }
+  
+  .dark-button {
+    @apply bg-[#2C2C2C] text-white border border-[#404040] rounded-lg hover:bg-[#333333] transition-colors duration-200;
+  }
+  
+ 
+  .dark-button-primary {
+    @apply bg-[#3b82f6] text-white rounded-lg hover:bg-[#2563eb] transition-colors duration-200;
+  }
+}
+.profile-button{
+  @apply hover:bg-white hover:text-black text-white  border
+}
+
+/* Dark DatePicker Styles - Enhanced for better UX */
+.react-datepicker {
+  background-color: #1a1a1a !important;
+  border: 1px solid #404040 !important;
+  color: white;
+  font-family: inherit;
+  border-radius: 12px;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+  padding: 0;
+  overflow: hidden;
+}
+
+.react-datepicker__header {
+  background-color: #1a1a1a !important;
+  border-bottom: 1px solid #404040 !important;
+  padding: 0;
+}
+
+.react-datepicker__current-month,
+.react-datepicker-time__header,
+.react-datepicker-year-header {
+  color: white;
+  font-weight: 600;
+  font-size: 1.1rem;
+}
+
+.react-datepicker__day-names {
+  background-color: #2C2C2C;
+  border-bottom: 1px solid #404040;
+  padding: 8px 0;
+}
+
+.react-datepicker__day-name {
+  color: #a0a0a0 !important;
+  font-weight: 500;
+  font-size: 0.875rem;
+  width: 2.5rem;
+  height: 2.5rem;
+  line-height: 2.5rem;
+  margin: 0;
+}
+/* For Chrome */
+input[type="date"]::-webkit-calendar-picker-indicator {
+  filter: invert(1); /* Inverts icon color */
+}
+
+
+.react-datepicker__month {
+  background-color: #1a1a1a;
+  padding: 8px 0;
+}
+
+.react-datepicker__day {
+  color: white !important;
+  width: 2.5rem;
+  height: 2.5rem;
+  line-height: 2.5rem;
+  margin: 0;
+  border-radius: 50%;
+  font-weight: 400;
+  transition: all 0.2s ease;
+}
+
+.react-datepicker__day--selected,
+.react-datepicker__day--keyboard-selected {
+  background-color: #3b82f6 !important;
+  color: white !important;
+  border-radius: 50%;
+  font-weight: 600;
+  box-shadow: 0 2px 8px rgba(59, 130, 246, 0.3);
+}
+
+.react-datepicker__day:hover {
+  background-color: #374151 !important;
+  color: white !important;
+  border-radius: 50%;
+  transform: scale(1.05);
+}
+
+.react-datepicker__day--today {
+  background-color: #6b7280 !important;
+  color: white !important;
+  border-radius: 50%;
+  font-weight: 600;
+}
+
+.react-datepicker__day--disabled {
+  color: #555 !important;
+  background-color: transparent !important;
+  cursor: not-allowed;
+}
+
+.react-datepicker__day--outside-month {
+  color: #666 !important;
+}
+
+.react-datepicker__navigation {
+  top: 12px;
+}
+
+.react-datepicker__navigation-icon::before {
+  border-color: #a0a0a0;
+  border-width: 2px 2px 0 0;
+  height: 8px;
+  width: 8px;
+}
+
+.react-datepicker__navigation:hover .react-datepicker__navigation-icon::before {
+  border-color: white;
+}
+
+.react-datepicker__month-dropdown,
+.react-datepicker__year-dropdown {
+  background-color: #2C2C2C;
+  border: 1px solid #404040;
+  border-radius: 8px;
+  color: white;
+}
+
+.react-datepicker__month-option,
+.react-datepicker__year-option {
+  color: white;
+  background-color: #2C2C2C;
+}
+
+.react-datepicker__month-option:hover,
+.react-datepicker__year-option:hover {
+  background-color: #374151;
+}
+
+.react-datepicker__month-option--selected,
+.react-datepicker__year-option--selected {
+  background-color: #3b82f6;
+  color: white;
+}
+
+/* Custom popper styling */
+.dark-datepicker-popper {
+  z-index: 9999;
+}
+
+.dark-datepicker-popper .react-datepicker-popper {
+  z-index: 9999;
+}
+
 
 @layer utilities {
     @keyframes fadeIn {

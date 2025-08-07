@@ -2,6 +2,122 @@ import React, { useState } from 'react';
 import axios from 'axios';
 import { useSelector } from 'react-redux';
 
+import DatePicker from 'react-datepicker';
+import 'react-datepicker/dist/react-datepicker.css'; 
+
+// Simple dark theme CSS for DatePicker
+const customDatePickerStyles = `
+  .react-datepicker {
+    background-color: #1a1a1a !important;
+    border: 1px solid #404040 !important;
+    color: white !important;
+    font-family: inherit !important;
+    border-radius: 12px !important;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5) !important;
+  }
+
+  .react-datepicker__header {
+    background-color: #1a1a1a !important;
+    border-bottom: 1px solid #404040 !important;
+  }
+
+  .react-datepicker__current-month {
+    color: white !important;
+    font-weight: 600 !important;
+  }
+
+  .react-datepicker__day-names {
+    background-color: #2C2C2C !important;
+    border-bottom: 1px solid #404040 !important;
+  }
+
+  .react-datepicker__day-name {
+    color: #a0a0a0 !important;
+    font-weight: 500 !important;
+  }
+
+  .react-datepicker__month {
+    background-color: #1a1a1a !important;
+  }
+
+  .react-datepicker__day {
+    color: white !important;
+    border-radius: 50% !important;
+    transition: all 0.2s ease !important;
+  }
+
+  .react-datepicker__day--selected,
+  .react-datepicker__day--keyboard-selected {
+    background-color: #3b82f6 !important;
+    color: white !important;
+    border-radius: 50% !important;
+    font-weight: 600 !important;
+  }
+
+  .react-datepicker__day:hover {
+    background-color: #374151 !important;
+    color: white !important;
+    border-radius: 50% !important;
+  }
+
+  .react-datepicker__day--today {
+    background-color: #6b7280 !important;
+    color: white !important;
+    border-radius: 50% !important;
+    font-weight: 600 !important;
+  }
+
+  .react-datepicker__day--disabled {
+    color: #555 !important;
+    background-color: transparent !important;
+    cursor: not-allowed !important;
+  }
+
+  .react-datepicker__day--outside-month {
+    color: #666 !important;
+  }
+
+  .react-datepicker__navigation-icon::before {
+    border-color: #a0a0a0 !important;
+  }
+
+  .react-datepicker__navigation:hover .react-datepicker__navigation-icon::before {
+    border-color: white !important;
+  }
+
+  .react-datepicker__month-dropdown,
+  .react-datepicker__year-dropdown {
+    background-color: #2C2C2C !important;
+    border: 1px solid #404040 !important;
+    color: white !important;
+  }
+
+  .react-datepicker__month-option,
+  .react-datepicker__year-option {
+    color: white !important;
+    background-color: #2C2C2C !important;
+  }
+
+  .react-datepicker__month-option:hover,
+  .react-datepicker__year-option:hover {
+    background-color: #374151 !important;
+  }
+
+  .react-datepicker__month-option--selected,
+  .react-datepicker__year-option--selected {
+    background-color: #3b82f6 !important;
+    color: white !important;
+  }
+`;
+
+// Inject custom styles only once
+if (typeof document !== 'undefined' && !document.getElementById('datepicker-styles')) {
+  const styleElement = document.createElement('style');
+  styleElement.id = 'datepicker-styles';
+  styleElement.textContent = customDatePickerStyles;
+  document.head.appendChild(styleElement);
+}
+
 const PaymentProofForm = () => {
   const { user } = useSelector((state) => state.auth) || {};
   const senderEmail = user?.email || '';
@@ -14,6 +130,19 @@ const PaymentProofForm = () => {
     paymentTime: '',
     subscriptionPlan: 'monthly'
   });
+
+  const [paymentDate, setPaymentDate] = useState(null);
+
+  const handleDateChange = (date) => {
+    setPaymentDate(date);
+    if (date) {
+      setFormData(prev => ({
+        ...prev,
+        paymentDate: date.toISOString().split('T')[0] // Format as YYYY-MM-DD
+      }));
+    }
+  };
+
 
   const [receipt, setReceipt] = useState(null);
   const [loading, setLoading] = useState(false);
@@ -101,8 +230,8 @@ const PaymentProofForm = () => {
   };
 
   return (
-    <div className="max-w-md mx-auto bg-white rounded-lg shadow-md p-6">
-      <h2 className="text-2xl font-bold text-gray-800 mb-6 text-center">
+    <div className="max-w-md mx-auto   dark-card rounded-lg shadow-md p-6">
+      <h2 className="text-2xl font-bold text-[#a0a0a0]  mb-6 text-center">
         Payment Proof Submission
       </h2>
       
@@ -118,8 +247,8 @@ const PaymentProofForm = () => {
 
       <form onSubmit={handleSubmit} className="space-y-4">
         <div>
-          <label htmlFor="name" className="block text-sm font-medium text-gray-700 mb-1">
-            Full Name *
+          <label htmlFor="name" className="block text-sm text-[#a0a0a0] font-medium  mb-1">
+            Full Name <span className='text-red-500'> *</span>
           </label>
           <input
             type="text"
@@ -128,14 +257,14 @@ const PaymentProofForm = () => {
             onChange={handleInputChange}
             value={senderName}
             readOnly
-            className="w-full border rounded-lg px-3 py-2 bg-gray-100 cursor-not-allowed font-sans text-base"
+            className="w-full dark-input border rounded-lg px-3 py-2 cursor-not-allowed font-sans text-base"
             placeholder="Enter your full name"
           />
         </div>
 
         <div>
-          <label htmlFor="email" className="block text-sm font-medium text-gray-700 mb-1">
-            Email Address *
+          <label htmlFor="email" className="block text-sm font-medium text-[#a0a0a0] mb-1">
+            Email Address <span className='text-red-500'> *</span>
           </label>
           <input
             type="email"
@@ -144,14 +273,14 @@ const PaymentProofForm = () => {
             onChange={handleInputChange}
             value={senderEmail}
             readOnly
-            className="w-full border rounded-lg px-3 py-2 bg-gray-100 cursor-not-allowed font-sans text-base"
+            className="w-full border dark-input rounded-lg px-3 py-2  cursor-not-allowed font-sans text-base"
             placeholder="Enter your email address"
           />
         </div>
 
         <div>
-          <label htmlFor="subscriptionPlan" className="block text-sm font-medium text-gray-700 mb-1">
-            Subscription Plan *
+          <label htmlFor="subscriptionPlan" className="block text-sm font-medium text-[#a0a0a0] mb-1">
+            Subscription Plan <span className='text-red-500'>*</span>
           </label>
           <select
             id="subscriptionPlan"
@@ -159,15 +288,15 @@ const PaymentProofForm = () => {
             value={formData.subscriptionPlan}
             onChange={handleInputChange}
             required
-            className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            className="w-full dark-input px-3 py-2 border  rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
           >
             <option value="monthly">Monthly Plan - PKR 500 (30 days)</option>
           </select>
         </div>
 
         <div>
-          <label htmlFor="amount" className="block text-sm font-medium text-gray-700 mb-1">
-            Amount Paid (PKR) *
+          <label htmlFor="amount" className="block text-sm font-medium text-[#a0a0a0] mb-1">
+            Amount Paid (PKR) <span className='text-red-500'>*</span>
           </label>
           <input
             type="number"
@@ -179,30 +308,38 @@ const PaymentProofForm = () => {
             min="500"
             max="500"
             step="0.01"
-            className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            className="w-full dark-input px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
             placeholder="Enter amount paid"
           />
         </div>
 
         <div>
-          <label htmlFor="paymentDate" className="block text-sm font-medium text-gray-700 mb-1">
-            Payment Date *
+          <label htmlFor="paymentDate" className="block text-sm font-medium text-[#a0a0a0] mb-1">
+            Payment Date <span className='text-red-500'> *</span>
           </label>
-          <input
-            type="date"
-            id="paymentDate"
-            name="paymentDate"
-            value={formData.paymentDate}
-            onChange={handleInputChange}
-            required
-            max={new Date().toISOString().split('T')[0]}
-            className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+          <DatePicker
+            selected={paymentDate}
+            onChange={handleDateChange}
+            dateFormat="MMMM dd, yyyy"
+            maxDate={new Date()}
+            placeholderText="📅 Select payment date"
+            className="w-full px-4 py-3 border-2 border-gray-600 bg-gray-800 text-white rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all duration-200 hover:border-gray-500"
+            showWeekNumbers={false}
+            showMonthDropdown={true}
+            showYearDropdown={true}
+            dropdownMode="select"
+            popperPlacement="bottom-start"
+            showPopperArrow={false}
+            autoComplete="off"
+            isClearable={true}
+            clearButtonTitle="Clear date"
+            closeOnScroll={true}
           />
         </div>
 
         <div>
-          <label htmlFor="paymentTime" className="block text-sm font-medium text-gray-700 mb-1">
-            Payment Time *
+          <label htmlFor="paymentTime" className="block text-sm font-medium text-[#a0a0a0] mb-1">
+            Payment Time <span className='text-red-500'>*</span>
           </label>
           <input
             type="time"
@@ -211,13 +348,13 @@ const PaymentProofForm = () => {
             value={formData.paymentTime}
             onChange={handleInputChange}
             required
-            className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            className="w-full dark-input px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
           />
         </div>
 
         <div>
-          <label htmlFor="receipt" className="block text-sm font-medium text-gray-700 mb-1">
-            Receipt Image *
+          <label htmlFor="receipt" className="block text-sm font-medium text-[#a0a0a0] mb-1">
+            Receipt Image <span className='text-red-500'>*</span>
           </label>
           <input
             type="file"
@@ -226,9 +363,9 @@ const PaymentProofForm = () => {
             onChange={handleFileChange}
             accept="image/*"
             required
-            className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent file:mr-4 file:py-2 file:px-4 file:rounded-md file:border-0 file:text-sm file:font-medium file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100"
+            className="w-full px-3 py-2 border border-gray-600 bg-gray-800 text-white rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent file:mr-4 file:py-2 file:px-4 file:rounded-md file:border-0 file:text-sm file:font-medium file:bg-blue-600 file:text-white hover:file:bg-blue-700"
           />
-          <p className="text-xs text-gray-500 mt-1">
+          <p className="text-xs text-[#a0a0a0] mt-1">
             Accepted formats: JPG, PNG, GIF, WebP (max 5MB)
           </p>
         </div>
@@ -246,9 +383,9 @@ const PaymentProofForm = () => {
         </button>
       </form>
 
-      <div className="mt-6 p-4 bg-blue-50 rounded-md">
-        <h3 className="text-sm font-medium text-blue-800 mb-2">Instructions:</h3>
-        <ul className="text-xs text-blue-700 space-y-1">
+      <div className="mt-6 p-4 bg-gray-800 border border-gray-600 rounded-md">
+        <h3 className="text-sm font-medium text-[#a0a0a0] mb-2">Instructions:</h3>
+        <ul className="text-xs text-[#a0a0a0] space-y-1">
           <li>• Make payment via Easypaisa to the provided wallet number</li>
           <li>• Take a screenshot or photo of your payment receipt</li>
           <li>• Fill out this form with your details and upload the receipt</li>

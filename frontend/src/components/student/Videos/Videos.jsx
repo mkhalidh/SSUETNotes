@@ -18,6 +18,8 @@ const hashids = new Hashids('ssuet2023+', 50); // Use the same salt as in VideoD
 
 const Videos = ({ token }) => {
   const [videos, setVideos] = useState([]);
+  const [initialLoading, setInitialLoading] = useState(true);
+
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
   const [search, setSearch] = useState('');
@@ -25,7 +27,7 @@ const Videos = ({ token }) => {
   const [technology, setTechnology] = useState('');
   const [subject, setSubject] = useState('');
   const [savingId, setSavingId] = useState(null);
-  const [watchingId, setWatchingId] = useState(null);
+  // const [watchingId, setWatchingId] = useState(null);
   const [page, setPage] = useState(1);
   const [hasMore, setHasMore] = useState(true);
   const [total, setTotal] = useState(0);
@@ -35,9 +37,20 @@ const Videos = ({ token }) => {
   const navigate = useNavigate();
 
   useEffect(() => {
-    fetchVideos(page);
+    const timer = setTimeout(() => {
+      setInitialLoading(false);
+    }, 1000); // 1 second
+  
+    return () => clearTimeout(timer);
+  }, []);
+  
+
+  useEffect(() => {
+    if (!initialLoading) {
+      fetchVideos(page);
+    }
     // eslint-disable-next-line
-  }, [search, semester, technology, subject, page]);
+  }, [search, semester, technology, subject, page,initialLoading]);
 
   const fetchVideos = async (pageToFetch = 1, reset = false) => {
     if (reset) setLoading(true);
@@ -70,6 +83,8 @@ const Videos = ({ token }) => {
     }
   };
 
+
+
   const handleApplyFilters = (e) => {
     e.preventDefault();
     // No need to call fetchVideos, useEffect will handle it
@@ -97,6 +112,9 @@ const Videos = ({ token }) => {
       setSavingId(null);
     }
   };
+
+  
+
 
   const handleVideoClick = async (videoId) => {
     try {
@@ -151,31 +169,37 @@ const Videos = ({ token }) => {
         onClose={() => setShowTrialExpiredModal(false)} 
       />
       
+{/* Initial Fullscreen Loading */}
+{initialLoading && (
+  <Loader fullScreen text="Loading Videos..." />
+)}
+
+      
       {/* Fullscreen Loader Overlay */}
       {loading && (
         <Loader fullScreen text="Loading..." />
       )}
-      <h2 className="text-3xl font-bold text-gray-800 mb-6 flex items-center gap-2">
-        <PlayCircleIcon className="w-8 h-8 text-blue-500" />
+      <h2 className="text-3xl font-bold text-white mb-6 flex items-center gap-2">
+        <PlayCircleIcon className="w-8 h-8 text-[#3b82f6]" />
         Videos
       </h2>
       {/* Filters */}
-      <form className="bg-white rounded-2xl shadow-lg p-6 mb-8" onSubmit={handleApplyFilters}>
+      <form className="dark-card p-6 mb-8" onSubmit={handleApplyFilters}>
         <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
           <input
             type="text"
             placeholder="Search videos..."
-            className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            className="dark-input w-full px-4 py-2"
             value={search}
             onChange={e => setSearch(e.target.value)}
           />
           <select
-            className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white appearance-none shadow-sm transition-all duration-150"
+            className="dark-input w-full px-4 py-2 appearance-none shadow-sm transition-all duration-150"
             value={semester}
             onChange={e => setSemester(e.target.value)}
             style={{ minHeight: '44px', fontSize: '1rem' }}
           >
-            <option value="" className="font-semibold text-gray-700 bg-gray-50">All Semesters</option>
+            <option value="" className="font-semibold text-white bg-[#2C2C2C]">All Semesters</option>
             <option disabled>──────────</option>
             {semesters.slice(1).map(s => (
               <option key={s} value={s}>{`Semester ${s}`}</option>
@@ -184,14 +208,14 @@ const Videos = ({ token }) => {
           <input
             type="text"
             placeholder="Technology (e.g. Software Engineering, Computer Science)"
-            className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            className="dark-input w-full px-4 py-2"
             value={technology}
             onChange={e => setTechnology(e.target.value)}
           />
           <input
             type="text"
             placeholder="Subject (e.g. Programming Fundamental, Object Oriented )"
-            className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            className="dark-input w-full px-4 py-2"
             value={subject}
             onChange={e => setSubject(e.target.value)}
           />
@@ -199,13 +223,13 @@ const Videos = ({ token }) => {
         <div className="flex flex-wrap gap-3 justify-end mt-4">
           <button
             type="submit"
-            className="px-6 py-2 bg-blue-500 text-white rounded-lg font-semibold shadow hover:bg-blue-600 transition-colors"
+            className="px-6 py-2 dark-button text-white rounded-lg  font-semibold shadow hover:bg-[#2563eb] transition-colors"
           >
             Apply Filters
           </button>
           <button
             type="button"
-            className="px-6 py-2 bg-gray-100 text-gray-700 rounded-lg font-semibold shadow hover:bg-gray-200 transition-colors"
+            className="px-6 py-2 dark-button"
             onClick={handleClearFilters}
           >
             Clear Filters
@@ -215,30 +239,30 @@ const Videos = ({ token }) => {
       {/* Videos Grid */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 min-h-[200px]">
         {loadingPage ? (
-          <Loader fullScreen text="Loading..." color="#3b82f6" />
+          <Loader  text="Loading..." color="#3b82f6" />
         ) : error ? (
-          <div className="col-span-full text-center text-red-500 py-10">{error}</div>
+          <div className="col-span-full text-center text-red-400 py-10">{error}</div>
         ) : videos.length === 0 ? (
-          <div className="col-span-full text-center text-gray-500 py-10">No videos available.</div>
+          <div className="col-span-full text-center text-[#a0a0a0] py-10">No videos available.</div>
         ) : (
           videos.map(video => (
             <div
               key={video._id}
-              className="bg-white rounded-2xl shadow-lg p-6 flex flex-col h-full border border-blue-100 hover:shadow-xl transition-shadow cursor-pointer"
+              className="dark-card p-6 flex flex-col h-full hover:shadow-xl transition-shadow cursor-pointer"
               onClick={() => handleVideoClick(video._id)}
             >
               <div className="flex items-center gap-2 mb-2">
                 <StarIcon className="w-5 h-5 text-yellow-400" />
-                <span className="font-semibold text-lg text-gray-800">{video.title}</span>
+                <span className="font-semibold text-lg text-white">{video.title}</span>
               </div>
-              <div className="text-gray-600 mb-2">{video.description || 'No description available.'}</div>
-              <div className="text-sm text-gray-500 mb-1">Technology: <span className="font-medium text-gray-700">{video.technology || 'N/A'}</span></div>
-              <div className="text-sm text-gray-500 mb-1">Subject: <span className="font-medium text-gray-700">{video.subject || 'N/A'}</span></div>
-              <div className="text-sm text-gray-500 mb-1">Semester: <span className="font-medium text-gray-700">{video.semester || 'N/A'}</span></div>
-              <div className="text-xs text-gray-400 mb-2">Uploaded: {video.createdAt ? new Date(video.createdAt).toLocaleDateString() : ''}</div>
+              <div className="text-[#a0a0a0] mb-2">{video.description || 'No description available.'}</div>
+              <div className="text-sm text-[#a0a0a0] mb-1">Technology: <span className="font-medium text-white">{video.technology || 'N/A'}</span></div>
+              <div className="text-sm text-[#a0a0a0] mb-1">Subject: <span className="font-medium text-white">{video.subject || 'N/A'}</span></div>
+              <div className="text-sm text-[#a0a0a0] mb-1">Semester: <span className="font-medium text-white">{video.semester || 'N/A'}</span></div>
+              <div className="text-xs text-[#666666] mb-2">Uploaded: {video.createdAt ? new Date(video.createdAt).toLocaleDateString() : ''}</div>
               <div className="flex gap-2 mt-auto">
                 <button
-                  className={`flex-1 px-4 py-2 bg-blue-500 text-white rounded-lg font-semibold shadow hover:bg-blue-600 transition-colors flex items-center justify-center gap-2 ${savingId === video._id ? 'opacity-60 cursor-not-allowed' : ''}`}
+                  className={`flex-1 px-4 py-2 bg-[#3b82f6] text-white rounded-lg font-semibold shadow hover:bg-[#2563eb] transition-colors flex items-center justify-center gap-2 ${savingId === video._id ? 'opacity-60 cursor-not-allowed' : ''}`}
                   onClick={e => { e.stopPropagation(); handleSaveVideo(video._id); }}
                   disabled={savingId === video._id}
                   title="Save Video"
@@ -247,7 +271,7 @@ const Videos = ({ token }) => {
                   {savingId === video._id ? 'Saving...' : 'Save'}
                 </button>
                 <button
-                  className="flex-1 px-4 py-2 bg-yellow-400 text-white rounded-lg font-semibold shadow hover:bg-yellow-500 transition-colors flex items-center justify-center gap-2 cursor-pointer"
+                  className="flex-1 px-4 py-2 bg-[#f59e0b] text-white rounded-lg font-semibold shadow hover:bg-[#d97706] transition-colors flex items-center justify-center gap-2 cursor-pointer"
                   onClick={e => { e.stopPropagation(); handleVideoClick(video._id); }}
                   title="Watch Video"
                 >

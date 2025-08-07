@@ -169,7 +169,7 @@ const ProfileSection = ({ token }) => {
             onChange={handleImageUpload}
           />
           <button
-            className="px-4 py-2 bg-blue-500 text-white rounded-lg font-semibold shadow hover:bg-blue-600 transition-colors"
+            className="px-4 py-2 profile-button rounded-3xl font-semibold shadow  transition-colors"
             onClick={() => fileInputRef.current.click()}
             disabled={imageUploading}
           >
@@ -181,10 +181,11 @@ const ProfileSection = ({ token }) => {
               <span className="text-green-600 font-semibold flex items-center">Email Verified</span>
             ) : (
               <>
-                <span className="text-yellow-600 font-semibold flex items-center">Email Not Verified</span>
+                <span className="text-yellow-600 font-semibold flex items-center gap-1 justify-center"> <img className='w-[30px]  ' src="/image.png" alt="cautious" />
+ Email Not Verified</span>
                 {!emailOtpSent && (
                   <button
-                    className="mt-2 px-4 py-1 bg-blue-500 text-white rounded hover:bg-blue-600 disabled:opacity-50"
+                    className="mt-2 px-4 py-2 rounded-3xl profile-button disabled:opacity-50"
                     onClick={handleSendEmailOtp}
                     disabled={emailOtpLoading}
                   >
@@ -216,68 +217,68 @@ const ProfileSection = ({ token }) => {
             )}
           </div>
         </div>
-        <form className="bg-white rounded-2xl shadow-lg p-6 flex-1" onSubmit={handleSubmit}>
+        <form className="dark-card rounded-2xl shadow-lg p-6 flex-1" onSubmit={handleSubmit}>
           <div className="mb-4">
-            <label className="block text-gray-700 font-semibold mb-1">Name</label>
+            <label className="block text-white font-semibold mb-1">Name</label>
             <input
               type="text"
               value={profile.name}
               disabled
-              className="w-full px-4 py-2 border rounded-lg bg-gray-100"
+              className="w-full px-4 py-2 text-[#a0a0a0] hover:cursor-not-allowed  rounded-lg dark-input"
             />
           </div>
           <div className="mb-4">
-            <label className="block text-gray-700 font-semibold mb-1">Email</label>
+            <label className="block text-white font-semibold mb-1">Email</label>
             <input
               type="email"
               value={profile.email}
               disabled
-              className="w-full px-4 py-2 border rounded-lg bg-gray-100"
+              className="w-full px-4 py-2 dark-input text-[#a0a0a0] rounded-lg hover:cursor-not-allowed  "
             />
           </div>
           <div className="mb-4">
-            <label className="block text-gray-700 font-semibold mb-1">Phone Number</label>
+            <label className="block text-white font-semibold mb-1">Phone Number</label>
             <input
               type="tel"
               name="phone"
               value={form.phone}
               // onChange={handleChange}
               disabled
-               className="w-full px-4 py-2 border rounded-lg bg-gray-100"
+                        className="w-full px-4 py-2 text-[#a0a0a0] hover:cursor-not-allowed  rounded-lg dark-input"
             />
           </div>
           <div className="mb-4">
-            <label className="block text-gray-700 font-semibold mb-1">University</label>
+            <label className="block text-white font-semibold mb-1">University</label>
             <input
               type="text"
               value={profile.university?.name || ''}
               disabled
-              className="w-full px-4 py-2 border rounded-lg bg-gray-100"
+            className="w-full px-4 py-2 text-[#a0a0a0] hover:cursor-not-allowed  rounded-lg dark-input"
             />
           </div>
           <div className="mb-4">
-            <label className="block text-gray-700 font-semibold mb-1">Field</label>
+            <label className="block text-white font-semibold mb-1">Field</label>
             <input
               type="text"
               name="field"
               value={form.field}
               onChange={handleChange}
-              className="w-full px-4 py-2 border rounded-lg"
+           className="w-full px-4 py-2 text-white hover:cursor-pointer rounded-lg dark-input"
             />
           </div>
           <div className="mb-4">
-            <label className="block text-gray-700 font-semibold mb-1">Semester</label>
+            <label className="block text-white font-semibold mb-1">Semester</label>
             <input
               type="text"
               name="semester"
               value={form.semester}
               onChange={handleChange}
-              className="w-full px-4 py-2 border rounded-lg"
+             className="w-full px-4 py-2 text-white hover:cursor-pointer  rounded-lg dark-input"
             />
           </div>
           <button
             type="submit"
-            className="px-6 py-2 bg-blue-500 text-white rounded-lg font-semibold shadow hover:bg-blue-600 transition-colors"
+            className="px-6 py-2 profile-button  rounded-3xl font-semibold shadow  transition-colors "
             disabled={saving}
           >
             {saving ? 'Saving...' : 'Update Profile'}

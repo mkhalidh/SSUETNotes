@@ -74,17 +74,17 @@ const StudentDashboard = () => {
 
   if (user && user.isVerified === false) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-[#f5f6fa] font-sans">
-        <div className="bg-white rounded-2xl shadow-lg p-10 flex flex-col items-center">
-          <h2 className="text-2xl font-bold text-gray-800 mb-4">Please wait for admin verification</h2>
-          <p className="text-gray-600 mb-6">Your account is pending verification by the admin. You will be notified once approved.</p>
+      <div className="min-h-screen flex items-center justify-center bg-[#111111] font-sans">
+        <div className="dark-card p-10 flex flex-col items-center">
+          <h2 className="text-2xl font-bold text-white mb-4">Please wait for admin verification</h2>
+          <p className="text-[#a0a0a0] mb-6">Your account is pending verification by the admin. You will be notified once approved.</p>
           <button
-            className="flex items-center gap-2 px-4 py-2 rounded-lg text-lg font-medium text-red-600 bg-white border border-red-200 hover:bg-red-50 transition-colors"
+            className="flex items-center gap-2 px-4 py-2 rounded-lg text-lg font-medium text-red-400 bg-[#2C2C2C] border border-red-500 hover:bg-red-500/10 transition-colors"
             onClick={handleLogout}
             title="Logout"
           >
             <ArrowLeftOnRectangleIcon className="w-5 h-5" />
-            <span className="text-red-600">Logout</span>
+            <span className="text-red-400">Logout</span>
           </button>
         </div>
       </div>
@@ -201,7 +201,7 @@ const StudentDashboard = () => {
   const handleCloseModal = () => setSelectedNotification(null);
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#f5f6fa] font-sans">
+    <div className="min-h-screen flex flex-col bg-[#242424] font-sans">
       <Helmet>
         <title>Student Dashboard | SSUET Notes Platform</title>
         <meta name="description" content="Student dashboard for SSUET Notes - browse educational content, search study materials, track learning progress, and access academic resources." />
@@ -231,7 +231,7 @@ const StudentDashboard = () => {
         {/* Sidebar */}
         <StudentSidebar />
         {/* Main Content */}
-        <main className="flex-1 p-10">
+        <main className="flex-1 p-8 bg-[#111111]">
           <Routes>
             <Route path="" element={<DashboardOverview stats={stats} loading={loading} error={error} featuredNotes={featuredNotes} recentContent={recentContent} />} />
             <Route path="notes" element={<Notes token={token} />} />
@@ -242,16 +242,16 @@ const StudentDashboard = () => {
             <Route path="payment" element={<PaymentSection />} />
             <Route path="feedback" element={
               <section>
-                <h2 className="text-2xl font-bold mb-6 text-[#3b82f6]">Feedback</h2>
+                <h2 className="text-2xl font-bold mb-6 text-white">Feedback</h2>
                 <div className="flex justify-center gap-4 mb-6 mt-4">
                   <button
-                    className={`px-4 py-2 rounded-lg font-semibold border transition-colors duration-150 ${feedbackTab === 'form' ? 'bg-[#3b82f6] text-white' : 'bg-white text-[#3b82f6] hover:bg-[#dbeafe]'}`}
+                    className={`px-4 py-2 rounded-lg font-semibold border transition-colors duration-150 ${feedbackTab === 'form' ? 'bg-[#3b82f6] text-white' : 'dark-button'}`}
                     onClick={() => setFeedbackTab('form')}
                   >
                     Submit Feedback
                   </button>
                   <button
-                    className={`px-4 py-2 rounded-lg font-semibold border transition-colors duration-150 ${feedbackTab === 'history' ? 'bg-[#3b82f6] text-white' : 'bg-white text-[#3b82f6] hover:bg-[#dbeafe]'}`}
+                    className={`px-4 py-2 rounded-lg font-semibold border transition-colors duration-150 ${feedbackTab === 'history' ? 'bg-[#3b82f6] text-white' : 'dark-button'}`}
                     onClick={() => setFeedbackTab('history')}
                   >
                     Feedback History

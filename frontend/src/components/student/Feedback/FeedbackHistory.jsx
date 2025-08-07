@@ -45,8 +45,8 @@ export default function FeedbackHistory() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#f5f6fa] font-sans py-8">
-      <div className="bg-white rounded-2xl shadow p-4 sm:p-6 md:p-8 max-w-3xl mx-auto w-full">
+    <div className="min-h-screen flex flex-col bg-[#111111] font-sans py-8">
+      <div className="dark-card rounded-2xl shadow p-4 sm:p-6 md:p-8 max-w-3xl mx-auto w-full">
         <h2 className="text-2xl font-bold mb-4 font-sans text-[#3b82f6]">Your Feedback History</h2>
         {loading ? (
           <div className="text-center text-gray-500">Loading...</div>
@@ -58,7 +58,7 @@ export default function FeedbackHistory() {
           <div className="overflow-x-auto">
             <table className="min-w-full table-auto font-sans">
               <thead>
-                <tr className="bg-gray-100 rounded-2xl">
+                <tr className="text-[#a0a0a0]  rounded-2xl">
                   <th className="px-4 py-2 text-center font-bold">Feedback ID</th>
                   <th className="px-4 py-2 text-center font-bold">Topic</th>
                   <th className="px-4 py-2 text-center font-bold">Subject</th>
@@ -69,7 +69,7 @@ export default function FeedbackHistory() {
               </thead>
               <tbody>
                 {feedbacks.map(fb => (
-                  <tr key={fb.feedbackId} className="border-b hover:bg-[#ecebfc] cursor-pointer" onClick={() => setSelected(fb)}>
+                  <tr key={fb.feedbackId} className="border-b hover:bg-[#ecebfc] text-white cursor-pointer" onClick={() => setSelected(fb)}>
                     <td className="px-4 py-2 text-blue-700 font-semibold text-center">{fb.feedbackId}</td>
                     <td className="px-4 py-2 text-center">{fb.topic}</td>
                     <td className="px-4 py-2 text-center">{fb.subject}</td>
@@ -100,18 +100,18 @@ export default function FeedbackHistory() {
         {/* Feedback Detail Modal */}
         {selected && (
           <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-40 font-sans p-2 sm:p-0" onClick={() => setSelected(null)}>
-            <div className="bg-white rounded-2xl shadow-lg max-w-lg w-full p-4 sm:p-6 relative" onClick={e => e.stopPropagation()}>
+            <div className="dark-card text-white rounded-2xl shadow-lg max-w-lg w-full p-4 sm:p-6 relative" onClick={e => e.stopPropagation()}>
               <button className="absolute top-2 right-2 text-gray-400 hover:text-gray-700 text-2xl" onClick={() => setSelected(null)}>&times;</button>
               <div className="font-bold text-lg mb-2 text-[#3b82f6]">Feedback Details</div>
               <div className="mb-2"><b className="text-[#3b82f6]">Feedback ID:</b> <span className="text-[#3b82f6]">{selected.feedbackId}</span></div>
-              <div className="mb-2"><b>Topic:</b> {selected.topic}</div>
-              <div className="mb-2"><b>Subject:</b> {selected.subject}</div>
-              <div className="mb-2"><b>Message:</b> <span className="whitespace-pre-line">{selected.message}</span></div>
-              <div className="mb-2"><b>Status:</b> <span className={`px-2 py-1 rounded-lg text-xs font-bold ${statusColors[selected.status] || 'bg-gray-100 text-gray-800'}`}>{selected.status}</span></div>
-              <div className="mb-2"><b>Date:</b> {new Date(selected.createdAt).toLocaleString()}</div>
+              <div className="mb-2"><b>Topic:</b> <span className='text-[#a0a0a0]'>{selected.topic}</span></div>
+              <div className="mb-2"><b>Subject:</b> <span className='text-[#a0a0a0]'> {selected.subject} </span></div>
+              <div className="mb-2"><b>Message:</b> <span className="whitespace-pre-line text-[#a0a0a0]">{selected.message}</span></div>
+              <div className="mb-2"><b>Status:</b> <span className={`px-2 py-1 rounded-lg  text-xs font-bold ${statusColors[selected.status] || 'bg-gray-100 text-gray-800'}`}>{selected.status}</span></div>
+              <div className="mb-2"><b>Date:</b>  <span className='text-[#a0a0a0]'>{new Date(selected.createdAt).toLocaleString()}</span></div>
               {selected.adminReply && (
-                <div className="mt-4 p-3 bg-blue-50 rounded-lg">
-                  <div className="font-semibold text-blue-700 mb-1">Admin Reply</div>
+                <div className="mt-4 p-3 bg-[#2c2c2c] rounded-lg text-white ">
+                  <div className="font-semibold border rounded-2xl px-2 py-1 w-1/3 text-center text-blue-50 mb-1">Admin Reply</div>
                   <div className="mb-1"><b>Topic:</b> {selected.adminReply.topic}</div>
                   <div className="mb-1"><b>Email:</b> {selected.adminReply.email}</div>
                   <div className="mb-1"><b>Message:</b> <span className="whitespace-pre-line">{selected.adminReply.message}</span></div>

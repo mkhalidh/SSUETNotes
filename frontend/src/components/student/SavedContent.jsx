@@ -101,17 +101,17 @@ const SavedContent = ({ token }) => {
 
   return (
     <section>
-      <h2 className="text-2xl font-bold mb-6">Saved Content</h2>
+      <h2 className="text-2xl font-bold mb-6 text-white">Saved Content</h2>
       <div className="mb-6">
-        <nav className="flex border-b">
+        <nav className="flex border-b border-[#404040]">
           <button
-            className={`px-4 py-2 -mb-px font-semibold border-b-2 transition-colors ${activeTab === 'notes' ? 'border-blue-500 text-blue-600' : 'border-transparent text-gray-500 hover:text-blue-600'}`}
+            className={`px-4 py-2 -mb-px font-semibold border-b-2 transition-colors ${activeTab === 'notes' ? 'border-[#3b82f6] text-[#3b82f6]' : 'border-transparent text-[#a0a0a0] hover:text-[#3b82f6]'}`}
             onClick={() => setActiveTab('notes')}
           >
             Saved Notes
           </button>
           <button
-            className={`px-4 py-2 -mb-px font-semibold border-b-2 transition-colors ${activeTab === 'videos' ? 'border-blue-500 text-blue-600' : 'border-transparent text-gray-500 hover:text-blue-600'}`}
+            className={`px-4 py-2 -mb-px font-semibold border-b-2 transition-colors ${activeTab === 'videos' ? 'border-[#3b82f6] text-[#3b82f6]' : 'border-transparent text-[#a0a0a0] hover:text-[#3b82f6]'}`}
             onClick={() => setActiveTab('videos')}
           >
             Saved Videos
@@ -124,21 +124,21 @@ const SavedContent = ({ token }) => {
             {loadingNotes ? (
               <Loader fullScreen text="Loading saved notes..." />
             ) : errorNotes ? (
-              <div className="col-span-full text-center text-red-500 py-10">{errorNotes}</div>
+              <div className="col-span-full text-center text-red-400 py-10">{errorNotes}</div>
             ) : savedNotes.length === 0 ? (
-              <div className="col-span-full text-center text-gray-500 py-10">You haven't saved any notes yet.</div>
+              <div className="col-span-full text-center text-[#a0a0a0] py-10">You haven't saved any notes yet.</div>
             ) : (
               savedNotes.map(note => (
-                <div key={note._id} className="bg-white rounded-2xl shadow-lg p-6 flex flex-col h-full border border-blue-100">
+                <div key={note._id} className="dark-card p-6 flex flex-col h-full">
                   <div className="flex items-center gap-2 mb-2">
-                    <BookOpenIcon className="w-5 h-5 text-green-500" />
-                    <span className="font-semibold text-lg text-gray-800">{note.title}</span>
+                    <BookOpenIcon className="w-5 h-5 text-[#10b981]" />
+                    <span className="font-semibold text-lg text-white">{note.title}</span>
                   </div>
-                  <div className="text-gray-600 mb-2">{note.description || 'No description available.'}</div>
-                  <div className="text-sm text-gray-500 mb-1">Subject: <span className="font-medium text-gray-700">{note.subject || 'N/A'}</span></div>
-                  <div className="text-sm text-gray-500 mb-1">Technology: <span className="font-medium text-gray-700">{note.technology || 'N/A'}</span></div>
-                  <div className="text-sm text-gray-500 mb-1">Semester: <span className="font-medium text-gray-700">{note.semester || 'N/A'}</span></div>
-                  <div className="text-xs text-gray-400 mb-2">Uploaded: {note.createdAt ? new Date(note.createdAt).toLocaleDateString() : ''}</div>
+                  <div className="text-[#a0a0a0] mb-2">{note.description || 'No description available.'}</div>
+                  <div className="text-sm text-[#a0a0a0] mb-1">Subject: <span className="font-medium text-white">{note.subject || 'N/A'}</span></div>
+                  <div className="text-sm text-[#a0a0a0] mb-1">Technology: <span className="font-medium text-white">{note.technology || 'N/A'}</span></div>
+                  <div className="text-sm text-[#a0a0a0] mb-1">Semester: <span className="font-medium text-white">{note.semester || 'N/A'}</span></div>
+                  <div className="text-xs text-[#666666] mb-2">Uploaded: {note.createdAt ? new Date(note.createdAt).toLocaleDateString() : ''}</div>
                   <div className="flex gap-2 mt-auto">
                     <button
                       className="flex-1 px-4 py-2 bg-red-500 text-white rounded-lg font-semibold shadow hover:bg-red-600 transition-colors flex items-center justify-center gap-2"
@@ -165,21 +165,21 @@ const SavedContent = ({ token }) => {
             {loadingVideos ? (
               <Loader fullScreen text="Loading saved videos..." />
             ) : errorVideos ? (
-              <div className="col-span-full text-center text-red-500 py-10">{errorVideos}</div>
+              <div className="col-span-full text-center text-red-400 py-10">{errorVideos}</div>
             ) : savedVideos.length === 0 ? (
-              <div className="col-span-full text-center text-gray-500 py-10">You haven't saved any videos yet.</div>
+              <div className="col-span-full text-center text-[#a0a0a0] py-10">You haven't saved any videos yet.</div>
             ) : (
               savedVideos.map(video => (
-                <div key={video._id} className="bg-white rounded-2xl shadow-lg p-6 flex flex-col h-full border border-blue-100">
+                <div key={video._id} className="dark-card p-6 flex flex-col h-full">
                   <div className="flex items-center gap-2 mb-2">
-                    <PlayCircleIcon className="w-5 h-5 text-blue-500" />
-                    <span className="font-semibold text-lg text-gray-800">{video.title}</span>
+                    <PlayCircleIcon className="w-5 h-5 text-[#3b82f6]" />
+                    <span className="font-semibold text-lg text-white">{video.title}</span>
                   </div>
-                  <div className="text-gray-600 mb-2">{video.description || 'No description available.'}</div>
-                  <div className="text-sm text-gray-500 mb-1">Subject: <span className="font-medium text-gray-700">{video.subject || 'N/A'}</span></div>
-                  <div className="text-sm text-gray-500 mb-1">Technology: <span className="font-medium text-gray-700">{video.technology || 'N/A'}</span></div>
-                  <div className="text-sm text-gray-500 mb-1">Semester: <span className="font-medium text-gray-700">{video.semester || 'N/A'}</span></div>
-                  <div className="text-xs text-gray-400 mb-2">Uploaded: {video.createdAt ? new Date(video.createdAt).toLocaleDateString() : ''}</div>
+                  <div className="text-[#a0a0a0] mb-2">{video.description || 'No description available.'}</div>
+                  <div className="text-sm text-[#a0a0a0] mb-1">Subject: <span className="font-medium text-white">{video.subject || 'N/A'}</span></div>
+                  <div className="text-sm text-[#a0a0a0] mb-1">Technology: <span className="font-medium text-white">{video.technology || 'N/A'}</span></div>
+                  <div className="text-sm text-[#a0a0a0] mb-1">Semester: <span className="font-medium text-white">{video.semester || 'N/A'}</span></div>
+                  <div className="text-xs text-[#666666] mb-2">Uploaded: {video.createdAt ? new Date(video.createdAt).toLocaleDateString() : ''}</div>
                   <div className="flex gap-2 mt-auto">
                     <button
                       className="flex-1 px-4 py-2 bg-red-500 text-white rounded-lg font-semibold shadow hover:bg-red-600 transition-colors flex items-center justify-center gap-2"

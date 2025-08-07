@@ -227,6 +227,8 @@ const rejectPaymentRequest = asyncHandler(async (req, res, next) => {
   
   await paymentRequest.save();
   
+  // Do NOT update user subscription fields here. Rejection should have no impact on user subscription.
+
   // Send notification to user (you can implement this later)
   // await sendUserNotification(paymentRequest, "rejected");
   
