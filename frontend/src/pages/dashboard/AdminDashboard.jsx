@@ -389,11 +389,7 @@ const AdminDashboard = () => {
               <div className="mb-2 text-gray-800 whitespace-pre-line">{selectedNotification.message}</div>
               {selectedNotification.imageUrl && (
                 <img
-                  src={
-                    selectedNotification.imageUrl.startsWith('http')
-                      ? selectedNotification.imageUrl
-                      : 'http://localhost:5000' + selectedNotification.imageUrl
-                  }
+                  src={selectedNotification.imageUrl}
                   alt="Notification"
                   className="w-full max-h-60 object-contain rounded mb-2"
                 />

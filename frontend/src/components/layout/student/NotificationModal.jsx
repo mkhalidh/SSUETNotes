@@ -11,7 +11,7 @@ const NotificationModal = ({ notification, onClose }) => {
         <div className="mb-2 text-white whitespace-pre-line">{notification.message}</div>
         {notification.imageUrl && (
           <img
-            src={notification.imageUrl.startsWith('http') ? notification.imageUrl : `http://localhost:5000${notification.imageUrl}`}
+            src={notification.imageUrl}
             alt="Notification"
             className="w-full max-h-60 object-contain rounded mb-2"
           />

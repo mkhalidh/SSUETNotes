@@ -7,6 +7,7 @@ const {
   thumbnailUpload,
   profileUpload,
   receiptUpload,
+  notificationUpload,
   cloudinaryUpload,
 } = require("../utils/fileUpload");
 const multer = require("multer");
@@ -145,6 +146,28 @@ router.post("/receipts", protect, receiptUpload.single("file"), async (req, res)
     res.status(200).json({
       success: true,
       receiptUrl: url,
+    });
+  } catch (err) {
+    res.status(400).json({
+      success: false,
+      message: err.message,
+    });
+  }
+});
+
+// Upload notification image
+router.post("/notifications", protect, notificationUpload.single("file"), async (req, res) => {
+  try {
+    if (!req.file) {
+      return res.status(400).json({
+        success: false,
+        message: "Please upload a notification image",
+      });
+    }
+    const url = await cloudinaryUpload(req.file, 'notification');
+    res.status(200).json({
+      success: true,
+      notificationUrl: url,
     });
   } catch (err) {
     res.status(400).json({

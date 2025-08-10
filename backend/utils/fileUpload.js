@@ -144,6 +144,12 @@ const receiptUpload = multer({
   fileFilter: imageFilter,
 });
 
+const notificationUpload = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: 5 * 1024 * 1024 }, // 5MB limit
+  fileFilter: imageFilter,
+});
+
 // Helper to convert buffer to data URI for Cloudinary
 const getDataUri = (file) => {
   return `data:${file.mimetype};base64,${file.buffer.toString('base64')}`;
@@ -153,7 +159,17 @@ const getDataUri = (file) => {
 const cloudinaryUpload = async (file, type = 'profile') => {
   if (!file) throw new Error('No file provided');
   const fileStr = getDataUri(file);
-  const folder = type === 'receipt' ? 'receipts' : 'profiles';
+  let folder;
+  switch (type) {
+    case 'receipt':
+      folder = 'receipts';
+      break;
+    case 'notification':
+      folder = 'notifications';
+      break;
+    default:
+      folder = 'profiles';
+  }
   const result = await cloudinary.uploader.upload(fileStr, {
     folder,
     resource_type: 'image',
@@ -167,5 +183,6 @@ module.exports = {
   thumbnailUpload,
   profileUpload,
   receiptUpload,
+  notificationUpload,
   cloudinaryUpload,
 };

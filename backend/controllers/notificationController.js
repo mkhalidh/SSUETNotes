@@ -256,19 +256,16 @@ exports.deleteNotification = asyncHandler(async (req, res, next) => {
  * @access  Private/Admin
  */
 exports.createNotification = asyncHandler(async (req, res, next) => {
-  const { subject, message, targetRoles } = req.body;
+  const { subject, message, targetRoles, notificationUrl } = req.body;
   if (!subject || !message || !targetRoles || !Array.isArray(targetRoles) || targetRoles.length === 0) {
     return res.status(400).json({ success: false, error: 'Subject, message, and at least one target role are required.' });
   }
-  let imageUrl = null;
-  if (req.file) {
-    imageUrl = `/uploads/notifications/${req.file.filename}`;
-  }
+  
   const notification = await Notification.create({
     subject,
     message,
     targetRoles,
-    imageUrl,
+    imageUrl: notificationUrl || null,
     createdBy: req.user._id
   });
   console.log('Created notification:', notification);

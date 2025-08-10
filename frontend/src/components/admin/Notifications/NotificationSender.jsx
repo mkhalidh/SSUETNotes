@@ -17,19 +17,37 @@ export default function NotificationPanel() {
   const { user, token } = useSelector((state) => state.auth) || {};
   const senderEmail = user?.email || '';
 
+  const uploadNotificationImage = async (file) => {
+    const formData = new FormData();
+    formData.append('file', file);
+    const res = await axios.post('/api/uploads/notifications', formData, {
+      headers: { 'Content-Type': 'multipart/form-data' }
+    });
+    return res.data.notificationUrl;
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (!subject || !message || targetRoles.length === 0) {
       toast.error('Subject, message, and at least one role are required');
       return;
     }
-    const formData = new FormData();
-    formData.append('subject', subject);
-    formData.append('message', message);
-    targetRoles.forEach(role => formData.append('targetRoles[]', role));
-    if (image) formData.append('image', image);
+    
     setLoading(true);
     try {
+      let notificationUrl = '';
+      if (image) {
+        notificationUrl = await uploadNotificationImage(image);
+      }
+
+      const formData = new FormData();
+      formData.append('subject', subject);
+      formData.append('message', message);
+      targetRoles.forEach(role => formData.append('targetRoles[]', role));
+      if (notificationUrl) {
+        formData.append('notificationUrl', notificationUrl);
+      }
+      
       await axios.post('/api/notifications/create', formData, {
         headers: {
           'Content-Type': 'multipart/form-data',
