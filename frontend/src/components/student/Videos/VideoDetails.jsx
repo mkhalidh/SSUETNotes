@@ -4,7 +4,7 @@ import axios from 'axios';
 import Hls from 'hls.js';
 import Hashids from 'hashids';
 import { useSelector } from 'react-redux';
-import Loader from '../Loader';
+import Loader from '../Loader/CustomLoader';
 import TrialExpiredModal from '../subscriptions/TrialExpiredModal';
 
 const hashids = new Hashids('ssuet2023+', 50); // Use a secret salt
@@ -76,7 +76,7 @@ const VideoDetails = () => {
   if (error || !video) return <div className="flex justify-center items-center h-96 text-red-500">{error || 'Video not found.'}</div>;
 
   return (
-    <div className="max-w-5xl mx-auto p-6">
+    <div className="max-w-5xl  mx-auto p-6">
       {/* Trial Expired Modal */}
       <TrialExpiredModal 
         isOpen={showTrialExpiredModal} 

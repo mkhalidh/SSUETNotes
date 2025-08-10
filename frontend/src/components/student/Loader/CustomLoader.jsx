@@ -1,7 +1,7 @@
 import React from 'react';
 import GridLoader from 'react-spinners/GridLoader';
 
-const Loader = ({ fullScreen = false, text = 'Loading...', color = '#fff' }) => {
+const CustomLoader = ({ fullScreen = false, text = 'Loading...', color = '#fff' }) => {
   if (fullScreen) {
     return (
       <div className="fixed inset-0 z-50 flex flex-col items-center justify-center" style={{ background: 'rgba(0,0,0,0.8)' }}>
@@ -18,4 +18,4 @@ const Loader = ({ fullScreen = false, text = 'Loading...', color = '#fff' }) => 
   );
 };
 
-export default Loader; 
+export default CustomLoader; 

@@ -11,7 +11,7 @@ import {
 import { useNavigate } from 'react-router-dom';
 
 
-import Loader from "../Loader";
+import Loader from "../Loader/CustomLoader";
 
 const semesters = ["", "1", "2", "3", "4", "5", "6", "7", "8"];
 const PAGE_SIZE = 9;
@@ -180,7 +180,7 @@ useEffect(() => {
      
    
 
-      <h2 className="text-3xl font-bold text-white mb-6 flex items-center gap-2">
+      <h2 className="text-3xl font-bold text-white circle w-[150px] mb-6 flex items-center gap-2">
         <BookOpenIcon className="w-8 h-8 text-[#3b82f6]" />
         Notes
       </h2>

@@ -3,7 +3,7 @@ import axios from 'axios';
 import { ArrowDownTrayIcon, PlayCircleIcon, BookOpenIcon, TrashIcon } from '@heroicons/react/24/outline';
 import { useNavigate } from 'react-router-dom';
 import { toast } from 'react-hot-toast';
-import Loader from './Loader';
+import Loader from './Loader/CustomLoader';
 import Hashids from 'hashids';
 
 const hashids = new Hashids('ssuet2023+', 50); // Use the same salt and min length as Videos.jsx
@@ -101,7 +101,7 @@ const SavedContent = ({ token }) => {
 
   return (
     <section>
-      <h2 className="text-2xl font-bold mb-6 text-white">Saved Content</h2>
+      <h2 className="text-2xl font-bold w-[200px] text-center mb-6 circle text-white">Saved Content</h2>
       <div className="mb-6">
         <nav className="flex border-b border-[#404040]">
           <button

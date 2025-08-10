@@ -57,6 +57,9 @@
   src: url("https://applesocial.s3.amazonaws.com/assets/styles/fonts/sanfrancisco/sanfranciscodisplay-bold-webfont.woff");
 }
 
+.circle{
+  @apply  py-1 px-3 rounded-xl bg-[#2c2c2c]
+}
 
 @layer base {
   :root {

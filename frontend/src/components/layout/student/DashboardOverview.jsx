@@ -1,11 +1,11 @@
 import React from 'react';
 import { BookOpenIcon, AcademicCapIcon, ArrowDownTrayIcon, StarIcon } from '@heroicons/react/24/outline';
-import Loader from '../../student/Loader';
+import Loader from '../../student/Loader/CustomLoader';
 
 const DashboardOverview = ({ stats, loading, error, featuredNotes, recentContent }) => (
   <section>
     <div className="flex flex-col md:flex-row md:justify-between md:items-center mb-8">
-      <h2 className="text-3xl font-bold text-white mb-4 md:mb-0">Dashboard Overview</h2>
+      <h2 className="text-3xl font-bold text-white mb-4 md:mb-0 circle">Dashboard Overview</h2>
     </div>
     {loading ? (
          <Loader fullScreen text="fetching data..." />

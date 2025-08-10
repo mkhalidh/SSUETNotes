@@ -5,7 +5,7 @@ import { ArrowDownTrayIcon, StarIcon, PlayCircleIcon, BookOpenIcon } from '@hero
 import { useNavigate } from 'react-router-dom';
 import Hashids from 'hashids';
 
-import Loader from '../Loader';
+import Loader from '../Loader/CustomLoader';
 import TrialExpiredModal from '../subscriptions/TrialExpiredModal';
 
 const semesters = [
@@ -179,7 +179,7 @@ const Videos = ({ token }) => {
       {loading && (
         <Loader fullScreen text="Loading..." />
       )}
-      <h2 className="text-3xl font-bold text-white mb-6 flex items-center gap-2">
+      <h2 className="text-3xl circle w-[160px]  font-bold text-white mb-6 flex items-center gap-2">
         <PlayCircleIcon className="w-8 h-8 text-[#3b82f6]" />
         Videos
       </h2>
