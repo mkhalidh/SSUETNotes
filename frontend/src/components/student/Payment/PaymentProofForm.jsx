@@ -177,12 +177,26 @@ const PaymentProofForm = () => {
     }
   };
 
+  const uploadReceiptToCloudinary = async (file) => {
+    const formData = new FormData();
+    formData.append('file', file);
+    const res = await axios.post('/api/uploads/receipts', formData, {
+      headers: { 'Content-Type': 'multipart/form-data' }
+    });
+    return res.data.receiptUrl;
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     setLoading(true);
     setMessage({ type: '', text: '' });
 
     try {
+      let receiptUrl = '';
+      if (receipt) {
+        receiptUrl = await uploadReceiptToCloudinary(receipt);
+      }
+
       const formDataToSend = new FormData();
       formDataToSend.append('name', senderName);
       formDataToSend.append('email', senderEmail);
@@ -190,9 +204,8 @@ const PaymentProofForm = () => {
       formDataToSend.append('paymentDate', formData.paymentDate);
       formDataToSend.append('paymentTime', formData.paymentTime);
       formDataToSend.append('subscriptionPlan', formData.subscriptionPlan);
-
-      if (receipt) {
-        formDataToSend.append('receipt', receipt);
+      if (receiptUrl) {
+        formDataToSend.append('receiptUrl', receiptUrl);
       }
 
       const response = await axios.post('/api/payments/payment-proof', formDataToSend, {
@@ -201,11 +214,11 @@ const PaymentProofForm = () => {
         }
       });
 
-      setMessage({ 
-        type: 'success', 
-        text: 'Payment proof submitted successfully! We will review your request within 24 hours. You will receive an email notification once processed.' 
+      setMessage({
+        type: 'success',
+        text: 'Payment proof submitted successfully! We will review your request within 24 hours. You will receive an email notification once processed.'
       });
-      
+
       // Reset form
       setFormData({
         name: '',
@@ -216,7 +229,7 @@ const PaymentProofForm = () => {
         subscriptionPlan: 'monthly'
       });
       setReceipt(null);
-      
+
       // Clear file input
       const fileInput = document.getElementById('receipt');
       if (fileInput) fileInput.value = '';

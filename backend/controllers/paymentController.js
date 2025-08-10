@@ -354,26 +354,24 @@ exports.getPaymentAnalytics = asyncHandler(async (req, res, next) => {
 // @access  Private
 exports.submitPaymentProof = async (req, res) => {
   try {
-    const { name, email, amount, paymentDate, paymentTime, subscriptionPlan } = req.body;
-    const receipt = req.file;
+    const { name, email, amount, paymentDate, paymentTime, subscriptionPlan, receiptUrl } = req.body;
 
     console.log('🔄 Payment proof submission started');
     console.log('📋 Request body:', req.body);
-    console.log('📁 Request file:', req.file);
 
     // Validate required fields
-    if (!name || !email || !amount || !paymentDate || !paymentTime || !receipt) {
+    if (!name || !email || !amount || !paymentDate || !paymentTime || !receiptUrl) {
       console.log('❌ Missing required fields:', { 
         name: !!name, 
         email: !!email, 
         amount: !!amount, 
         paymentDate: !!paymentDate,
         paymentTime: !!paymentTime,
-        receipt: !!receipt
+        receiptUrl: !!receiptUrl
       });
       return res.status(400).json({
         success: false,
-        message: "All fields are required including receipt, date, and time"
+        message: "All fields are required including receipt URL, date, and time"
       });
     }
 
@@ -401,14 +399,14 @@ exports.submitPaymentProof = async (req, res) => {
     const combinedDateTime = new Date(`${paymentDate}T${paymentTime}`);
     console.log('📅 Combined date/time:', combinedDateTime);
 
-    // Create payment request (without subscription plan fields)
+    // Create payment request (using receiptUrl instead of receipt.filename)
     const paymentRequestData = {
       userId: user._id,
       name,
       email,
       amount: parseFloat(amount),
       paymentDate: combinedDateTime,
-      receiptImage: receipt.filename,
+      receiptImage: receiptUrl, // Use the Cloudinary URL
       status: 'pending'
     };
 

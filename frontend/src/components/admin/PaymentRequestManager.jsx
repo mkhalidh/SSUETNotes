@@ -242,7 +242,7 @@ const PaymentRequestManager = () => {
                     {request.receiptImage ? (
                       <img
                         onClick={() => openModal(request)}
-                        src={`http://localhost:5000/uploads/receipts/${request.receiptImage}`}
+                        src={request.receiptImage}
                         alt="receipt"
                         className="w-16 h-16 object-cover rounded cursor-pointer border"
                       />
@@ -290,13 +290,11 @@ const PaymentRequestManager = () => {
                 <div>
                   <label className="block text-sm font-medium text-gray-700">Receipt</label>
                   <img 
-                    src={`http://localhost:5000/uploads/receipts/${selectedRequest.receiptImage}`}
+                    src={selectedRequest.receiptImage}
                     alt="Payment Receipt"
                     className="w-full h-48 object-cover rounded border cursor-pointer"
                     onClick={() =>
-                      openImageModal(
-                        `http://localhost:5000/uploads/receipts/${selectedRequest.receiptImage}`
-                      )
+                      openImageModal(selectedRequest.receiptImage)
                     }
                     onError={(e) => {
                       e.target.style.display = 'none';

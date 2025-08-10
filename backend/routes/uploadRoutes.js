@@ -6,8 +6,11 @@ const {
   videoUpload,
   thumbnailUpload,
   profileUpload,
+  receiptUpload,
+  cloudinaryUpload,
 } = require("../utils/fileUpload");
 const multer = require("multer");
+const multerMemory = multer({ storage: multer.memoryStorage() });
 
 const router = express.Router();
 
@@ -84,82 +87,71 @@ router.post("/thumbnails", protect, (req, res) => {
 });
 
 // Upload profile picture
-router.post("/profile", protect, (req, res) => {
-  profileUpload.single("file")(req, res, (err) => {
-    if (err) {
-      return res.status(400).json({
-        success: false,
-        message: err.message,
-      });
-    }
-
+router.post("/profile", protect, profileUpload.single("file"), async (req, res) => {
+  try {
     if (!req.file) {
+      console.error("No file received. req.body:", req.body, "req.files:", req.files, "req.file:", req.file);
       return res.status(400).json({
         success: false,
-        message: "Please upload an image",
+        message: "Please upload an image (field name: 'file').",
       });
     }
-
+    const url = await cloudinaryUpload(req.file, 'profile');
     res.status(200).json({
       success: true,
-      profileUrl: `/uploads/profiles/${req.file.filename}`,
+      profileUrl: url,
     });
-  });
+  } catch (err) {
+    console.error("Profile upload error:", err);
+    res.status(400).json({
+      success: false,
+      message: err.message || "Unknown error during profile upload.",
+    });
+  }
 });
 
 // Upload profile picture during registration (no auth required)
-router.post("/register/profile", (req, res) => {
-  // Use a modified upload handler with a unique filename function
-  // that doesn't depend on req.user since it won't be available
-  const registerProfileUpload = multer({
-    storage: multer.diskStorage({
-      destination: (req, file, cb) => {
-        cb(null, "./uploads/profiles");
-      },
-      filename: (req, file, cb) => {
-        // Use timestamp and random string since we don't have user id
-        const timestamp = Date.now();
-        const randomStr = Math.random().toString(36).substring(2, 15);
-        cb(
-          null,
-          `profile-${timestamp}-${randomStr}${path.extname(file.originalname)}`
-        );
-      },
-    }),
-    limits: { fileSize: 5 * 1024 * 1024 }, // 5MB limit
-    fileFilter: (req, file, cb) => {
-      const filetypes = /jpeg|jpg|png|gif/;
-      const extname = filetypes.test(path.extname(file.originalname).toLowerCase());
-      const mimetype = file.mimetype.startsWith("image/");
-
-      if (extname && mimetype) {
-        return cb(null, true);
-      } else {
-        cb(new Error("Only image files are allowed!"), false);
-      }
-    },
-  }).single("file");
-
-  registerProfileUpload(req, res, (err) => {
-    if (err) {
-      return res.status(400).json({
-        success: false,
-        message: err.message,
-      });
-    }
-
+router.post("/register/profile", profileUpload.single("file"), async (req, res) => {
+  try {
     if (!req.file) {
       return res.status(400).json({
         success: false,
         message: "Please upload an image",
       });
     }
-
+    const url = await cloudinaryUpload(req.file, 'profile');
     res.status(200).json({
       success: true,
-      profileUrl: `/uploads/profiles/${req.file.filename}`,
+      profileUrl: url,
     });
-  });
+  } catch (err) {
+    res.status(400).json({
+      success: false,
+      message: err.message,
+    });
+  }
+});
+
+// Upload receipt image
+router.post("/receipts", protect, receiptUpload.single("file"), async (req, res) => {
+  try {
+    if (!req.file) {
+      return res.status(400).json({
+        success: false,
+        message: "Please upload a receipt image",
+      });
+    }
+    const url = await cloudinaryUpload(req.file, 'receipt');
+    res.status(200).json({
+      success: true,
+      receiptUrl: url,
+    });
+  } catch (err) {
+    res.status(400).json({
+      success: false,
+      message: err.message,
+    });
+  }
 });
 
 module.exports = router;

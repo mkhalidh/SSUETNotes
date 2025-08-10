@@ -318,11 +318,11 @@ const PaymentStatus = () => {
                      <div
   className="relative w-32 h-24 cursor-pointer bg-black bg-opacity-40 backdrop-blur-sm rounded overflow-hidden"
   onClick={() => {
-    setSelectedImage(`http://localhost:5000/uploads/receipts/${request.receiptImage}`);
+    setSelectedImage(request.receiptImage);
   }}
 >
   <img 
-    src={`http://localhost:5000/uploads/receipts/${request.receiptImage}`}
+    src={request.receiptImage}
     alt="Payment Receipt"
     className="w-full h-full object-cover transition-opacity duration-200 hover:opacity-80"
   />

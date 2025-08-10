@@ -1,6 +1,7 @@
 const multer = require("multer");
 const path = require("path");
 const fs = require("fs");
+const cloudinary = require('./cloudinary');
 
 // Create upload directories if they don't exist
 const createDirs = () => {
@@ -132,14 +133,39 @@ const thumbnailUpload = multer({
 });
 
 const profileUpload = multer({
-  storage: profileStorage,
+  storage: multer.memoryStorage(),
   limits: { fileSize: 5 * 1024 * 1024 }, // 5MB limit
   fileFilter: imageFilter,
 });
+
+const receiptUpload = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: 5 * 1024 * 1024 }, // 5MB limit
+  fileFilter: imageFilter,
+});
+
+// Helper to convert buffer to data URI for Cloudinary
+const getDataUri = (file) => {
+  return `data:${file.mimetype};base64,${file.buffer.toString('base64')}`;
+};
+
+// Cloudinary upload handler for profile images and receipts
+const cloudinaryUpload = async (file, type = 'profile') => {
+  if (!file) throw new Error('No file provided');
+  const fileStr = getDataUri(file);
+  const folder = type === 'receipt' ? 'receipts' : 'profiles';
+  const result = await cloudinary.uploader.upload(fileStr, {
+    folder,
+    resource_type: 'image',
+  });
+  return result.secure_url;
+};
 
 module.exports = {
   noteUpload,
   videoUpload,
   thumbnailUpload,
   profileUpload,
+  receiptUpload,
+  cloudinaryUpload,
 };
