@@ -33,6 +33,7 @@ function UserManagement({ token }) {
   // const [editPhone, setEditPhone] = useState('');
   const [actionLoading, setActionLoading] = useState(false);
   const [actionError, setActionError] = useState(null);
+  const [selectedImage, setSelectedImage] = useState(null);
 
   // Fetch users and subscriptions
   useEffect(() => {
@@ -366,13 +367,14 @@ function UserManagement({ token }) {
                     <th className="p-2 text-left font-bold">Status</th>
                     <th className="p-2 text-left font-bold">Subscription</th>
                     <th className="p-2 text-left font-bold">Whatsapp Number</th>
+                    <th className="p-2 text-left font-bold">Profile Image</th>
 
                     <th className="p-2 text-left font-bold">Actions</th>
                   </tr>
                 </thead>
                 <tbody>
                   {filteredUsers.length === 0 ? (
-                    <tr><td colSpan={6} className="text-center p-4 font-sans">No users found.</td></tr>
+                    <tr><td colSpan={8} className="text-center p-4 font-sans">No users found.</td></tr>
                   ) : filteredUsers.map((user) => {
                     return (
                       <tr key={user._id} className="border-b">
@@ -411,6 +413,20 @@ function UserManagement({ token }) {
                             </div>
                           ) : (
                             <span className="text-gray-500 italic">Not provided</span>
+                          )}
+                        </td>
+                        <td className="p-2 font-sans">
+                          {user.profileImageUrl ? (
+                            <img
+                              src={user.profileImageUrl}
+                              alt="Profile"
+                              className="w-10 h-10 object-cover rounded-full cursor-pointer"
+                              onClick={() => setSelectedImage(user.profileImageUrl)}
+                            />
+                          ) : (
+                            <div className="w-10 h-10 bg-gray-200 rounded-full flex items-center justify-center text-gray-500 text-sm">
+                              <span>?</span>
+                            </div>
                           )}
                         </td>
 
@@ -593,6 +609,28 @@ function UserManagement({ token }) {
     </div>
   </div>
 )}
+
+      {/* Profile Image Modal */}
+      {selectedImage && (
+        <div
+          className="fixed inset-0 bg-black bg-opacity-75 flex items-center justify-center z-50"
+          onClick={() => setSelectedImage(null)}
+        >
+          <div className="relative max-w-2xl w-full p-4">
+            <img
+              src={selectedImage}
+              alt="Profile"
+              className="w-full max-h-[90vh] object-contain rounded shadow-lg"
+            />
+            <button
+              onClick={() => setSelectedImage(null)}
+              className="absolute top-2 right-2 bg-white text-black px-3 py-1 rounded hover:bg-gray-200"
+            >
+              ✕ Close
+            </button>
+          </div>
+        </div>
+      )}
 
       </main>
     </div>
