@@ -197,8 +197,19 @@ const Homepage = () => {
             Play reel
           </div>
 
-          <h1 ref={heroRef} className="   overflow-hidden    h-[29vw] lg:h-[26vw] ">
-            {"rejouice".split("").map((letter, idx) => (
+        <div className="flex-none ">
+          <h1 ref={heroRef} className="   overflow-hidden    h-[29vw] lg:h-[29vw] ">
+            {"SSUET".split("").map((letter, idx) => (
+              <span
+                className="hero-span inline-block mt-[10vw] lg:mt-[10vw] text-[14vw] lg:text-[16vw] font-medium font-Rejoice text-white leading-[27vw]"
+                key={idx}
+              >
+                {letter}
+              </span>
+            ))}
+          </h1>
+           <h1 ref={heroRef} className="   overflow-hidden    h-[29vw] lg:h-[26vw] ">
+            {"Notes".split("").map((letter, idx) => (
               <span
                 className="hero-span inline-block text-[25vw] lg:text-[27vw] font-medium font-Rejoice text-white leading-[27vw]"
                 key={idx}
@@ -207,6 +218,8 @@ const Homepage = () => {
               </span>
             ))}
           </h1>
+          </div>
+          
         </div>
       </div>
 

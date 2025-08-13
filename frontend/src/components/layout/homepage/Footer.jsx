@@ -65,14 +65,14 @@ const Footer = () => {
 
     
   return (
-    <div className="footer w-full h-[100vh] md:h-screen bg-black px-4  md:px-10 py-10 overflow-hidden  mt-[10vw]">
+    <div className="footer text-white w-full h-[100vh] md:h-screen bg-black px-4  md:px-10 py-10 overflow-hidden  mt-[10vw]">
       <div className="footer-first w-full h-[60%] md:h-auto flex flex-col   
         md:flex-row justify-between overflow-hidden ">
         <div className="">
           <h1 className="text-offwhite text-3xl font-Rejoice font-medium">
             Relax. we've got you.
           </h1>
-          <button className="mt-2 px-4 p-3 text-lg  text-offwhite rounded-full border-2 hover:bg-offwhite hover:text-black ">
+          <button className="mt-2 px-4 p-3 text-lg  text-offwhite rounded-full border-2 hover:bg-offwhite hover:text-white ">
             Take a seat
           </button>
         </div>
@@ -122,7 +122,7 @@ const Footer = () => {
     </div>
       <div className="w-full h-1/2  mt-5">
       <h1 className="  overflow-hidden text-center    h-[26vw]   ">
-            {"rejouice".split("").map((letter, idx) => (
+            {"SSUETNotes".split("").map((letter, idx) => (
               <span
                 className="footer-span inline-block text-[22vw] lg:text-[26vw] font-medium font-Rejoice text-offwhite leading-[25vw]"
                 key={idx}
