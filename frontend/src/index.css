@@ -57,6 +57,15 @@
   src: url("https://applesocial.s3.amazonaws.com/assets/styles/fonts/sanfrancisco/sanfranciscodisplay-bold-webfont.woff");
 }
 
+@font-face{
+  font-family: 'NB International Pro Book';
+  src:url('./assets/NBInternationalProBoo.woff2')
+}
+@font-face{
+ font-family: "Rejouice-Headline";
+ src: url('./assets/Rejouice-Headline.woff2');
+}
+
 .circle{
   @apply  py-1 px-3 rounded-xl bg-[#2c2c2c]
 }

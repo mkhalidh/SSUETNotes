@@ -16,9 +16,11 @@
     "@mui/material": "^7.2.0",
     "@mui/x-date-pickers": "^8.8.0",
     "@reduxjs/toolkit": "^2.8.2",
+    "@studio-freight/lenis": "^1.0.42",
     "axios": "^1.10.0",
     "date-fns": "^4.1.0",
     "framer-motion": "^12.23.3",
+    "gsap": "^3.13.0",
     "hashids": "^2.3.0",
     "hls.js": "^1.6.7",
     "moment-timezone": "^0.6.0",
@@ -28,6 +30,7 @@
     "react-helmet": "^6.1.0",
     "react-helmet-async": "^2.0.5",
     "react-hot-toast": "^2.5.2",
+    "react-icons": "^5.5.0",
     "react-player": "^3.3.1",
     "react-redux": "^9.2.0",
     "react-router-dom": "^7.6.3",
@@ -36,6 +39,7 @@
     "recharts": "^3.1.0",
     "socket.io-client": "^4.8.1",
     "sweetalert2": "^11.22.2",
+    "swiper": "^11.2.10",
     "video-react": "^0.16.0"
   },
   "devDependencies": {
