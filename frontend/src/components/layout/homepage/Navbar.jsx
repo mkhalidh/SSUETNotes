@@ -82,16 +82,22 @@ const Navbar = () => {
       <div ref={navRef} className="w-full h-28  fixed top-0 left-0 z-[999] justifyBetween  px-9 py-1 overflow-x-hidden ">
         <a  className="relative flex items-center">
           <h1 className="nav-h1-left text-lg font-medium tracking-wide text-white">
-            The Venture Agency.
+      <span className="bg-black text-white px-6 py-3 rounded-full">   Credits: (Youtube)GuyThatDoesEverything</span>
           </h1>
           <img src="public/rejouice.svg" alt="" className="absolute  nav-logo opacity-0" />
         </a>
+        <div className="flex justify-between items-center gap-4">
         <h1
           onClick={() => setShowNav(true)}
           className="nav-h1 underline-hover-effect text-lg font-medium tracking-wide cursor-pointer text-white "
         >
           Menu{" "}
         </h1>
+            <div className="flex space-x-4">
+            <Link to="/login" className="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition-colors">Login</Link>
+            <Link to="/register" className="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition-colors">Register</Link>
+          </div>
+          </div>
       </div>
 
       <div

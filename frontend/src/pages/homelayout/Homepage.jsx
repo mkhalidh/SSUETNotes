@@ -182,7 +182,7 @@ const Homepage = () => {
           autoPlay
           muted
           loop
-          src="https://prismic-io.s3.amazonaws.com/rejouice/658ef98d531ac2845a270509_RJ-2-0-Videobackground_compressed.mp4"
+          src="https://res.cloudinary.com/dfr4tnecd/video/upload/v1755212260/videoplayback_nerfzd.mp4"
           className="h-screen w-full absolute object-cover object-center top-0 left-0 z-[9]"
         ></video>
         <div
@@ -192,7 +192,7 @@ const Homepage = () => {
           <div
             id="crsr"
             onClick={() => setReelPlay(true)}
-            className=" absolute top-0 left-0  -translate-x-1/2 -translate-y-1/2 w-32 h-32 rounded-full bg-orange  invisible lg:visible  flexCenter select-none"
+            className=" absolute top-0 left-0  -translate-x-1/2 -translate-y-1/2 w-32 h-32 rounded-full bg-orange  invisible lg:visible z-[1999999999]  flexCenter select-none"
           >
             Play reel
           </div>
@@ -237,7 +237,7 @@ const Homepage = () => {
         </div>
 
         <div className=" py-4  flex flex-wrap">
-          {`We are a venture firm and digital agency.Our mission is to transform founders' visions into remarkable brands. Choose  traditional compensation or an equity offset through our Venture Model — your vision, your decision.`
+          {`SSUETNotes is your ultimate learning companion. It is a student-focused platform that turns complex courses into clear and accessible knowledge. You can get semester-wise videos and notes, perfectly organized for your subjects, so you can study smarter, not harder. It is your education, your way.`
             .split(" ")
             .map((word, idx) => (
               <p key={idx} className="para1  mb-1 mr-3  overflow-hidden">
@@ -253,7 +253,7 @@ const Homepage = () => {
 
       <div className="models w-full min-h-screen px-3 lg:px-9 pt-4 ">
         <p className="w-full flexCenter gap-2  lg:text-lg">
-          Agency & Venture{" "}
+          Study & Success{" "}
           <span className="rounded-full bg-black text-white px-3 py-1  text-xs lg:text-sm">
             Models
           </span>{" "}
@@ -263,12 +263,12 @@ const Homepage = () => {
         <div className="mt-5 group">
           <h1 className="overflow-hidden w-full text-center  lg:h-20">
             <span className="models-h1 inline-block text-3xl lg:text-7xl font-medium group-hover:underline decoration-black underline-offset-1 decoration-4">
-              Explore our services
+             Discover our resources 
             </span>
           </h1>
           <h1 className="overflow-hidden w-full text-center lg:h-20">
             <span className="models-h1 inline-block text-3xl lg:text-7xl font-medium group-hover:underline decoration-black underline-offset-1 decoration-4 ">
-              And engagement models
+             And learning pathways
             </span>
           </h1>
         </div>
@@ -286,17 +286,17 @@ const Homepage = () => {
 
           <div className="w-full h-[50vh] lg:h-auto  flex justify-between  overflow-x-scroll   mt-12 lg:mt-40">
             <VideoOverlay
-              videoSrc="https://prismic-io.s3.amazonaws.com/rejouice/87835eca-32b7-4eeb-91fc-4ba0dad1fdec_Website-homepage-Work-01_1.mp4"
+              videoSrc="https://res.cloudinary.com/dfr4tnecd/video/upload/v1755209590/hussainshabbirofficial_tiktok_cjtzt3.mp4"
               imageSrc="/assets/imgs/truck.jpg"
               logoSrc="/assets/imgs/rivian.avif"
             />
             <VideoOverlay
-              videoSrc="https://prismic-io.s3.amazonaws.com/rejouice/3492b027-4212-4103-b2e2-aa702345d784_Website-homepage-Work-02_1.mp4"
+              videoSrc="https://res.cloudinary.com/dfr4tnecd/video/upload/v1755210616/hey___ibrahim_tiktok_gqij8g.mp4"
               imageSrc="/assets/imgs/oura.jpg"
               logoSrc="/assets/imgs/oura-svg.svg"
             />
             <VideoOverlay
-              videoSrc="https://prismic-io.s3.amazonaws.com/rejouice/363f6760-3496-4638-8fc5-3b5d7711087c_Website-homepage-Work-03_1.mp4"
+              videoSrc="https://res.cloudinary.com/dfr4tnecd/video/upload/v1755213162/fatima_here18_tiktok_uwo7sf.mp4"
               imageSrc="/assets/imgs/moxon.jpg"
               logoSrc="/assets/imgs/moxon-svg.svg"
             />
@@ -316,7 +316,7 @@ const Homepage = () => {
         </div>
 
         <div className=" py-4  flex flex-wrap">
-          {` We partner with up to 5 clients each year. This allows intense focus on the transformation and launch of your brand by our very best team, which is the only team we have.  We specialize in  working with startups that are revolutionizing their industries.`
+          {` We support students throughout the year, allowing us to dedicate our full attention to delivering high-quality notes and semester videos curated by our passionate team. We specialize in empowering learners who are transforming the future of education.`
             .split(" ")
             .map((word, idx) => (
               <p className="    mb-1 mr-3  overflow-hidden">
@@ -374,11 +374,11 @@ const Homepage = () => {
               </svg>
             </div>
             <div className="absolute left-seats">
-              <h1 className="text-4xl lg:text-6xl font-medium text-white ">
-                2 seats
+              <h1 className="text-2xl lg:text-5xl font-medium text-white ">
+               Unlimited access
               </h1>
               <h4 className="text-base lg:text-xl font-medium text-center text-white">
-                availble for 2024
+                 available 24/7
               </h4>
             </div>
           </div>
@@ -387,7 +387,7 @@ const Homepage = () => {
       <div className="strategy w-full min-h-screen px-3 lg:px-9 pt-4 my-10 ">
         <div className="justifyBetween  mt-6 overflow-hidden">
           <h4 className=" strategy-lines text-xl lg:text-3xl flexCenter text-[#0e0e0e]">
-            Strategy & emotion.
+            Notes & understanding.
           </h4>
         </div>
         <div className="justifyBetween border-b-[1px] pb-4 mb-6 border-black overflow-hidden">
@@ -396,17 +396,21 @@ const Homepage = () => {
           </h4>
         </div>
 
-        <div className=" py-4  flex flex-wrap pb-10">
-          {` Data matters, yet it’s the emotion that drives buying decisions. We don’t believe in ‘one size fits all.’ We craft unique brand experiences that deeply resonate with your audience and boost your KPIs.`
-            .split(" ")
-            .map((word, idx) => (
-              <p key={idx} className="mb-1  mr-3  overflow-hidden">
-                <span className="strategy-lines inline-block   text-2xl lg:text-6xl   ">
-                  {word}
-                </span>
-              </p>
-            ))}
-        </div>
+     <div className="py-4 flex flex-wrap pb-10">
+  {`Feedback matters, yet it’s the action taken from it that truly drives improvement. We don’t believe in “one note suits all.” We adapt our notes and semester videos based on student input, creating a learning experience that truly meets their needs and helps them excel.`
+    .split(" ")
+    .map((word, idx) => {
+      const isBold =
+            word.includes("one") ||  word.includes("note") || word.includes("suits") || word.includes("all.");
+      return (
+        <p key={idx} className="mb-1 mr-3 overflow-hidden">
+          <span className="strategy-lines inline-block text-2xl lg:text-6xl">
+            {isBold ? <strong>{word}</strong> : word}
+          </span>
+        </p>
+      );
+    })}
+</div>
 
         <h1 className="mt-[3vw] font-Rejoice text-3xl lg:text-[7vw] border-[1px] border-b-black border-transparent justifyBetween ">
           Get in touch.{" "}
