@@ -81,9 +81,9 @@ const Navbar = () => {
      <Reel playReel={reelPlay} setReelPlay={setReelPlay}/>
       <div ref={navRef} className="w-full h-28  fixed top-0 left-0 z-[999] justifyBetween  px-9 py-1 overflow-x-hidden ">
         <a  className="relative flex items-center">
-          <h1 className="nav-h1-left text-lg font-medium tracking-wide text-white">
-      <span className="bg-black text-white px-6 py-3 rounded-full">   Credits: (Youtube)GuyThatDoesEverything</span>
-          </h1>
+          <div className="nav-h1-left text-lg font-medium tracking-wide text-white">
+      <img className="bg-black text-white px-6 py-3 rounded-full" src=""/>   
+          </div>
           <img src="public/rejouice.svg" alt="" className="absolute  nav-logo opacity-0" />
         </a>
         <div className="flex justify-between items-center gap-4">

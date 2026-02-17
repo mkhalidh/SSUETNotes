@@ -237,11 +237,11 @@ const Homepage = () => {
         </div>
 
         <div className=" py-4  flex flex-wrap">
-          {`SSUETNotes is your ultimate learning companion. It is a student-focused platform that turns complex courses into clear and accessible knowledge. You can get semester-wise videos and notes, perfectly organized for your subjects, so you can study smarter, not harder. It is your education, your way.`
+          {`SSUETNotes is your ultimate learning companion. It is a student-focused platform that turns complex courses into clear and accessible knowledge. You can get semester-wise videos and notes, perfectly organized for your subjects, so you can study smarter, not harder. It is your education, your way. SSUETNotes is your ultimate learning companion. It is a student-focused platform that turns complex courses into clear and accessible knowledge. You can get semester-wise videos and notes, perfectly organized for your subjects, so you can study smarter, not harder. It is your education, your way. SSUETNotes is your ultimate learning companion. It is a student-focused platform that turns complex courses into clear and accessible knowledge. You can get semester-wise videos and notes, perfectly organized for your subjects, so you can study smarter, not harder. It is your education, your way. SSUETNotes is your ultimate learning companion. It is a student-focused platform that turns complex courses into clear and accessible knowledge. You can get semester-wise videos and notes, perfectly organized for your subjects, so you can study smarter, not harder. It is your education, your way.`
             .split(" ")
             .map((word, idx) => (
               <p key={idx} className="para1  mb-1 mr-3  overflow-hidden">
-                <span className="lines inline-block   text-2xl lg:text-6xl   ">
+                <span className="lines inline-block   text-2xl lg:text-3xl   ">
                   {word}
                 </span>
               </p>

@@ -33,6 +33,7 @@ const Reel = ({playReel,setReelPlay}) => {
 
   return (
     <div ref={videoRef} className='fixed top-0 left-0 h-screen w-0 overflow-hidden  z-[9999999] bg-black '>
+      <h1>Credits: Youtube (Guy that does everything)</h1>
         <video  loop controls src="https://prismic-io.s3.amazonaws.com/rejouice/3c8eec5e-c857-4fd3-9add-a9e6035a160c_RJ-2.0-Video+background+5_1+%281%29.mp4" className='w-full h-full object-contain object-center'></video>
        
        <div className=' absolute right-10 top-10 w-16 h-16   text-white  flexCenter cursor-pointer' onClick={()=>setReelPlay(false)}>
