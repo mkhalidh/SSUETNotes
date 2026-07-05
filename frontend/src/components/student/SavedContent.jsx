@@ -5,6 +5,8 @@ import { useNavigate } from 'react-router-dom';
 import { toast } from 'react-hot-toast';
 import Loader from './Loader/CustomLoader';
 import Hashids from 'hashids';
+import StudentSectionHeader from '../layout/student/StudentSectionHeader';
+import { BookmarkIcon } from '@heroicons/react/24/outline';
 
 const hashids = new Hashids('ssuet2023+', 50); // Use the same salt and min length as Videos.jsx
 
@@ -101,17 +103,21 @@ const SavedContent = ({ token }) => {
 
   return (
     <section>
-      <h2 className="text-2xl font-bold w-[200px] text-center mb-6 circle text-white">Saved Content</h2>
+      <StudentSectionHeader
+        title="Saved Content"
+        subtitle="Your bookmarked notes and videos"
+        icon={BookmarkIcon}
+      />
       <div className="mb-6">
-        <nav className="flex border-b border-[#404040]">
+        <nav className="flex gap-2 p-1 rounded-full bg-[var(--sd-accent-muted)] w-fit">
           <button
-            className={`px-4 py-2 -mb-px font-semibold border-b-2 transition-colors ${activeTab === 'notes' ? 'border-[#3b82f6] text-[#3b82f6]' : 'border-transparent text-[#a0a0a0] hover:text-[#3b82f6]'}`}
+            className={`px-6 py-2 rounded-full font-semibold text-sm transition-all duration-200 ${activeTab === 'notes' ? 'sd-btn-primary !py-2' : 'text-[var(--sd-text-secondary)] hover:text-[var(--sd-text-primary)]'}`}
             onClick={() => setActiveTab('notes')}
           >
             Saved Notes
           </button>
           <button
-            className={`px-4 py-2 -mb-px font-semibold border-b-2 transition-colors ${activeTab === 'videos' ? 'border-[#3b82f6] text-[#3b82f6]' : 'border-transparent text-[#a0a0a0] hover:text-[#3b82f6]'}`}
+            className={`px-6 py-2 rounded-full font-semibold text-sm transition-all duration-200 ${activeTab === 'videos' ? 'sd-btn-primary !py-2' : 'text-[var(--sd-text-secondary)] hover:text-[var(--sd-text-primary)]'}`}
             onClick={() => setActiveTab('videos')}
           >
             Saved Videos

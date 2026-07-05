@@ -47,15 +47,15 @@ export default function FeedbackForm({ onFeedbackSubmitted }) {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#111111] font-sans py-8">
-      <div className="dark-card rounded-2xl shadow p-4 sm:p-6 md:p-8 max-w-xl mx-auto w-full">
-        <h2 className="text-2xl font-bold mb-4 font-sans text-white">Submit Feedback</h2>
+    <div className="py-2">
+      <div className="dark-card max-w-xl mx-auto w-full">
+        <h2 className="text-2xl font-extrabold mb-4 text-[var(--sd-text-primary)] tracking-tight">Submit Feedback</h2>
         <form onSubmit={handleSubmit} className="space-y-4">
-          <input name="topic" value={form.topic} onChange={handleChange} placeholder="Topic" required className="w-full border rounded-lg px-3 py-2 dark-input text-white font-sans text-base" />
-          <input name="subject" value={form.subject} onChange={handleChange} placeholder="Subject" className="w-full border rounded-lg px-3 dark-input text-white py-2 font-sans text-base" />
-          <textarea name="message" value={form.message} onChange={handleChange} placeholder="Message" required className="w-full border rounded-lg p-2 dark-input text-white font-sans text-base" rows={3} />
-          <input name="referenceFeedbackId" value={form.referenceFeedbackId} onChange={handleChange} placeholder="Reference Feedback ID (optional)" className="w-full dark-input text-white border rounded-lg px-3 py-2 font-sans text-base" />
-          <button type="submit" className="bg-[#3b82f6] text-white px-4 py-2 rounded-lg font-semibold hover:bg-[#5ad1e6] transition-colors w-full sm:w-auto" disabled={loading}>
+          <input name="topic" value={form.topic} onChange={handleChange} placeholder="Topic" required className="w-full px-4 py-2.5 dark-input font-sans text-base" />
+          <input name="subject" value={form.subject} onChange={handleChange} placeholder="Subject" className="w-full px-4 py-2.5 dark-input py-2 font-sans text-base" />
+          <textarea name="message" value={form.message} onChange={handleChange} placeholder="Message" required className="w-full rounded-[20px] p-4 dark-input font-sans text-base" rows={3} />
+          <input name="referenceFeedbackId" value={form.referenceFeedbackId} onChange={handleChange} placeholder="Reference Feedback ID (optional)" className="w-full dark-input px-4 py-2.5 font-sans text-base" />
+          <button type="submit" className="sd-btn-primary w-full sm:w-auto" disabled={loading}>
             {loading ? 'Submitting...' : 'Submit Feedback'}
           </button>
         </form>

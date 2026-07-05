@@ -4,6 +4,8 @@ import { toast } from 'react-hot-toast';
 import { useDispatch } from 'react-redux';
 import { updateProfileImage } from '../../redux/slices/authSlice';
 import Swal from 'sweetalert2';
+import StudentSectionHeader from '../layout/student/StudentSectionHeader';
+import { UserIcon } from '@heroicons/react/24/outline';
 
 const ProfileSection = ({ token }) => {
   const [profile, setProfile] = useState(null);
@@ -153,7 +155,11 @@ const ProfileSection = ({ token }) => {
 
   return (
     <section>
-      <h2 className="text-2xl font-bold mb-6">My Profile</h2>
+      <StudentSectionHeader
+        title="My Profile"
+        subtitle="Manage your account details and verification"
+        icon={UserIcon}
+      />
       <div className="flex flex-col md:flex-row gap-8">
         <div className="flex flex-col items-center md:w-1/3">
           <img

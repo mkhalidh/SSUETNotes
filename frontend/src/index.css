@@ -1,3 +1,5 @@
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,200..800;1,200..800&display=swap');
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -6,8 +8,10 @@
   margin: 0;
   padding: 0;
   box-sizing: border-box;
-  font-family: "San Francisco"; 
-  
+}
+
+body {
+  font-family: "San Francisco", system-ui, sans-serif;
 }
 
 /**
@@ -67,7 +71,202 @@
 }
 
 .circle{
-  @apply  py-1 px-3 rounded-xl bg-[#2c2c2c]
+  @apply py-1 px-3 rounded-xl bg-[var(--sd-accent-muted)] text-[var(--sd-text-primary)]
+}
+
+/* ─── Student Dashboard Theme (Donezo light) ─── */
+.student-dashboard,
+.student-dashboard * {
+  font-family: 'Plus Jakarta Sans', system-ui, sans-serif !important;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Default = light Donezo theme */
+.student-dashboard,
+.student-dashboard[data-theme="light"] {
+  --sd-page-bg: #EFEFF2;
+  --sd-bg: #FFFFFF;
+  --sd-sidebar-bg: #FFFFFF;
+  --sd-topbar-bg: #FFFFFF;
+  --sd-search-bg: #FAFAFB;
+  --sd-card-bg: #FFFFFF;
+  --sd-card-hover: #F8FAF9;
+  --sd-text-primary: #1A1A1A;
+  --sd-text-secondary: #6B7280;
+  --sd-text-muted: #9CA3AF;
+  --sd-accent: #14804A;
+  --sd-accent-hover: #0E5C3F;
+  --sd-accent-light: #52B788;
+  --sd-accent-muted: #E8F5EE;
+  --sd-border: #E5E7EB;
+  --sd-input-bg: #FFFFFF;
+  --sd-input-border: #E5E7EB;
+  --sd-shadow: 0 1px 3px rgba(0, 0, 0, 0.06), 0 4px 12px rgba(0, 0, 0, 0.04);
+  --sd-shadow-lg: 0 4px 16px rgba(0, 0, 0, 0.08), 0 8px 24px rgba(0, 0, 0, 0.05);
+  --sd-shell-shadow: 0 4px 24px rgba(0, 0, 0, 0.06), 0 12px 40px rgba(0, 0, 0, 0.04);
+  --sd-nav-text: #6B7280;
+  --sd-nav-hover: #F3F5F4;
+  --sd-badge-success-bg: #DCFCE7;
+  --sd-badge-success-text: #15803D;
+  --sd-badge-warning-bg: #FEF3C7;
+  --sd-badge-warning-text: #B45309;
+  --sd-badge-pending-bg: #F3F4F6;
+  --sd-badge-pending-text: #6B7280;
+  --sd-promo-bg: #0E5C3F;
+  --sd-promo-text: #FFFFFF;
+  --sd-overlay: rgba(26, 26, 26, 0.35);
+}
+
+/* Outer gray canvas */
+html.student-dashboard-font,
+html.student-dashboard-font body {
+  background-color: #EFEFF2 !important;
+}
+
+/* White rounded app shell */
+.student-dashboard .sd-app-shell {
+  background: var(--sd-bg);
+  border-radius: 28px;
+  box-shadow: var(--sd-shell-shadow);
+  overflow: hidden;
+  min-height: calc(100vh - 48px);
+  width: 100%;
+}
+
+.student-dashboard[data-theme="dark"] {
+  --sd-page-bg: #1A1A1F;
+  --sd-bg: #222228;
+  --sd-sidebar-bg: #222228;
+  --sd-topbar-bg: #222228;
+  --sd-search-bg: #2A2A32;
+  --sd-card-bg: #2A2A32;
+  --sd-card-hover: #32323C;
+  --sd-text-primary: #F5F5F7;
+  --sd-text-secondary: #A1A1AA;
+  --sd-text-muted: #71717A;
+  --sd-accent: #52B788;
+  --sd-accent-hover: #6BC99A;
+  --sd-accent-light: #7DD3A8;
+  --sd-accent-muted: #1C3D32;
+  --sd-border: #3A3A44;
+  --sd-input-bg: #2A2A32;
+  --sd-input-border: #3A3A44;
+  --sd-shadow: 0 1px 3px rgba(0, 0, 0, 0.2), 0 4px 12px rgba(0, 0, 0, 0.15);
+  --sd-shadow-lg: 0 4px 16px rgba(0, 0, 0, 0.25), 0 8px 24px rgba(0, 0, 0, 0.2);
+  --sd-shell-shadow: 0 4px 24px rgba(0, 0, 0, 0.3), 0 12px 40px rgba(0, 0, 0, 0.2);
+  --sd-nav-text: #A1A1AA;
+  --sd-nav-hover: #32323C;
+  --sd-badge-success-bg: #14532D;
+  --sd-badge-success-text: #86EFAC;
+  --sd-badge-warning-bg: #78350F;
+  --sd-badge-warning-text: #FCD34D;
+  --sd-badge-pending-bg: #3F3F46;
+  --sd-badge-pending-text: #D4D4D8;
+  --sd-overlay: rgba(0, 0, 0, 0.6);
+}
+
+html.student-dashboard-font[data-theme="dark"],
+html.student-dashboard-font[data-theme="dark"] body {
+  background-color: #1A1A1F !important;
+}
+
+.student-dashboard .dark-card {
+  @apply rounded-[24px] border;
+  background-color: var(--sd-card-bg);
+  border-color: var(--sd-border);
+  box-shadow: var(--sd-shadow);
+}
+
+.student-dashboard .sd-btn-primary {
+  @apply inline-flex items-center justify-center px-6 py-2.5 rounded-full font-semibold text-sm transition-colors;
+  background-color: var(--sd-accent);
+  color: #ffffff;
+}
+.student-dashboard .sd-btn-primary:hover {
+  background-color: var(--sd-accent-hover);
+}
+
+.student-dashboard .sd-btn-secondary {
+  @apply inline-flex items-center justify-center px-6 py-2.5 rounded-full font-semibold text-sm transition-colors border;
+  background-color: #ffffff;
+  color: var(--sd-text-primary);
+  border-color: var(--sd-border);
+}
+.student-dashboard .sd-btn-secondary:hover {
+  background-color: var(--sd-nav-hover);
+}
+
+.student-dashboard .sd-badge {
+  @apply inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold;
+}
+.student-dashboard .sd-badge-success {
+  background-color: var(--sd-badge-success-bg);
+  color: var(--sd-badge-success-text);
+}
+.student-dashboard .sd-badge-warning {
+  background-color: var(--sd-badge-warning-bg);
+  color: var(--sd-badge-warning-text);
+}
+.student-dashboard .sd-badge-pending {
+  background-color: var(--sd-badge-pending-bg);
+  color: var(--sd-badge-pending-text);
+}
+
+.student-dashboard .dark-card-hover {
+  @apply transition-colors duration-200;
+}
+.student-dashboard .dark-card-hover:hover {
+  background-color: var(--sd-card-hover);
+}
+
+.student-dashboard .dark-input {
+  @apply rounded-full focus:ring-2 focus:outline-none transition-all duration-200;
+  background-color: var(--sd-input-bg);
+  border: 1px solid var(--sd-input-border);
+  color: var(--sd-text-primary);
+}
+.student-dashboard .dark-input::placeholder {
+  color: var(--sd-text-muted);
+}
+.student-dashboard .dark-input:focus {
+  border-color: var(--sd-accent-light);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--sd-accent-light) 20%, transparent);
+}
+
+.student-dashboard .dark-button {
+  @apply rounded-full transition-colors duration-200;
+  background-color: var(--sd-card-bg);
+  color: var(--sd-text-primary);
+  border: 1px solid var(--sd-border);
+}
+.student-dashboard .dark-button:hover {
+  background-color: var(--sd-card-hover);
+}
+
+.student-dashboard .dark-button-primary {
+  @apply rounded-full transition-colors duration-200;
+  background-color: var(--sd-accent);
+  color: #ffffff;
+}
+.student-dashboard .dark-button-primary:hover {
+  background-color: var(--sd-accent-hover);
+}
+
+/* Theme-aware legacy dark-class overrides */
+.student-dashboard .text-\[\#a0a0a0\] {
+  color: var(--sd-text-secondary);
+}
+.student-dashboard .text-\[\#666666\] {
+  color: var(--sd-text-muted);
+}
+.student-dashboard .border-\[\#404040\] {
+  border-color: var(--sd-border);
+}
+.student-dashboard .bg-\[\#333333\] {
+  background-color: var(--sd-card-hover);
+}
+.student-dashboard .divide-\[\#404040\] > :not([hidden]) ~ :not([hidden]) {
+  border-color: var(--sd-border);
 }
 
 @layer base {
@@ -109,7 +308,10 @@
   }
 }
 .profile-button{
-  @apply hover:bg-white hover:text-black text-white  border
+  @apply hover:bg-[var(--sd-accent)] hover:text-white text-[var(--sd-text-primary)] border border-[var(--sd-border)]
+}
+.student-dashboard .profile-button {
+  background-color: var(--sd-card-bg);
 }
 
 /* Dark DatePicker Styles - Enhanced for better UX */
@@ -274,3 +476,13 @@ input[type="date"]::-webkit-calendar-picker-indicator {
       animation: fadeIn 0.3s ease-out forwards;
     }
   }
+
+/* ─── Student Dashboard: Inter font override (must be last) ─── */
+html.student-dashboard-font,
+html.student-dashboard-font body,
+html.student-dashboard-font #root,
+html.student-dashboard-font #root *,
+html.student-dashboard-font .student-dashboard,
+html.student-dashboard-font .student-dashboard * {
+  font-family: 'Plus Jakarta Sans', system-ui, sans-serif !important;
+}

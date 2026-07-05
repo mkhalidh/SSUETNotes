@@ -45,9 +45,9 @@ export default function FeedbackHistory() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#111111] font-sans py-8">
-      <div className="dark-card rounded-2xl shadow p-4 sm:p-6 md:p-8 max-w-3xl mx-auto w-full">
-        <h2 className="text-2xl font-bold mb-4 font-sans text-[#3b82f6]">Your Feedback History</h2>
+    <div className="py-2">
+      <div className="dark-card p-6 lg:p-8 max-w-3xl mx-auto w-full">
+        <h2 className="text-2xl font-extrabold mb-4 text-[var(--sd-text-primary)] tracking-tight">Your Feedback History</h2>
         {loading ? (
           <div className="text-center text-gray-500">Loading...</div>
         ) : error ? (

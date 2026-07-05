@@ -4,8 +4,8 @@
   "description": "Backend for StudyNotes educational platform",
   "main": "server.js",
   "scripts": {
-    "start": "node server.js",
-    "dev": "nodemon server.js",
+    "start": "node init && node server.js",
+    "dev": "node init && nodemon server.js",
     "seed": "node utils/seeder.js -i",
     "destroy-data": "node utils/seeder.js -d"
   },

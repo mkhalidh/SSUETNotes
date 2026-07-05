@@ -7,6 +7,7 @@ import Hashids from 'hashids';
 
 import Loader from '../Loader/CustomLoader';
 import TrialExpiredModal from '../subscriptions/TrialExpiredModal';
+import StudentSectionHeader from '../../layout/student/StudentSectionHeader';
 
 const semesters = [
   '', '1', '2', '3', '4', '5', '6', '7', '8'
@@ -179,10 +180,11 @@ const Videos = ({ token }) => {
       {loading && (
         <Loader fullScreen text="Loading..." />
       )}
-      <h2 className="text-3xl circle w-[160px]  font-bold text-white mb-6 flex items-center gap-2">
-        <PlayCircleIcon className="w-8 h-8 text-[#3b82f6]" />
-        Videos
-      </h2>
+      <StudentSectionHeader
+        title="Videos"
+        subtitle="Watch and save lecture videos by semester and subject"
+        icon={PlayCircleIcon}
+      />
       {/* Filters */}
       <form className="dark-card p-6 mb-8" onSubmit={handleApplyFilters}>
         <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
